@@ -552,6 +552,40 @@
     /* Section Views */
     .tab-view { display: none; }
     .tab-view.active { display: block; }
+
+    /* Tommy (2026-11-06): phones & small tablets — side menu becomes a scrollable bar on top (was 250px beside
+       ~140px of content on a phone). */
+    .admin-sign-out-mobile { display: none; }
+    @media (max-width: 860px) {
+      .admin-sign-out-mobile { display: inline-flex; white-space: nowrap; }
+      body { flex-direction: column; }
+      .admin-rail { width: 100%; height: auto; position: sticky; top: 0; flex-direction: row; align-items: center; gap: 12px; padding: 10px 12px; overflow-x: auto; }
+      .admin-rail .brand-wrap { margin-bottom: 0; flex-shrink: 0; }
+      .admin-rail .rail-sub, .admin-rail .rail-heading, .admin-rail .rail-promo, .admin-rail .rail-user { display: none; }
+      .rail-nav { flex-direction: row; flex-shrink: 0; gap: 6px; display: flex; }
+      .rail-nav .nav-btn { white-space: nowrap; width: auto; padding: 8px 12px; }
+      .admin-main { padding: 0 16px 60px; overflow: visible; }
+      .admin-topbar { height: auto; flex-wrap: wrap; gap: 8px; padding: 12px 0; }
+      .page-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .content-grid-2, .tab-view [style*="grid-template-columns"] { grid-template-columns: 1fr !important; }
+      .mod-grid { grid-template-columns: 1fr; }
+      .tab-view table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+  </style>
+  <!-- Tommy 2026-11-06: SME shop page approvals (admin-shop-pages.js) -->
+  <link rel="stylesheet" href="/shop-render.css">
+  <link rel="stylesheet" href="/admin-places.css">
+  <link rel="stylesheet" href="/admin-pagination.css">
+  <style>
+    .sp-section{margin-top:40px}
+    .sp-note{color:#627267;font-size:13px;padding:12px 0}
+    .sp-modal{position:fixed;inset:0;z-index:2000;background:rgba(10,20,15,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+    .sp-sheet{background:#111;border-radius:36px;padding:12px;width:min(400px,100%);max-height:calc(100vh - 32px);display:flex;flex-direction:column}
+    .sp-head{display:flex;align-items:center;gap:8px;color:#fff;padding:4px 10px 10px;font-size:13px}
+    .sp-head span{opacity:.7;font-size:12px}
+    .sp-close{margin-left:auto;background:#fff;color:#111;border:0;border-radius:50%;width:30px;height:30px;cursor:pointer}
+    .sp-screen{overflow-y:auto;border-radius:26px;background:#F8F7F3;flex:1;min-height:0}
   </style>
 </head>
 <body>
@@ -559,37 +593,44 @@
   <!-- Left Sidebar Rail -->
   <aside class="admin-rail">
     <div class="brand-wrap">
-      <a href="/" class="brand-logo">GoAround<span>.</span></a>
+      <a href="/admin.html" class="brand-logo">GoAround<span>.</span></a>
       <div class="rail-sub">Admin Studio · v2.7</div>
     </div>
 
     <nav class="rail-nav">
       <span class="rail-heading">Control Tower</span>
-      <button class="nav-btn active" onclick="switchTab('overview', this)">
+      <button class="nav-btn active" data-admin-tab="overview" onclick="switchTab('overview', this)">
         <span class="icon">⌂</span>
         <span>Dashboard สถิติ</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('businesses', this)">
+      <button class="nav-btn" id="nav-places" data-admin-tab="places" onclick="switchTab('places', this)">
+        <span class="icon">⌖</span>
+        <span>จัดการสถานที่</span>
+      </button>
+      <button class="nav-btn" data-admin-tab="businesses" onclick="switchTab('businesses', this)">
         <span class="icon">🏪</span>
         <span>ตรวจสอบร้านค้า SME</span>
-        <span class="badge-count" id="pendingBizCount">4</span>
+        <span class="badge-count" id="pendingBizCount" data-admin-only>—</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('safety', this)">
+      <button class="nav-btn" data-admin-tab="safety" onclick="switchTab('safety', this)">
         <span class="icon">🛡️</span>
         <span>จุดเสี่ยง & Scam Alert</span>
-        <span class="badge-count" id="pendingSafetyCount">3</span>
+        <span class="badge-count" id="pendingSafetyCount" data-admin-only>—</span>
       </button>
 
       <span class="rail-heading">Content & Access</span>
-      <button class="nav-btn" onclick="switchTab('users', this)">
+      <button class="nav-btn" data-admin-tab="team" onclick="switchTab('team', this)">
+        <span class="icon">👥</span><span>บัญชีทีม</span>
+      </button>
+      <button class="nav-btn" data-admin-tab="users" onclick="switchTab('users', this)">
         <span class="icon">👥</span>
         <span>จัดการผู้ใช้งาน (Users)</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('campaigns', this)">
+      <button class="nav-btn" data-admin-tab="campaigns" onclick="switchTab('campaigns', this)">
         <span class="icon">📢</span>
         <span>แคมเปญ & แบนเนอร์ (CMS)</span>
       </button>
-      <button class="nav-btn" onclick="switchTab('analytics', this)">
+      <button class="nav-btn" data-admin-tab="analytics" onclick="switchTab('analytics', this)">
         <span class="icon">📊</span>
         <span>SME Analytics</span>
       </button>
@@ -609,8 +650,10 @@
     </div>
 
     <div class="rail-user">
-      <span>Admin: <strong>Nine (Lead Designer)</strong></span>
-      <button onclick="window.location.href='../auth/login.html'">Sign out ↗</button>
+      <span>บัญชี <strong id="admin-username">—</strong></span>
+      <a href="/admin-security.html" style="color:inherit;">ความปลอดภัยบัญชี</a>
+      <a href="/support.html?team=1" id="adminSupportLink" style="color:inherit;" hidden>คิวเรื่องติดต่อ</a>
+      <button type="button" onclick="signOutAdmin()">ออกจากระบบ ↗</button>
     </div>
   </aside>
 
@@ -621,10 +664,12 @@
     <header class="admin-topbar">
       <div class="breadcrumb">GoAround / <strong id="sectionBreadcrumb">Dashboard Overview</strong></div>
       <div style="display:flex;align-items:center;gap:12px;">
-        <button class="btn-action" onclick="exportDataCsv()" style="background:#FFF;color:var(--forest);border:1px solid var(--line);font-size:12px;padding:8px 16px;border-radius:99px;cursor:pointer;font-weight:700;">📥 ส่งออกรายงาน (CSV)</button>
+        <button class="btn-action" data-admin-only onclick="exportDataCsv()" style="background:#FFF;color:var(--forest);border:1px solid var(--line);font-size:12px;padding:8px 16px;border-radius:99px;cursor:pointer;font-weight:700;">📥 ส่งออกรายงาน (CSV)</button>
         <div class="admin-avatar">
         <div class="avatar-circle">AD</div>
-        <span style="font-size: 13px; font-weight: 600;">Super Administrator</span>
+          <span style="font-size: 13px; font-weight: 600;" id="admin-role-label">ผู้ดูแลระบบ</span>
+        </div>
+        <button type="button" class="btn-action admin-sign-out-mobile" onclick="signOutAdmin()">ออกจากระบบ</button>
       </div>
     </header>
 
@@ -637,17 +682,19 @@
           <span class="overline">OVERVIEW / CONTROL TOWER</span>
           <h1 class="page-title">Dashboard<span>.</span></h1>
           <p class="page-sub">ภาพรวมระบบ สถานที่ ร้านค้าชุมชน และงานรอตรวจสอบทั้งหมด</p>
-        <div style="display:flex; gap:10px;">
-          <button class="btn-action primary" onclick="autoPopulatePlaces()" style="background:#172B23; color:#8DE026; border:1px solid #8DE026;">⚡ นำเข้าข้อมูลสถานที่ทั่วไทย (Auto-Populate)</button>
-          <button class="btn-action primary" onclick="window.open('../../business.html', '_blank')">+ ลงทะเบียนร้านค้าใหม่ ↗</button>
         </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn-action primary" onclick="switchTab('places', document.getElementById('nav-places'))">จัดการสถานที่</button>
+          <button class="btn-action primary" onclick="window.open('/business.html', '_blank')">+ ลงทะเบียนร้านค้าใหม่ ↗</button>
+        </div>
+      </div>
 
       <!-- 4 KPI Cards -->
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-icon mint">⌖</div>
           <div class="kpi-data">
-            <strong id="kpiTotalPlaces">68</strong>
+            <strong id="kpiTotalPlaces">—</strong>
             <small>สถานที่ท่องเที่ยวทั้งหมด</small>
           </div>
         </div>
@@ -655,7 +702,7 @@
         <div class="kpi-card">
           <div class="kpi-icon peach">👥</div>
           <div class="kpi-data">
-            <strong id="kpiTotalUsers">1,420</strong>
+            <strong id="kpiTotalUsers">—</strong>
             <small>สมาชิกนักท่องเที่ยวลงทะเบียน</small>
           </div>
         </div>
@@ -663,7 +710,7 @@
         <div class="kpi-card">
           <div class="kpi-icon blue">🏪</div>
           <div class="kpi-data">
-            <strong id="kpiSmePlaces">42</strong>
+            <strong id="kpiSmePlaces">—</strong>
             <small>ร้านค้าชุมชน Local SME ที่อนุมัติ</small>
           </div>
         </div>
@@ -671,7 +718,7 @@
         <div class="kpi-card">
           <div class="kpi-icon amber">⚠️</div>
           <div class="kpi-data">
-            <strong style="color: #B57D34;" id="totalPendingKpi">7</strong>
+            <strong style="color: #B57D34;" id="totalPendingKpi">—</strong>
             <small>รายการรอตรวจสอบ (Pending)</small>
           </div>
         </div>
@@ -684,45 +731,11 @@
         <div class="adm-card">
           <div class="card-head">
             <h2>รายการเคลื่อนไหวล่าสุด (Recent Activity)</h2>
-            <span class="card-link" onclick="switchTab('businesses', document.querySelectorAll('.nav-btn')[1])">ดูทั้งหมด →</span>
+            <a class="card-link" href="/audit.html" style="text-decoration:none;">ดูทั้งหมด →</a>
           </div>
 
           <div class="activity-list" id="activityListContainer">
-            <div class="activity-item">
-              <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=120&q=80" class="activity-img" alt="">
-              <div class="activity-info">
-                <strong>ร้านกาแฟคั่วเตาฟืนแม่กำปอง</strong>
-                <small>ส่งคำขอลงทะเบียนร้านค้า SME · แม่กำปอง เชียงใหม่</small>
-              </div>
-              <span class="status-badge pending">Pending</span>
-            </div>
-
-            <div class="activity-item">
-              <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=120&q=80" class="activity-img" alt="">
-              <div class="activity-info">
-                <strong>แท็กซี่ไม่กดมิเตอร์ วัดพระแก้ว</strong>
-                <small>นักท่องเที่ยวแจ้งเหตุขูดรีดค่าโดยสาร · พระนคร กรุงเทพฯ</small>
-              </div>
-              <span class="status-badge pending">Pending</span>
-            </div>
-
-            <div class="activity-item">
-              <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=120&q=80" class="activity-img" alt="">
-              <div class="activity-info">
-                <strong>ดอยม่อนแจ่ม วิวทะเลหมอก</strong>
-                <small>เผยแพร่สถานที่ท่องเที่ยวทางธรรมชาติ · เชียงใหม่</small>
-              </div>
-              <span class="status-badge published">Published</span>
-            </div>
-
-            <div class="activity-item">
-              <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=120&q=80" class="activity-img" alt="">
-              <div class="activity-info">
-                <strong>ครัวริมน้ำ ตลาดน้อยโบราณ</strong>
-                <small>อนุมัติโปรไฟล์ร้านค้าชุมชนเรียบร้อยแล้ว</small>
-              </div>
-              <span class="status-badge approved">Approved</span>
-            </div>
+            <p style="color:#78857B;font-size:13px;padding:8px 0;">กำลังโหลด…</p><!-- Tommy (2026-11-23): real events from the audit log (was fixed sample cards) -->
           </div>
         </div>
 
@@ -730,36 +743,32 @@
         <div class="adm-card">
           <div class="card-head">
             <h2>สัดส่วนสถานที่ตามภูมิภาค (Coverage)</h2>
-            <span id="totalPlacesBadge" style="font-size: 11px; color: #2C5635; background: #ECF5E9; padding: 4px 10px; border-radius: 99px; font-weight: 700;">68 สถานที่</span>
+            <span id="totalPlacesBadge" style="font-size: 11px; color: #2C5635; background: #ECF5E9; padding: 4px 10px; border-radius: 99px; font-weight: 700;">—</span>
           </div>
 
           <div style="margin-top: 20px;">
             <div class="region-row">
               <span class="region-name">ภาคเหนือ</span>
-              <div class="region-track"><div class="region-fill" id="fillNorth" style="width: 75%;"></div></div>
-              <span class="region-num" id="numNorth">32</span>
+              <div class="region-track"><div class="region-fill" id="fillNorth" style="width: 0%;"></div></div>
+              <span class="region-num" id="numNorth">—</span>
             </div>
             <div class="region-row">
-              <span class="region-name">ภาคกลาง</span>
-              <div class="region-track"><div class="region-fill" id="fillCentral" style="width: 50%;"></div></div>
-              <span class="region-num" id="numCentral">21</span>
+              <span class="region-name">กลาง ตะวันออก ตะวันตก</span>
+              <div class="region-track"><div class="region-fill" id="fillCentral" style="width: 0%;"></div></div>
+              <span class="region-num" id="numCentral">—</span>
             </div>
             <div class="region-row">
               <span class="region-name">ภาคใต้</span>
-              <div class="region-track"><div class="region-fill" id="fillSouth" style="width: 28%;"></div></div>
-              <span class="region-num" id="numSouth">12</span>
+              <div class="region-track"><div class="region-fill" id="fillSouth" style="width: 0%;"></div></div>
+              <span class="region-num" id="numSouth">—</span>
             </div>
             <div class="region-row">
               <span class="region-name">ภาคอีสาน</span>
-              <div class="region-track"><div class="region-fill" id="fillIsan" style="width: 15%;"></div></div>
-              <span class="region-num" id="numIsan">3</span>
+              <div class="region-track"><div class="region-fill" id="fillIsan" style="width: 0%;"></div></div>
+              <span class="region-num" id="numIsan">—</span>
             </div>
           </div>
 
-          <div style="margin-top: 36px; padding: 18px; background: #F8FAF8; border-radius: 14px; border: 1px solid #EAEFEA;">
-            <strong style="font-size: 13px; color: #172B23; display: block; margin-bottom: 4px;">💡 SME First Impact</strong>
-            <p style="font-size: 12px; color: #5D6B63; line-height: 1.5;">กว่า 61% ของสถานที่ในระบบเป็นร้านค้าชุมชนและวิสาหกิจขนาดเล็ก ช่วยกระจายรายได้สู่นักท่องเที่ยวโดยตรง</p>
-          </div>
         </div>
 
       </div>
@@ -768,6 +777,46 @@
     <!-- ========================================== -->
     <!-- TAB 2: BUSINESS & SME VERIFICATION (ตรวจสอบร้านค้า) -->
     <!-- ========================================== -->
+    <section class="tab-view" id="view-places">
+      <div class="page-head">
+        <div><h1 class="page-title">จัดการสถานที่</h1>
+          <p class="page-sub">แก้ข้อมูลที่แสดงบน GoAround ตั้งแต่พิกัด จังหวัด ไปจนถึงเวลาเปิดที่ใช้จัดทริป</p>
+        </div>
+        <button type="button" class="btn-action primary" id="place-add">เพิ่มสถานที่</button>
+      </div>
+      <div id="place-manager">
+        <div class="pm-filters">
+          <label for="place-search">ค้นหาสถานที่<input id="place-search" type="search" placeholder="ชื่อหรือพื้นที่" maxlength="160"></label>
+          <label for="place-filter-province">จังหวัด<select id="place-filter-province"><option value="">ทุกจังหวัด</option></select></label>
+          <label for="place-filter-status">สถานะ<select id="place-filter-status">
+            <option value="">ทุกสถานะ</option>
+            <option value="published">เผยแพร่แล้ว</option>
+            <option value="draft">ฉบับร่าง</option>
+            <option value="archived">ซ่อนแล้ว</option>
+          </select></label>
+          <label for="place-filter-freshness">อัปเดตข้อมูล<select id="place-filter-freshness">
+            <option value="all">ทุกช่วงเวลา</option>
+            <option value="unverified">ยังไม่มีวันที่ตรวจ</option>
+            <option value="stale">ตรวจเกิน 90 วันแล้ว</option>
+            <option value="recent">ตรวจภายใน 90 วัน</option>
+          </select></label>
+          <button type="button" class="btn-action" id="place-reload">โหลดรายการล่าสุด</button>
+        </div>
+        <p id="place-notice" class="pm-notice" role="status"></p>
+        <section id="place-editor" class="adm-card pm-editor" hidden></section>
+        <div class="pm-actions">
+          <button type="button" class="btn-action" id="place-bulk-archive" disabled>ซ่อนรายการที่เลือก</button>
+          <button type="button" class="btn-action" id="place-bulk-restore" disabled>กู้รายการที่เลือก</button>
+          <a class="btn-action" id="place-export" href="/api/admin/places/export">ส่งออกผลค้นหา CSV</a>
+          <button type="button" class="btn-action" id="place-import">นำเข้าฉบับร่าง JSON</button>
+          <button type="button" class="btn-action" id="place-import-template">ดาวน์โหลดตัวอย่าง JSON</button>
+          <input id="place-import-file" type="file" accept=".json,application/json" hidden>
+        </div>
+        <div id="place-list" class="pm-list" aria-live="polite"></div>
+        <div id="place-pager" class="admin-pager"></div>
+      </div>
+    </section>
+
     <section class="tab-view" id="view-businesses">
       <div class="page-head">
         <div>
@@ -777,85 +826,42 @@
         </div>
       </div>
 
-      <!-- Filter Tabs -->
-      <div class="filter-tabs">
-        <button class="filter-pill active" onclick="filterBiz('all', this)">ทั้งหมด (4 คำขอ)</button>
-        <button class="filter-pill" onclick="filterBiz('pending', this)">รอการตรวจสอบ (Pending)</button>
-        <button class="filter-pill" onclick="filterBiz('approved', this)">อนุมัติแล้ว (Approved)</button>
+      <p><a class="btn-action" href="/business-admin.html">ตรวจบัญชีผู้ประกอบการ</a></p>
+      <div class="admin-queue-tools">
+        <label class="pm-filter">สถานะคำขอร้านค้า
+        <select id="businessQueueStatus" onchange="loadBusinessSubmissions(1)">
+          <option value="pending">รอตรวจ</option>
+          <option value="all">ทั้งหมด</option>
+          <option value="approved">อนุมัติ</option>
+          <option value="rejected">ปฏิเสธ</option>
+        </select>
+      </label>
+        <label>ค้นหาคำขอร้านค้า
+          <input type="search" id="businessQueueSearch" maxlength="160" oninput="searchQueue('business')">
+        </label>
       </div>
-
-      <!-- Business Request Cards Grid -->
-      <div class="mod-grid" id="bizContainer">
-        
-        <!-- Card 1 -->
-        <div class="mod-card" data-biz-status="pending" id="bizCard-1">
-          <div class="mod-top">
-            <span class="mod-category">คาเฟ่ & อาหารพื้นบ้าน</span>
-            <span class="status-badge pending" id="bizBadge-1">Pending</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>ร้านกาแฟคั่วเตาฟืนแม่กำปอง</h3>
-          <p>กาแฟอาราบิก้าแท้ปลูกใต้ร่มไม้ คั่วเตาฟืนโบราณสูตร 30 ปี บนยอดดอยแม่กำปอง บรรยากาศติดริมธาร</p>
-          
-          <div class="mod-meta">
-            👤 <strong>เจ้าของ:</strong> สมชาย ใจดี (somchai@maekampong.th)<br>
-            📞 <strong>เบอร์โทร:</strong> 081-234-5678 · LINE: @maekampongcoffee<br>
-            📍 <strong>พิกัด GPS:</strong> 18.8651, 99.3498 (เชียงใหม่)<br>
-            📄 <strong>หลักฐาน:</strong> ทะเบียนพาณิชย์ & ภาพถ่ายหน้าร้านคู่กับบัตรประชาชน
-          </div>
-
-          <div class="mod-actions" id="bizActions-1">
-            <button class="btn-sm approve" onclick="decideBiz(1, 'approved', 'ร้านกาแฟคั่วเตาฟืนแม่กำปอง')">✓ อนุมัติ (Approve)</button>
-            <button class="btn-sm reject" onclick="decideBiz(1, 'rejected', 'ร้านกาแฟคั่วเตาฟืนแม่กำปอง')">✕ ปฏิเสธ (Reject)</button>
+      <div class="mod-grid" id="bizContainer" aria-live="polite"></div>
+      <div id="businessQueuePager" class="admin-pagination"></div>
+      <!-- Tommy 2026-11-06: SME shop pages. First version needs approval; later owner edits go live by themselves. -->
+      <div class="sp-section">
+        <div class="page-head">
+          <div>
+            <span class="overline">SHOP PAGES / หน้าร้าน SME</span>
+            <h2 class="page-title" style="font-size:26px;">หน้าร้าน SME <span id="shopPendingCount"></span></h2>
+            <p class="page-sub">อนุมัติหน้าร้านครั้งแรกของแต่ละร้าน หลังจากนั้นเจ้าของแก้ไขได้เอง — ถ้าเจอเนื้อหาไม่เหมาะสม กด "ซ่อน" ได้ทุกเมื่อ</p>
           </div>
         </div>
-
-        <!-- Card 2 -->
-        <div class="mod-card" data-biz-status="pending" id="bizCard-2">
-          <div class="mod-top">
-            <span class="mod-category">โฮมสเตย์ชุมชน</span>
-            <span class="status-badge pending" id="bizBadge-2">Pending</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1587061949409-02df41d5e562?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>บ้านสวนผึ้งวิถีมอญ โฮมสเตย์</h3>
-          <p>สัมผัสวิถีชีวิตชาวไทยรามัญริมแม่น้ำแควน้อย อาหารพื้นบ้านสูตรโบราณ และล่องแพไม้ไผ่ชุมชน</p>
-          
-          <div class="mod-meta">
-            👤 <strong>เจ้าของ:</strong> ป้าสมศรี รามัญรัก (somsri@suanphueng.th)<br>
-            📞 <strong>เบอร์โทร:</strong> 089-876-5432<br>
-            📍 <strong>พิกัด GPS:</strong> 13.5412, 99.3512 (ราชบุรี)<br>
-            📄 <strong>หลักฐาน:</strong> ใบอนุญาตวิสาหกิจชุมชนท่องเที่ยวเชิงวัฒนธรรม
-          </div>
-
-          <div class="mod-actions" id="bizActions-2">
-            <button class="btn-sm approve" onclick="decideBiz(2, 'approved', 'บ้านสวนผึ้งวิถีมอญ')">✓ อนุมัติ (Approve)</button>
-            <button class="btn-sm reject" onclick="decideBiz(2, 'rejected', 'บ้านสวนผึ้งวิถีมอญ')">✕ ปฏิเสธ (Reject)</button>
-          </div>
+        <div class="admin-queue-tools"><label>ค้นหาหน้าร้าน
+          <input type="search" id="shopPagesSearch" maxlength="160">
+        </label></div>
+        <div class="filter-tabs">
+          <button class="filter-pill active" data-shop-filter="pending">รออนุมัติ</button>
+          <button class="filter-pill" data-shop-filter="approved">อนุมัติแล้ว</button>
+          <button class="filter-pill" data-shop-filter="hidden">ซ่อนอยู่</button>
+          <button class="filter-pill" data-shop-filter="all">ทั้งหมด</button>
         </div>
-
-        <!-- Card 3 (Approved already) -->
-        <div class="mod-card" data-biz-status="approved">
-          <div class="mod-top">
-            <span class="mod-category">หัตถกรรมชุมชน</span>
-            <span class="status-badge approved">Approved</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>กลุ่มทอผ้าย้อมครามสกลนคร</h3>
-          <p>ผ้าฝ้ายทอมือย้อมครามธรรมชาติ ลวดลายโบราณที่สืบทอดมารุ่นสู่รุ่น สินค้า OTOP 5 ดาว</p>
-          
-          <div class="mod-meta">
-            👤 <strong>เจ้าของ:</strong> ประธานกลุ่มวิสาหกิจทอผ้าคราม<br>
-            📍 <strong>พิกัด GPS:</strong> 17.1664, 104.1486 (สกลนคร)<br>
-            ✓ <strong>สถานะ:</strong> ขึ้นหมุดบนแอปและหน้า Spotlight Rail เรียบร้อยแล้ว
-          </div>
-
-          <div class="mod-actions">
-            <span style="font-size: 12px; color: #2E7D32; font-weight: 700; display: flex; align-items: center; gap: 6px;">
-              ✓ แสดงผลบนแผนที่สาธารณะแล้ว
-            </span>
-          </div>
-        </div>
-
+        <div class="mod-grid" id="shopPagesContainer" aria-live="polite"></div>
+        <div id="shopPagesPager" class="admin-pagination"></div>
       </div>
     </section>
 
@@ -863,97 +869,30 @@
     <!-- TAB 3: TRAVEL SAFETY & SCAM MODERATION (ความปลอดภัย) -->
     <!-- ========================================== -->
     <section class="tab-view" id="view-safety">
+      <p><a class="btn-action" href="/moderation.html">เปิดคิวตรวจรีวิว</a></p>
       <div class="page-head">
         <div>
           <span class="overline">MODERATION / TRAVEL SAFETY</span>
           <h1 class="page-title">Safety & Scam Reports<span>.</span></h1>
           <p class="page-sub">ตรวจสอบรายงานจุดเสี่ยงและเหตุหลอกลวง เพื่อปักหมุดเตือนนักท่องเที่ยวบนแผนที่</p>
         </div>
-        <div style="font-size: 12px; font-weight: 700; background: var(--amber-light); color: var(--amber); border: 1px solid #F59E0B; padding: 8px 16px; border-radius: 99px;">
-          ⚠️ 3 รายการรอการตรวจสอบ
-        </div>
       </div>
-
-      <div class="filter-tabs">
-        <button class="filter-pill active">ทั้งหมด (3 รายงาน)</button>
-        <button class="filter-pill">โก่งค่าโดยสาร (Overcharge)</button>
-        <button class="filter-pill">หลอกลวง (Scam)</button>
-        <button class="filter-pill">จุดมืดอันตราย (Safety)</button>
+      <div class="admin-queue-tools">
+        <label class="pm-filter">สถานะรายงาน
+        <select id="safetyQueueStatus" onchange="loadSafetyReports(1)">
+          <option value="pending">รอตรวจ</option>
+          <option value="all">ทั้งหมด</option>
+          <option value="verified">ยืนยันแล้ว</option>
+          <option value="rejected">ปฏิเสธ</option>
+          <option value="resolved">แก้ไขแล้ว</option>
+        </select>
+      </label>
+        <label>ค้นหารายงานจุดเสี่ยง
+          <input type="search" id="safetyQueueSearch" maxlength="160" oninput="searchQueue('safety')">
+        </label>
       </div>
-
-      <div class="mod-grid" id="safetyContainer">
-        
-        <!-- Incident 1 -->
-        <div class="mod-card" id="safetyCard-1">
-          <div class="mod-top">
-            <span class="mod-category" style="background: #FEE2E2; color: #9B2C2C;">🚨 โก่งค่าโดยสาร (TAXI)</span>
-            <span class="status-badge pending" id="safetyBadge-1">Pending</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>แท็กซี่ปฏิเสธกดมิเตอร์ เรียกเหมา 500 บาทไปสยาม</h3>
-          <p>เรียกแท็กซี่หน้าริมถนนมหาราช ไม่ยอมกดมิเตอร์ บอกราคาเหมาเกินจริง 500 บาท พอปฏิเสธแสดงท่าทีไม่พอใจ</p>
-          
-          <div class="mod-meta">
-            📍 <strong>สถานที่:</strong> บริเวณท่ามหาราช / หน้าวัดพระแก้ว (13.7525, 100.4912)<br>
-            👤 <strong>ผู้รายงาน:</strong> Emily Watson (emily.w@traveler.com)<br>
-            📅 <strong>วันที่เกิดเหตุ:</strong> 21 ต.ค. 2569 เวลา 14:30 น.
-          </div>
-
-          <div style="background: #F4F6F2; padding: 10px 14px; border-radius: 10px; font-size: 11px; border-left: 3px solid var(--forest);">
-            <strong>คำแนะนำ Admin (เพื่อแสดงเตือนนักท่องเที่ยว):</strong><br>
-            แนะนำให้เดินไปขึ้นแท็กซี่ที่จุดบริการ Taxi Stand ทางการ หรือใช้แอปเรียกรถ
-          </div>
-
-          <div class="mod-actions" id="safetyActions-1">
-            <button class="btn-sm approve" onclick="decideSafety('1', 'verified', 'ปักหมุดเตือนบนแผนที่แล้ว')">🛡️ ปักหมุดเตือน (Verify)</button>
-            <button class="btn-sm reject" onclick="decideSafety('1', 'rejected', 'ปฏิเสธรายงาน')">✕ ปฏิเสธ</button>
-          </div>
-        </div>
-
-        <!-- Incident 2 -->
-        <div class="mod-card" id="safetyCard-2">
-          <div class="mod-top">
-            <span class="mod-category" style="background: #FEF3C7; color: #92400E;">⚠️ เจ็ตสกีหลอกค่าซ่อม</span>
-            <span class="status-badge pending" id="safetyBadge-2">Pending</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>อ้างเรือเป็นรอยเก่า เรียกเก็บเงิน 5,000 บาท</h3>
-          <p>เช่าเจ็ตสกีเล่นที่หาด พอขึ้นฝั่งชี้รอยขูดด้านใต้ท้องเรือที่ไม่เคยชน ข่มขู่ให้จ่ายค่าซ่อมทันที</p>
-          
-          <div class="mod-meta">
-            📍 <strong>สถานที่:</strong> หาดพัทยากลาง ชลบุรี (12.9348, 100.8824)<br>
-            👤 <strong>ผู้รายงาน:</strong> Alex Turner (นักท่องเที่ยว UK)<br>
-            📷 <strong>หลักฐาน:</strong> รูปถ่ายจุดที่มีรอยเปรียบเทียบก่อนลงน้ำ
-          </div>
-
-          <div class="mod-actions" id="safetyActions-2">
-            <button class="btn-sm approve" onclick="decideSafety('2', 'verified', 'ปักหมุดเตือนบนแผนที่แล้ว')">🛡️ ปักหมุดเตือน (Verify)</button>
-            <button class="btn-sm reject" onclick="decideSafety('2', 'rejected', 'ปฏิเสธรายงาน')">✕ ปฏิเสธ</button>
-          </div>
-        </div>
-
-        <!-- Incident 3 -->
-        <div class="mod-card" id="safetyCard-3">
-          <div class="mod-top">
-            <span class="mod-category" style="background: var(--blue-light); color: var(--blue);">🌙 ทางเดินมืดอันตราย</span>
-            <span class="status-badge pending" id="safetyBadge-3">Pending</span>
-          </div>
-          <img src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=600&q=80" class="mod-img" alt="">
-          <h3>ไฟทางเดินริมคลองดับ ไม่มีกล้องวงจรปิด</h3>
-          <p>ซอยทางเดินแคบเชื่อมระหว่างโฮมสเตย์กับถนนใหญ่ ไฟส่องสว่างดับมาหลายสัปดาห์ ไม่แนะนำให้เดินคนเดียวตอนกลางคืน</p>
-          
-          <div class="mod-meta">
-            📍 <strong>สถานที่:</strong> ชุมชนวัดกัลยาณมิตร ธนบุรี (13.7389, 100.4915)<br>
-            👤 <strong>ผู้รายงาน:</strong> ธนกฤต มั่งมี (Local Guide)
-          </div>
-
-          <div class="mod-actions" id="safetyActions-3">
-            <button class="btn-sm approve" onclick="decideSafety('3', 'verified', 'ปักหมุดเตือนบนแผนที่แล้ว')">🛡️ ปักหมุดเตือน (Verify)</button>
-            <button class="btn-sm reject" onclick="decideSafety('3', 'rejected', 'ปฏิเสธรายงาน')">✕ ปฏิเสธ</button>
-          </div>
-        </div>
-
-      </div>
+      <div class="mod-grid" id="safetyContainer" aria-live="polite"></div>
+      <div id="safetyQueuePager" class="admin-pagination"></div>
     </section>
 
     <!-- ========================================== -->
@@ -972,28 +911,28 @@
         <div class="kpi-card">
           <div class="kpi-icon mint">👁</div>
           <div class="kpi-data">
-            <strong id="kpiImpressions">28,450</strong>
+            <strong id="kpiImpressions">—</strong>
             <small>ยอดแสดงผลร้านค้า (Impressions)</small>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon blue">📖</div>
           <div class="kpi-data">
-            <strong id="kpiViews">8,120</strong>
+            <strong id="kpiViews">—</strong>
             <small>ยอดคลิกดูรายละเอียดร้าน</small>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon amber">📍</div>
           <div class="kpi-data">
-            <strong id="kpiDirections">3,410</strong>
+            <strong id="kpiDirections">—</strong>
             <small>ยอดกดขอเส้นทาง (Directions)</small>
           </div>
         </div>
         <div class="kpi-card">
           <div class="kpi-icon peach">♡</div>
           <div class="kpi-data">
-            <strong id="kpiTripAdds">1,890</strong>
+            <strong id="kpiTripAdds">—</strong>
             <small>บันทึกเข้าทริป (Trip Adds)</small>
           </div>
         </div>
@@ -1013,28 +952,38 @@
               <th style="padding: 14px 20px; text-align: right;">เพิ่มลงทริป</th>
             </tr>
           </thead>
-          <tbody id="smeTableBody">
-            <tr style="border-bottom: 1px solid #EDF0EA;">
-              <td style="padding: 14px 20px;"><strong>ร้านกาแฟคั่วเตาฟืนแม่กำปอง</strong><br><small style="color:#78857B;">เชียงใหม่</small></td>
-              <td style="padding: 14px 20px;"><span style="background:#E8EDE6; padding:3px 8px; border-radius:4px; font-size:11px;">Cafe / Local SME</span></td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700;">2,450</td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #2B6CB0;">1,120</td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #183E2D;">640</td>
-            </tr>
-            <tr style="border-bottom: 1px solid #EDF0EA;">
-              <td style="padding: 14px 20px;"><strong>ครัวริมน้ำ ตลาดน้อยโบราณ</strong><br><small style="color:#78857B;">กรุงเทพมหานคร</small></td>
-              <td style="padding: 14px 20px;"><span style="background:#E8EDE6; padding:3px 8px; border-radius:4px; font-size:11px;">Food / Street Food</span></td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700;">1,890</td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #2B6CB0;">940</td>
-              <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #183E2D;">410</td>
-            </tr>
-          </tbody>
+          <tbody id="smeTableBody"><tr><td colspan="5">กำลังโหลดสถิติ…</td></tr></tbody>
         </table>
       </div>
+    </section>
 
     <!-- ========================================== -->
     <!-- TAB 5: USER MANAGEMENT (จัดการผู้ใช้งาน) -->
     <!-- ========================================== -->
+    <section class="tab-view" id="view-team">
+      <div class="page-head"><div><h1 class="page-title">บัญชีทีม</h1>
+        <p class="page-sub">กำหนดสิทธิ์แยกตามหน้าที่ และดูผู้ที่แก้ไขจากประวัติการทำงาน</p>
+      </div></div>
+      <div id="team-manager">
+        <form class="adm-card pm-editor" id="team-create">
+          <h2>เพิ่มบัญชีทีม</h2>
+          <div class="pm-field-grid">
+            <label>ชื่อผู้ดูแล<input name="name" required maxlength="60"></label>
+            <label>ชื่อบัญชี<input name="username" required minlength="3" maxlength="40" pattern="[a-zA-Z0-9._-]{3,40}" autocomplete="off"></label>
+            <label>หน้าที่<select name="role">
+              <option value="editor">เจ้าหน้าที่ข้อมูลสถานที่</option>
+              <option value="business">เจ้าหน้าที่ตรวจร้านค้า</option>
+              <option value="moderator">เจ้าหน้าที่ตรวจเนื้อหา</option>
+            </select></label>
+            <label>รหัสผ่านเริ่มต้น<input name="password" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+          </div>
+          <div class="pm-actions"><button type="submit" class="btn-action primary">สร้างบัญชี</button></div>
+        </form>
+        <p id="team-notice" role="status"></p>
+        <div id="team-list"></div>
+      </div>
+    </section>
+
     <section class="tab-view" id="view-users">
       <div class="page-head">
         <div>
@@ -1042,9 +991,12 @@
           <h1 class="page-title">จัดการผู้ใช้งาน<span>.</span></h1>
           <p class="page-sub">ตรวจสอบรายชื่อผู้ใช้ ค้นหา และระงับสิทธิ์บัญชีที่ละเมิดข้อกำหนด</p>
         </div>
-        <div style="display:flex;gap:10px;">
-          <input type="text" id="userSearchInput" placeholder="ค้นหาชื่อ หรืออีเมล..." oninput="filterUsers()" style="padding:10px 16px;border:1px solid var(--line);border-radius:99px;font-size:12px;width:240px;outline:none;">
-        </div>
+      </div>
+      <div class="admin-queue-tools">
+        <label>ค้นหาชื่อหรืออีเมล <input type="search" id="userSearchInput" maxlength="160" oninput="searchQueue('users')"></label>
+        <label>สถานะบัญชี <select id="userStatus" onchange="loadUsers(1)">
+          <option value="all">ทั้งหมด</option><option value="active">ใช้งาน</option><option value="suspended">ระงับ</option>
+        </select></label>
       </div>
 
       <div class="adm-card" style="padding:0; overflow:hidden;">
@@ -1065,6 +1017,7 @@
           </tbody>
         </table>
       </div>
+      <div id="userPager" class="admin-pagination"></div>
     </section>
 
     <!-- ========================================== -->
@@ -1121,15 +1074,24 @@
         </div>
       </div>
     </section>
-
-    </section>
-
   </main>
 
   <!-- Toast Notification -->
   <div class="toast" id="toastMessage"></div>
 
+  <script src="/shop-render.js"></script>
+  <script src="/admin-pagination.js"></script>
+  <script src="/admin-shop-pages.js"></script>
+  <script src="/province-directory.js"></script>
+  <script src="/map-picker.js"></script>
+  <script src="/visit-schedule.js"></script>
+  <script src="/admin-places.js"></script>
+  <script src="/admin-team.js"></script>
   <script>
+    // Tommy (2026-11-23): escape anything a traveller / owner typed before putting it into the page
+    function adminEsc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function adminPhotoUrl(v, fallback) { return /^\/uploads\/[a-f0-9-]{36}\.(?:webp|png|jpg)$/.test(v || '') ? '/api/admin/business-media/' + v.split('/').pop() : fallback; }
+
     function showToast(msg) {
       const toast = document.getElementById('toastMessage');
       toast.textContent = msg;
@@ -1137,7 +1099,14 @@
       setTimeout(() => toast.classList.remove('show'), 3500);
     }
 
+    const roleTabs={editor:['places'],business:['businesses','analytics'],moderator:['safety']};
+    let adminIdentity=null;
+    let previewSwitching=false;
+    function allowedTab(tab) {
+      return adminIdentity?.role==='admin'||Boolean(roleTabs[adminIdentity?.role]?.includes(tab));
+    }
     function switchTab(tabId, btn) {
+      if(!allowedTab(tabId))return;
       document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       
@@ -1147,46 +1116,74 @@
 
       const titles = {
         overview: 'Dashboard Overview',
+        places: 'จัดการสถานที่',
         businesses: 'SME Store Verification',
         safety: 'Travel Safety & Scam Moderation',
         analytics: 'SME Performance Analytics',
         users: 'User Management & Access Control',
+        team: 'บัญชีทีม',
         campaigns: 'Spotlight Campaigns & Banners (CMS)'
       };
       document.getElementById('sectionBreadcrumb').textContent = titles[tabId] || 'Admin';
 
-      if (tabId === 'businesses') loadBusinessSubmissions();
+      if (tabId === 'places') {
+        history.replaceState(null,'','#places');
+        window.GoAroundAdminPlaces.load();
+      } else if(location.hash==='#places') {
+        history.replaceState(null,'',location.pathname);
+      }
+
+      if (tabId === 'businesses') { loadBusinessSubmissions(); if (window.TravalAdminShopPages) TravalAdminShopPages.load(); } // Tommy: + shop pages
       else if (tabId === 'safety') loadSafetyReports();
       else if (tabId === 'analytics') loadSmeAnalytics();
       else if (tabId === 'users') loadUsers();
+      else if (tabId === 'team') window.GoAroundAdminTeam.load();
       else if (tabId === 'campaigns') loadCampaigns();
     }
 
     async function ensureAdminAuth() {
       try {
         const res = await fetch('/api/admin/status');
+        if (!res.ok) throw new Error('Admin status unavailable');
         const data = await res.json();
-        if (!data.authenticated) {
-          // Attempt automatic developer authentication on local
-          await fetch('/api/admin/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ password: 'Admin@12345678' })
-          });
+        if(data.authenticated&&data.admin){
+          adminIdentity=data.admin;
+          document.getElementById('adminSupportLink').hidden=!['admin','moderator'].includes(adminIdentity.role);
+          previewSwitching=data.previewRoles===true;
+          document.getElementById('admin-username').textContent=adminIdentity.username;
+          document.getElementById('admin-role-label').textContent=adminIdentity.label;
+          for(const button of document.querySelectorAll('[data-admin-tab]')){
+            button.hidden=!allowedTab(button.dataset.adminTab);
+          }
+          for(const button of document.querySelectorAll('[data-admin-only]')){
+            button.hidden=adminIdentity.role!=='admin';
+          }
+          return true;
         }
-      } catch (e) {
-        console.warn('Auth check notice:', e);
+        location.replace('/admin-legacy.html?dashboard=1' + (location.hash==='#places'?'&tab=places':''));
+      } catch {
+        showToast('เชื่อมต่อระบบผู้ดูแลไม่ได้ กรุณาลองใหม่');
       }
+      return false;
+    }
+
+    async function signOutAdmin() {
+      try {
+        const response=await fetch('/api/admin/logout',{method:'POST'});
+        if(!response.ok) throw new Error();
+        location.replace(previewSwitching?'/login.html':'/admin.html');
+      }catch{showToast('ออกจากระบบไม่สำเร็จ กรุณาลองใหม่');}
     }
 
     async function loadDashboardStats() {
+      if(adminIdentity?.role!=='admin')return;
       try {
         const res = await fetch('/api/admin/stats');
         if (!res.ok) return;
         const { stats } = await res.json();
         if (stats) {
           if (document.getElementById('kpiTotalPlaces')) {
-            document.getElementById('kpiTotalPlaces').textContent = stats.publishedPlaces || stats.totalPlaces || '0';
+            document.getElementById('kpiTotalPlaces').textContent = stats.publishedPlaces ?? '0';
           }
           if (document.getElementById('totalPlacesBadge')) {
             document.getElementById('totalPlacesBadge').textContent = `${stats.totalPlaces || 0} สถานที่`;
@@ -1217,18 +1214,18 @@
         const res = await fetch('/api/places');
         if (res.ok) {
           const { places } = await res.json();
-          if (places && places.length > 0) {
+          if (Array.isArray(places)) {
             const counts = { north: 0, central: 0, south: 0, isan: 0 };
             places.forEach(p => {
               const reg = (p.region || '').toLowerCase();
-              if (reg.includes('north') || reg.includes('เหนือ')) counts.north++;
-              else if (reg.includes('central') || reg.includes('กลาง')) counts.central++;
-              else if (reg.includes('south') || reg.includes('ใต้')) counts.south++;
-              else counts.isan++;
+              if (reg==='northeast') counts.isan++;
+              else if (reg==='north') counts.north++;
+              else if (reg==='south') counts.south++;
+              else if (['central','east','west'].includes(reg)) counts.central++;
             });
             const total = places.length;
             const updateRegion = (fillId, numId, count) => {
-              const pct = Math.max(8, Math.round((count / total) * 100));
+              const pct = total ? Math.round((count / total) * 100) : 0;
               const fillEl = document.getElementById(fillId);
               const numEl = document.getElementById(numId);
               if (fillEl) fillEl.style.width = pct + '%';
@@ -1245,191 +1242,121 @@
       }
     }
 
-    // Business Submissions
-    async function loadBusinessSubmissions() {
+    const queueLabels={pending:'รอตรวจ',approved:'อนุมัติแล้ว',rejected:'ปฏิเสธ',
+      verified:'ยืนยันแล้ว',resolved:'แก้ไขแล้ว',draft:'ฉบับร่าง'};
+    const adminQueues={
+      business:{list:'bizContainer',filter:'businessQueueStatus',search:'businessQueueSearch',pager:'businessQueuePager',
+        endpoint:'business-submissions',key:'submissions',empty:'ไม่มีคำขอร้านค้าในสถานะนี้',card:submissionCard},
+      safety:{list:'safetyContainer',filter:'safetyQueueStatus',search:'safetyQueueSearch',pager:'safetyQueuePager',
+        endpoint:'safety-reports',key:'reports',empty:'ไม่มีรายงานจุดเสี่ยงในสถานะนี้',card:safetyCard},
+      users:{list:'usersTableBody',filter:'userStatus',search:'userSearchInput',pager:'userPager',
+        endpoint:'users',key:'users',table:renderUsersTable}
+    };
+    function searchQueue(kind){
+      const view=adminQueues[kind];
+      clearTimeout(view.timer);
+      view.request=(view.request||0)+1;
+      view.page=1;
+      view.timer=setTimeout(()=>loadQueue(kind,1),260);
+    }
+    async function loadQueue(kind,page=adminQueues[kind].page||1) {
+      const view=adminQueues[kind];
+      clearTimeout(view.timer);
+      const request=(view.request||0)+1;
+      view.request=request;
+      const list=document.getElementById(view.list),pager=document.getElementById(view.pager);
+      const status=document.getElementById(view.filter).value;
+      const q=document.getElementById(view.search).value;
+      const pagination=window.GoAroundAdminPagination;
+      const params=pagination.query({page,status,q});
+      list.setAttribute('aria-busy','true');
+      pager.textContent='กำลังโหลด…';
       try {
-        const res = await fetch('/api/admin/business-submissions?status=all');
-        if (!res.ok) return;
-        const { submissions } = await res.json();
-        if (submissions && submissions.length > 0) {
-          const container = document.getElementById('bizContainer');
-          if (!container) return;
-          container.innerHTML = submissions.map(s => {
-            const payload = s.payload || {};
-            const title = payload.th || payload.en || s.businessName || 'คำขอร้านค้า SME';
-            const desc = payload.storyTh || payload.storyEn || 'คำขอลงทะเบียนสถานที่จากผู้ประกอบการท้องถิ่น';
-            const statusClass = s.status === 'approved' ? 'approved' : s.status === 'rejected' ? 'rejected' : 'pending';
-            const isPending = s.status === 'pending';
-            return `
-              <div class="mod-card" data-biz-status="${s.status}" id="bizCard-${s.id}">
-                <div class="mod-top">
-                  <span class="mod-category">${payload.category || 'Local SME'}</span>
-                  <span class="status-badge ${statusClass}" id="bizBadge-${s.id}">${s.status.toUpperCase()}</span>
-                </div>
-                <img src="${payload.photo || 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=600&q=80'}" class="mod-img" alt="">
-                <h3>${title}</h3>
-                <p>${desc}</p>
-                <div class="mod-meta">
-                  👤 <strong>ร้าน:</strong> ${s.businessName || '-'}<br>
-                  📍 <strong>พิกัด GPS:</strong> ${payload.lat || '-'}, ${payload.lon || '-'} (${payload.region || 'ไทย'})<br>
-                  📄 <strong>หลักฐาน:</strong> ${s.evidence || 'เอกสารยืนยันสิทธิ์ความเป็นเจ้าของ'}
-                </div>
-                <div class="mod-actions" id="bizActions-${s.id}">
-                  ${isPending ? `
-                    <button class="btn-sm approve" onclick="decideBiz('${s.id}', 'approved', '${title.replace(/'/g, "\\'")}')">✓ อนุมัติ (Approve)</button>
-                    <button class="btn-sm reject" onclick="decideBiz('${s.id}', 'rejected', '${title.replace(/'/g, "\\'")}')">✕ ปฏิเสธ (Reject)</button>
-                  ` : `
-                    <span style="font-size:12px; color:${s.status === 'approved' ? '#2E7D32' : '#9B2C2C'}; font-weight:700;">
-                      ${s.status === 'approved' ? '✓ อนุมัติเรียบร้อย หมุดพร้อมแสดงบน Map' : '✕ ปฏิเสธคำขอเรียบร้อยแล้ว'}
-                    </span>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join('');
+        const response=await fetch('/api/admin/'+view.endpoint+'?'+params);
+        if(!response.ok)throw new Error('โหลดข้อมูลไม่สำเร็จ');
+        const data=await response.json();
+        if(view.request!==request)return;
+        const records=data[view.key];
+        if(view.table)view.table(records);
+        else if(records.length)list.innerHTML=records.map(view.card).join('');
+        else list.textContent=view.empty;
+        view.page=data.pagination.page;
+        pagination.mount(pager,data.pagination,next=>loadQueue(kind,next));
+      } catch(error) {
+        if(view.request===request){
+          if(view.table)list.innerHTML='<tr><td colspan="5">โหลดรายชื่อผู้ใช้ไม่สำเร็จ</td></tr>';
+          else list.textContent=error.message;
+          pager.replaceChildren();
         }
-      } catch (err) {
-        console.warn('Load submissions error:', err);
+      } finally{
+        if(view.request===request)list.setAttribute('aria-busy','false');
       }
     }
 
-    async function decideBiz(id, decision, name) {
-      const badge = document.getElementById(`bizBadge-${id}`);
-      const actions = document.getElementById(`bizActions-${id}`);
-      
-      // If id is real UUID (36 chars), call real API endpoint
-      if (typeof id === 'string' && id.length === 36) {
-        try {
-          const res = await fetch(`/api/admin/business-submissions/${id}/decision`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              status: decision,
-              note: decision === 'approved' ? 'อนุมัติเรียบร้อย หมุดขึ้นระบบแล้ว' : 'ข้อมูลไม่ครบถ้วน กรุณาแนบเอกสารเพิ่มเติม'
-            })
-          });
-          if (!res.ok) {
-            const err = await res.json();
-            showToast('เกิดข้อผิดพลาด: ' + (err.error || 'บันทึกไม่สำเร็จ'));
-            return;
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      if (badge) {
-        badge.className = `status-badge ${decision}`;
-        badge.textContent = decision.toUpperCase();
-      }
-      if (actions) {
-        if (decision === 'approved') {
-          actions.innerHTML = `<span style="font-size:12px; color:#2E7D32; font-weight:700;">✓ อนุมัติร้านเรียบร้อย หมุดพร้อมแสดงบน Map</span>`;
-        } else {
-          actions.innerHTML = `<span style="font-size:12px; color:#9B2C2C; font-weight:700;">✕ ปฏิเสธคำขอ (ส่งอีเมลแจ้งเหตุผลแล้ว)</span>`;
-        }
-      }
-      showToast(decision === 'approved' ? `อนุมัติ "${name}" เรียบร้อยแล้ว` : `ปฏิเสธ "${name}" แล้ว`);
-
-      // Decrement pending count
-      const countEl = document.getElementById('pendingBizCount');
-      if (countEl) {
-        let val = Math.max(0, parseInt(countEl.textContent || '0') - 1);
-        countEl.textContent = val;
-      }
+    function loadBusinessSubmissions(page) {return loadQueue('business',page);}
+    function submissionCard(item) {
+      const place=item.payload||{};
+      const id=adminEsc(item.id);
+      return `<article class="mod-card">
+        <div class="mod-top"><span>${adminEsc(item.businessName||'คำขอร้านค้า')}</span>
+          <span class="status-badge ${adminEsc(item.status)}">${adminEsc(queueLabels[item.status]||item.status)}</span></div>
+        <h3>${adminEsc(place.th||place.en||item.placeId||'คำขอจัดการสถานที่')}</h3>
+        ${place.photo?`<img src="${adminEsc(adminPhotoUrl(place.photo,'/assets/hero-forest.webp'))}" class="mod-img" alt="">`:''}
+        <p>${adminEsc(place.storyTh||place.storyEn||'')}</p>
+        ${item.evidence?`<p><strong>หลักฐาน</strong> ${adminEsc(item.evidence)}</p>`:''}
+        ${item.note?`<p><strong>ผลตรวจ</strong> ${adminEsc(item.note)}</p>`:''}
+        ${item.status==='pending'&&item.businessStatus!=='approved'?`<p class="admin-queue-warning">รอเปิดสิทธิ์บัญชีร้านก่อนอนุมัติคำขอนี้</p>`:''}
+        <a href="/business-admin.html">เปิดรายละเอียดคำขอ</a>
+        ${item.status==='pending'?`<div class="mod-actions">
+          <button class="btn-sm approve" ${item.businessStatus!=='approved'?'disabled':''} onclick="decideQueue(this,'business','${id}','approved')">อนุมัติ</button>
+          <button class="btn-sm reject" onclick="decideQueue(this,'business','${id}','rejected')">ปฏิเสธ</button>
+        </div>`:''}
+      </article>`;
     }
 
-    // Safety Reports
-    async function loadSafetyReports() {
+    function loadSafetyReports(page) {return loadQueue('safety',page);}
+    function safetyCard(report) {
+      const id=adminEsc(report.id);
+      const photo=/^\/safety-media\/[a-f0-9-]{36}\.(?:webp|png|jpg)$/.test(report.photo) ? '/api/admin'+report.photo : '';
+      return `<article class="mod-card">
+        <div class="mod-top"><span class="mod-category">${adminEsc(report.category)}</span>
+          <span class="status-badge ${adminEsc(report.status)}">${adminEsc(queueLabels[report.status]||report.status)}</span></div>
+        <h3>${adminEsc(report.title)}</h3><p>${adminEsc(report.description)}</p>
+        ${photo?`<img src="${photo}" class="mod-img" alt="รูปประกอบรายงาน">`:''}
+        <div class="mod-meta">
+          <strong>สถานที่</strong> ${adminEsc(report.locationName||'—')} (${adminEsc(report.lat)}, ${adminEsc(report.lon)})<br>
+          <strong>วันที่ส่ง</strong> ${adminEsc(new Date(report.createdAt).toLocaleDateString('th-TH'))}
+        </div>
+        ${report.adminNote?`<p><strong>ผลตรวจ</strong> ${adminEsc(report.adminNote)}</p>`:''}
+        ${report.status==='pending'?`<div class="mod-actions">
+          <button class="btn-sm approve" onclick="decideQueue(this,'safety','${id}','verified')">ยืนยันและปักหมุด</button>
+          <button class="btn-sm reject" onclick="decideQueue(this,'safety','${id}','rejected')">ปฏิเสธ</button>
+        </div>`:''}
+        ${report.status==='verified'?`<button class="btn-sm" onclick="decideQueue(this,'safety','${id}','resolved')">ทำเครื่องหมายว่าแก้ไขแล้ว</button>`:''}
+      </article>`;
+    }
+
+    async function decideQueue(button,kind,id,status) {
+      const verdict=queueLabels[status];
+      const note=prompt('บันทึกผลตรวจ · '+verdict, '');
+      if(note===null)return;
+      if(status==='rejected'&&!note.trim()){showToast('กรุณากรอกเหตุผล');return;}
+      const business=kind==='business';
+      const endpoint=business?'business-submissions/'+id+'/decision':'safety-reports/'+id;
+      const body=business?{status,note}:{status,adminNote:note};
+      const controls=[...button.closest('article').querySelectorAll('button:not(:disabled)')];
+      controls.forEach(item=>item.disabled=true);
       try {
-        const res = await fetch('/api/admin/safety-reports?status=all');
-        if (!res.ok) return;
-        const { reports } = await res.json();
-        if (reports && reports.length > 0) {
-          const container = document.getElementById('safetyContainer');
-          if (!container) return;
-          container.innerHTML = reports.map(r => {
-            const isPending = r.status === 'pending';
-            const isVerified = r.status === 'verified';
-            return `
-              <div class="mod-card" id="safetyCard-${r.id}">
-                <div class="mod-top">
-                  <span class="mod-category" style="background:#FEE2E2; color:#9B2C2C;">🚨 ${r.category || 'SAFETY'}</span>
-                  <span class="status-badge ${r.status}" id="safetyBadge-${r.id}">${r.status.toUpperCase()}</span>
-                </div>
-                <img src="${r.photo || 'https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=600&q=80'}" class="mod-img" alt="">
-                <h3>${r.title}</h3>
-                <p>${r.description}</p>
-                <div class="mod-meta">
-                  📍 <strong>สถานที่:</strong> ${r.locationName || '-'} (${r.lat || '-'}, ${r.lon || '-'})<br>
-                  👤 <strong>ผู้รายงาน:</strong> ${r.userName || 'นักท่องเที่ยว'} (${r.userEmail || '-'})<br>
-                  📅 <strong>วันที่เกิดเหตุ:</strong> ${new Date(r.createdAt).toLocaleDateString('th-TH')}
-                </div>
-                ${r.adminNote ? `
-                  <div style="background:#F4F6F2; padding:10px 14px; border-radius:10px; font-size:11px; border-left:3px solid var(--forest);">
-                    <strong>คำแนะนำ Admin:</strong> ${r.adminNote}
-                  </div>
-                ` : ''}
-                <div class="mod-actions" id="safetyActions-${r.id}">
-                  ${isPending ? `
-                    <button class="btn-sm approve" onclick="decideSafety('${r.id}', 'verified', 'ปักหมุดเตือนบนแผนที่แล้ว')">🛡️ ปักหมุดเตือน (Verify)</button>
-                    <button class="btn-sm reject" onclick="decideSafety('${r.id}', 'rejected', 'ปฏิเสธรายงาน')">✕ ปฏิเสธ</button>
-                  ` : `
-                    <span style="font-size:12px; color:${isVerified ? '#183E2D' : '#9B2C2C'}; font-weight:700;">
-                      ${isVerified ? '🛡️ ปักหมุดสัญลักษณ์เตือนภัยบนแผนที่เรียบร้อย' : '✕ ปฏิเสธรายงาน ไม่แสดงบนแผนที่'}
-                    </span>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join('');
-        }
-      } catch (e) {
-        console.warn('Load safety reports notice:', e);
-      }
-    }
-
-    async function decideSafety(id, decision, msg) {
-      const badge = document.getElementById(`safetyBadge-${id}`);
-      const actions = document.getElementById(`safetyActions-${id}`);
-
-      if (typeof id === 'string' && id.length === 36) {
-        try {
-          const res = await fetch(`/api/admin/safety-reports/${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              status: decision,
-              adminNote: decision === 'verified' ? 'ตรวจสอบยืนยันโดยแอดมินแล้ว ปักหมุดเตือนจุดเสี่ยง' : 'ปฏิเสธรายงาน'
-            })
-          });
-          if (!res.ok) {
-            const err = await res.json();
-            showToast('เกิดข้อผิดพลาด: ' + (err.error || 'บันทึกไม่สำเร็จ'));
-            return;
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      }
-
-      if (badge) {
-        badge.className = `status-badge ${decision}`;
-        badge.textContent = decision.toUpperCase();
-      }
-      if (actions) {
-        if (decision === 'verified') {
-          actions.innerHTML = `<span style="font-size:12px; color:#183E2D; font-weight:700;">🛡️ ปักหมุดสัญลักษณ์เตือนภัยบนแผนที่เรียบร้อย</span>`;
-        } else {
-          actions.innerHTML = `<span style="font-size:12px; color:#9B2C2C; font-weight:700;">✕ ปฏิเสธรายงาน ไม่แสดงบนแผนที่</span>`;
-        }
-      }
-      showToast(msg);
-
-      const countEl = document.getElementById('pendingSafetyCount');
-      if (countEl) {
-        let val = Math.max(0, parseInt(countEl.textContent || '0') - 1);
-        countEl.textContent = val;
+        const response=await fetch('/api/admin/'+endpoint,{method:business?'POST':'PATCH',
+          headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||'บันทึกไม่สำเร็จ');
+        await (business?loadBusinessSubmissions():loadSafetyReports());
+        if(adminIdentity.role==='admin'){loadDashboardStats();loadRecentActivity();}
+        showToast('บันทึกผลตรวจแล้ว · '+verdict);
+      } catch(error) {
+        showToast(error.message||'บันทึกไม่สำเร็จ');
+        controls.forEach(item=>item.disabled=false);
       }
     }
 
@@ -1437,7 +1364,8 @@
     async function loadSmeAnalytics() {
       try {
         const res = await fetch('/api/admin/sme-stats');
-        if (!res.ok) return;
+        if (!res.ok) throw new Error('โหลดสถิติไม่สำเร็จ');
+        document.getElementById('smeTableBody').innerHTML='<tr><td colspan="5">ยังไม่มีข้อมูลร้านค้าเผยแพร่</td></tr>';
         const { smeStats, totals } = await res.json();
         if (totals) {
           if (document.getElementById('kpiImpressions')) document.getElementById('kpiImpressions').textContent = Number(totals.sme_impression || 0).toLocaleString();
@@ -1450,8 +1378,8 @@
           if (tbody) {
             tbody.innerHTML = smeStats.map(s => `
               <tr style="border-bottom: 1px solid #EDF0EA;">
-                <td style="padding: 14px 20px;"><strong>${s.nameTh || s.nameEn}</strong><br><small style="color:#78857B;">${s.slug}</small></td>
-                <td style="padding: 14px 20px;"><span style="background:#E8EDE6; padding:3px 8px; border-radius:4px; font-size:11px;">${s.smeType || 'Local SME'}</span></td>
+                <td style="padding: 14px 20px;"><strong>${adminEsc(s.nameTh || s.nameEn)}</strong><br><small style="color:#78857B;">${adminEsc(s.slug)}</small></td>
+                <td style="padding: 14px 20px;"><span style="background:#E8EDE6; padding:3px 8px; border-radius:4px; font-size:11px;">${adminEsc(s.smeType || 'Local SME')}</span></td>
                 <td style="padding: 14px 20px; text-align: right; font-weight: 700;">${Number(s.views || 0).toLocaleString()}</td>
                 <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #2B6CB0;">${Number(s.directions || 0).toLocaleString()}</td>
                 <td style="padding: 14px 20px; text-align: right; font-weight: 700; color: #183E2D;">${Number(s.tripAdds || 0).toLocaleString()}</td>
@@ -1460,21 +1388,8 @@
           }
         }
       } catch (e) {
-        console.warn('Load SME analytics notice:', e);
+        document.getElementById('smeTableBody').innerHTML='<tr><td colspan="5">โหลดสถิติไม่สำเร็จ</td></tr>';
       }
-    }
-
-    function filterBiz(type, btn) {
-      document.querySelectorAll('#view-businesses .filter-pill').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      const cards = document.querySelectorAll('#bizContainer .mod-card');
-      cards.forEach(card => {
-        if (type === 'all' || card.dataset.bizStatus === type) {
-          card.style.display = 'flex';
-        } else {
-          card.style.display = 'none';
-        }
-      });
     }
 
     async function autoPopulatePlaces() {
@@ -1485,7 +1400,6 @@
         if (res.ok) {
           showToast(`✓ สำเร็จ! ขณะนี้มีสถานที่ในระบบทั้งหมด ${data.totalCount} แห่งแล้ว`);
           loadDashboardStats();
-          loadAdminStats();
         } else {
           showToast('เกิดข้อผิดพลาด: ' + (data.error || 'นำเข้าไม่สำเร็จ'));
         }
@@ -1495,24 +1409,52 @@
     }
 
     // Auto initialize on load
+    // Tommy (2026-11-23): "Recent activity" from the audit log — what really happened, newest first
+    const ACTIVITY_TEXT = {
+      'business.register': ['🏪', 'ธุรกิจใหม่สมัครเข้ามา', 'pending'], 'business.decision': ['✓', 'ตัดสินคำขอธุรกิจ', 'approved'],
+      'proposal.submit': ['📍', 'เจ้าของร้านส่งร้าน/การแก้ไขให้ตรวจ', 'pending'], 'proposal.decision': ['✓', 'ตัดสินคำขอร้านบนแผนที่', 'approved'],
+      'shop_page.submit': ['🏪', 'ส่งหน้าร้านครั้งแรกให้ตรวจ', 'pending'], 'shop_page.publish': ['🏪', 'เจ้าของร้านเผยแพร่การแก้ไขหน้าร้าน', 'published'],
+      'staff.create': ['👤', 'เพิ่มบัญชีทีม', 'approved'], 'staff.update': ['👤', 'แก้ไขสิทธิ์หรือสถานะบัญชีทีม', 'pending'],
+      'shop_page.approved': ['✓', 'อนุมัติหน้าร้าน', 'approved'], 'shop_page.rejected': ['✕', 'ส่งหน้าร้านกลับให้แก้', 'rejected'], 'shop_page.hide': ['⛔', 'ซ่อนหน้าร้าน', 'rejected'],
+      'safety_report.create': ['🚨', 'นักท่องเที่ยวแจ้งจุดเสี่ยง', 'pending'], 'safety_report.decision': ['🛡️', 'ตัดสินรายงานจุดเสี่ยง', 'approved'],
+      'review.moderate': ['★', 'ตรวจรีวิว', 'approved'], 'place.create': ['📍', 'เพิ่มสถานที่', 'published'], 'place.update': ['✎', 'แก้ไขสถานที่', 'published'],
+      'place.archive': ['🗄', 'เก็บสถานที่เข้าคลัง', 'pending'], 'user.status': ['👤', 'เปลี่ยนสถานะบัญชีผู้ใช้', 'pending'],
+      'campaign.create': ['📣', 'สร้างแคมเปญ', 'published'], 'campaign.update': ['📣', 'แก้ไขแคมเปญ', 'published'], 'auth.social_login': ['👤', 'ผู้ใช้เข้าสู่ระบบด้วยบัญชีโซเชียล', 'approved']
+    };
+    async function loadRecentActivity() {
+      const box = document.getElementById('activityListContainer');
+      if (!box) return;
+      try {
+        const res = await fetch('/api/admin/audit?limit=40');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const events = ((await res.json()).events || []).filter(ev => ACTIVITY_TEXT[ev.action]).slice(0, 8);
+        if (!events.length) { box.innerHTML = '<p style="color:#78857B;font-size:13px;padding:8px 0;">ยังไม่มีความเคลื่อนไหว</p>'; return; }
+        box.innerHTML = events.map(ev => {
+          const [icon, text, cls] = ACTIVITY_TEXT[ev.action];
+          const after = ev.context && (ev.context.after || ev.context.status);
+          const detail = [ev.entityId, typeof after === 'string' ? after : '', ev.context && ev.context.locationName].filter(Boolean).join(' · ');
+          return `<div class="activity-item">
+            <span class="activity-img" style="display:grid;place-items:center;font-size:20px;background:#F1F4EF;">${icon}</span>
+            <div class="activity-info"><strong>${adminEsc(text)}</strong><small>${adminEsc(detail)} · ${adminEsc(new Date(ev.time).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' }))}</small></div>
+            <span class="status-badge ${cls}">${adminEsc(typeof after === 'string' ? after : cls)}</span></div>`;
+        }).join('');
+      } catch (e) { box.innerHTML = '<p style="color:#9B2C2C;font-size:13px;">โหลดความเคลื่อนไหวไม่สำเร็จ</p>'; }
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
-      await ensureAdminAuth();
-      loadDashboardStats();
+      if (!await ensureAdminAuth()) return;
+      const requested=location.hash.slice(1);
+      const tab=allowedTab(requested)&&document.getElementById('view-'+requested)?requested:adminIdentity.tab;
+      const button=[...document.querySelectorAll('[data-admin-tab]')].find(item=>item.dataset.adminTab===tab);
+      switchTab(tab,button);
+      if(adminIdentity.role==='admin'){
+        loadDashboardStats();
+        loadRecentActivity();
+      }
     });
 
     // User Management
-    let allUsersCache = [];
-    async function loadUsers() {
-      try {
-        const res = await fetch('/api/admin/users');
-        if (!res.ok) return;
-        const data = await res.json();
-        allUsersCache = data.users || [];
-        renderUsersTable(allUsersCache);
-      } catch (err) {
-        console.warn('Load users failed:', err);
-      }
-    }
+    function loadUsers(page) {return loadQueue('users',page);}
 
     function renderUsersTable(users) {
       const tbody = document.getElementById('usersTableBody');
@@ -1526,10 +1468,10 @@
         return `
           <tr style="border-bottom: 1px solid #EDF0EA;">
             <td style="padding: 14px 20px;">
-              <strong style="color:var(--forest);font-size:14px;">${u.name || 'ไม่ระบุชื่อ'}</strong>
+              <strong style="color:var(--forest);font-size:14px;">${adminEsc(u.name || 'ไม่ระบุชื่อ')}</strong>
               <br><small style="color:#78857B;">ID: ${u.id.slice(0, 8)}... · วันที่สมัคร: ${new Date(u.createdAt).toLocaleDateString('th-TH')}</small>
             </td>
-            <td style="padding: 14px 20px;">${u.email}</td>
+            <td style="padding: 14px 20px;">${adminEsc(u.email)}</td>
             <td style="padding: 14px 20px;">
               <span style="background:#EDF2EB;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:700;">
                 ${u.provider === 'google' ? 'Google' : u.provider === 'facebook' ? 'Facebook' : u.provider === 'phone' ? 'Phone OTP' : 'Email'}
@@ -1548,18 +1490,6 @@
           </tr>
         `;
       }).join('');
-    }
-
-    function filterUsers() {
-      const q = (document.getElementById('userSearchInput')?.value || '').toLowerCase().trim();
-      if (!q) {
-        renderUsersTable(allUsersCache);
-      } else {
-        const filtered = allUsersCache.filter(u => 
-          (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)
-        );
-        renderUsersTable(filtered);
-      }
     }
 
     async function toggleUserStatus(userId, nextStatus) {
@@ -1596,9 +1526,9 @@
         container.innerHTML = data.campaigns.map(c => `
           <div style="border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;justify-content:space-between;align-items:center;">
             <div>
-              <span style="background:#8DE026;color:#0D2C1C;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;">${c.badgeText || 'PROMO'}</span>
-              <strong style="display:block;margin:4px 0 2px;color:var(--forest);font-size:14px;">${c.title}</strong>
-              <small style="color:#78857B;">เป้าหมาย: ${c.targetSlug || 'หน้าแรก'} · ลำดับ: ${c.priority || 10}</small>
+              <span style="background:#8DE026;color:#0D2C1C;font-size:10px;font-weight:800;padding:2px 8px;border-radius:99px;">${adminEsc(c.badgeText || 'PROMO')}</span>
+              <strong style="display:block;margin:4px 0 2px;color:var(--forest);font-size:14px;">${adminEsc(c.title)}</strong>
+              <small style="color:#78857B;">เป้าหมาย: ${adminEsc(c.targetSlug || 'หน้าแรก')} · ลำดับ: ${c.priority || 10}</small>
             </div>
             <button class="btn-sm reject" onclick="deleteCampaign('${c.id}')">ลบ</button>
           </div>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ความปลอดภัยบัญชีผู้ดูแล · GoAround</title>
+  <link rel="stylesheet" href="/trip-guides.css">
+  <script defer src="/admin-security.js"></script>
+</head>
+<body>
+  <header class="mast"><a class="brand" href="/admin.html">GoAround</a><a href="/admin.html">กลับหลังบ้าน</a></header>
+  <main class="wrap">
+    <section class="card">
+      <h1>การยืนยันสองขั้นตอน</h1>
+      <p id="mfa-status" role="status">กำลังโหลดสถานะ…</p>
+      <form id="mfa-form" hidden>
+        <p><label>รหัสผ่านบัญชี <input type="password" name="password" autocomplete="current-password" required maxlength="128"></label></p>
+        <div id="mfa-key" hidden>
+          <p>เพิ่มบัญชีตามเวลาลงในแอป Authenticator แล้วกรอกคีย์ด้านล่าง</p>
+          <p><label>คีย์ตั้งค่า <input id="mfa-secret" readonly aria-describedby="mfa-secret-label"></label></p>
+          <p id="mfa-secret-label"></p>
+        </div>
+        <p id="mfa-code-row" hidden><label>รหัสยืนยัน <input name="code" maxlength="20" autocomplete="one-time-code"></label></p>
+        <button type="submit" id="mfa-action" class="btn">เริ่มตั้งค่า</button>
+      </form>
+      <div id="mfa-recovery" hidden>
+        <h2>รหัสกู้คืน</h2>
+        <p>เก็บรหัสเหล่านี้ไว้ในที่ปลอดภัย แต่ละรหัสใช้ได้ครั้งเดียว รหัสจะหายจากหน้านี้เมื่อออกจากหน้า</p>
+        <pre id="mfa-recovery-codes" style="white-space:pre-wrap;"></pre>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

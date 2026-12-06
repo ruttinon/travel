@@ -54,9 +54,13 @@ function preview(){const estimate=budgetView(),n=st.groups.flat().length;
 function render(){root.innerHTML=appHeader()+`<main class="wrap"><div class="pagehead"><div><div class="eyebrow">UNFOLD / PLAN SOMETHING DIFFERENT</div><h1>My journeys.</h1><p>Good plans leave room for surprises.</p></div><a class="pill" href="/#saved">← My saved places</a></div>${st.notice?`<div class="notice">${safe(st.notice)}</div>`:''}<div class="workspace"><div>${controls()}${choices()}</div><div>${preview()}</div></div></main>`}
 function syncForm(){const f=document.getElementById('plan-controls');if(!f)return;const v=new FormData(f);st.title=String(v.get('title')||'').trim();st.days=Number(v.get('days'));st.hours=Number(v.get('hours'));st.travelMode=String(v.get('travelMode'));st.currency=String(v.get('currency'));st.budget=String(v.get('budget')||'').trim();}
 function payload(){return {title:st.title,days:st.days,hoursPerDay:st.hours,travelMode:st.travelMode,currency:st.currency,budget:st.budget===''?null:Number(st.budget),groups:st.groups.map(g=>[...g])}}
+function includeMapStops(places){
+ const seen=new Set(st.places.map(place=>place.id));
+ st.places.push(...(places||[]).filter(place=>!seen.has(place.id)));
+}
 async function loadSaved(){if(!st.account){st.plans=[];return}const x=await request('/api/me/itineraries');st.plans=x.itineraries||[]}
 async function boot(){try{const [pub,user]=await Promise.all([request('/api/places'),request('/api/auth/me')]);st.places=pub.places||[];st.account=user.user||null;let candidates=[];
- if(st.account){const [col]=await Promise.all([request('/api/me/collections'),loadSaved()]);st.collections=col;candidates=[...col.trip,...col.saved]}
+ if(st.account){const [col]=await Promise.all([request('/api/me/collections'),loadSaved()]);st.collections=col;includeMapStops(col.osmPlaces);candidates=[...col.trip,...col.saved]}
  else{try{const local=JSON.parse(localStorage.getItem('unfold-v2-user')||'{}');candidates=[...(local.trip||[]),...(local.saved||[])]}catch{}}
  for(const id of candidates){if(byId(id))st.selected.add(id)}
  if(!st.selected.size&&st.places.length){const first=st.places[0];st.places.filter(p=>engine.sameCountry(first,p)&&engine.km(first,p)<60).slice(0,3).forEach(p=>st.selected.add(p.id));}
@@ -97,7 +101,12 @@ root.addEventListener('click',async e=>{const el=e.target.closest('[data-action]
   }catch(err){toast(err.message)}
  }
  if(action==='refresh'){await loadSaved();render();toast('Plans refreshed')}
- if(action==='open'){const plan=st.plans.find(x=>x.id===el.dataset.id);if(!plan)return;Object.assign(st,{title:plan.title,days:plan.days,hours:plan.hoursPerDay,currency:plan.currency,budget:plan.budget??'',travelMode:plan.travelMode,editing:plan.id,groups:plan.groups.map(g=>[...g]),selected:new Set(plan.groups.flat()),unassigned:[],issues:[],dirtySelection:false});render();updateCostEstimate();window.scrollTo(0,0)}
+ if(action==='open'){
+  const saved=st.plans.find(x=>x.id===el.dataset.id);if(!saved)return;
+  const {itinerary:plan}=await request('/api/me/itineraries/'+saved.id);
+  includeMapStops(plan.osmPlaces);
+  if(plan.groups.flat().some(id=>!byId(id))){toast('Some saved stops are unavailable. Import the map data and retry.');return;}
+  Object.assign(st,{title:plan.title,days:plan.days,hours:plan.hoursPerDay,currency:plan.currency,budget:plan.budget??'',travelMode:plan.travelMode,editing:plan.id,groups:plan.groups.map(g=>[...g]),selected:new Set(plan.groups.flat()),unassigned:[],issues:[],dirtySelection:false});render();updateCostEstimate();window.scrollTo(0,0)}
  if(action==='save'){if(st.unassigned.length||st.dirtySelection){toast('Generate a complete itinerary before saving. Resolve any unassigned places.');return}if(!st.account){toast('Sign in to save your plan');return}syncForm();const item=payload();if(!item.groups.flat().length){toast('Add places first');return}const response=st.editing?await request('/api/me/itineraries/'+st.editing,'PUT',item):await request('/api/me/itineraries','POST',item);st.editing=response.itinerary.id;await loadSaved();render();toast('Trip saved to your account')}
  if(action==='delete'){if(!confirm('Delete this saved trip?'))return;await request('/api/me/itineraries/'+el.dataset.id,'DELETE');if(st.editing===el.dataset.id)st.editing=null;await loadSaved();render();toast('Trip deleted')}
  if(action==='print')window.print();

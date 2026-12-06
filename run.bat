@@ -2,6 +2,7 @@
 chcp 65001 >nul
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
+if not defined UNFOLD_DATA_DIR set "UNFOLD_DATA_DIR=%~dp0data"
 title Traval v2.7 - Full Stack Platform
 
 cls

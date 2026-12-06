@@ -31,13 +31,44 @@ test('v2.6 trip plans: validation, account isolation, draft visibility, updates 
  r=await req(base,`/api/me/itineraries/${tripId}`,'PUT',{...valid,title:'attack'},b);assert.equal(r.status,404);
  r=await req(base,`/api/me/itineraries/${tripId}`,'DELETE',undefined,b);assert.equal(r.status,404);
  r=await req(base,`/api/me/itineraries/${tripId}`,'PUT',{...valid,title:'Revised escape',groups:[[],[id]]},a);assert.equal(r.status,200);assert.equal(r.data.itinerary.title,'Revised escape');
+
+ // Sharing is opt-in and the guest view omits owner identity and budget.
+ const sharePath='/api/me/itineraries/'+tripId+'/share';
+ const guestPath=link=>'/api/trips/shared/'+link.split('#')[1];
+ assert.equal((await req(base,sharePath,'GET',undefined,a)).data.active,false);
+ assert.equal((await req(base,sharePath,'POST',{},b)).status,404);
+ const firstShare=await req(base,sharePath,'POST',{},a);
+ assert.equal(firstShare.status,201,JSON.stringify(firstShare.data));
+ const visitor=await req(base,guestPath(firstShare.data.url));
+ assert.deepEqual(Object.keys(visitor.data.trip).sort(),['days','startDate','title','travelMode']);
+ assert.equal(visitor.data.trip.days[1][0].id,id);
+ assert.equal((await req(base,'/api/me/account/export')).status,401);
+ const otherExport=await req(base,'/api/me/account/export','GET',undefined,b);
+ assert.equal(otherExport.status,200,JSON.stringify(otherExport.data));
+ assert.deepEqual(otherExport.data.itineraries,[]);
+ const account=await req(base,'/api/me/account/export','GET',undefined,a);
+ assert.equal(account.status,200,JSON.stringify(account.data));
+ assert.equal(account.data.account.email,'a@trip.example');
+ assert.equal(account.data.itineraries[0].title,'Revised escape');
+ assert.ok(!JSON.stringify(account.data).includes(firstShare.data.url.split('#')[1]));
+ const secondShare=await req(base,sharePath,'POST',{},a);
+ assert.equal(secondShare.status,201);
+ assert.equal((await req(base,guestPath(firstShare.data.url))).status,404);
+ const link=guestPath(secondShare.data.url);
  // Publishing changes immediately affect public plan exposure; drafts are never returned.
  r=await req(base,`/api/admin/places/${id}`,'PUT',place('Forest Site',photo,'draft'),admin);assert.equal(r.status,200);
  r=await req(base,`/api/me/itineraries/${tripId}`,'GET',undefined,a);assert.deepEqual(r.data.itinerary.groups,[[],[]]);
+ assert.deepEqual((await req(base,link)).data.trip.days,[[],[]]);
+ assert.equal((await req(base,sharePath,'DELETE',undefined,a)).status,200);
+ assert.equal((await req(base,link)).status,404);
+ const finalShare=await req(base,sharePath,'POST',{},a);
+ assert.equal(finalShare.status,201);
  run.proc.kill();await new Promise(done=>run.proc.once('exit',done));run=await launch(data);
  r=await req(run.url,'/api/auth/login','POST',{email:'a@trip.example',password:'a-long-password-2026'});assert.equal(r.status,200);const session=r.cookie;
  r=await req(run.url,'/api/me/itineraries','GET',undefined,session);assert.equal(r.data.itineraries.length,1);assert.equal(r.data.itineraries[0].title,'Revised escape');
  r=await req(run.url,`/api/me/itineraries/${tripId}`,'DELETE',undefined,session);assert.equal(r.status,200);
  r=await req(run.url,'/api/me/itineraries','GET',undefined,session);assert.equal(r.data.itineraries.length,0);
+ assert.equal((await req(run.url,guestPath(finalShare.data.url))).status,404);
+
  }finally{if(run?.proc?.exitCode===null){run.proc.kill();await new Promise(done=>run.proc.once('exit',done))}fs.rmSync(data,{recursive:true,force:true})}
 });

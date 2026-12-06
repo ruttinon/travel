@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if not defined UNFOLD_DATA_DIR set "UNFOLD_DATA_DIR=%~dp0data"
 where node.exe >nul 2>nul
 if errorlevel 1 (
  echo [FAIL] Install Node.js 24 LTS first.

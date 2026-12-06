@@ -40,21 +40,29 @@ const SCHEMA = `
     province TEXT NOT NULL, province_en TEXT NOT NULL, province_th TEXT NOT NULL, region TEXT NOT NULL,
     website TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', opening_hours TEXT NOT NULL DEFAULT '', wikidata TEXT NOT NULL DEFAULT ''
   );
-  CREATE VIRTUAL TABLE IF NOT EXISTS osm_places_area USING rtree(rid, min_lon, max_lon, min_lat, max_lat);
-  CREATE VIRTUAL TABLE IF NOT EXISTS osm_places_search USING fts5(name_en, name_th, content='osm_places', content_rowid='rid', tokenize='trigram');
+  CREATE INDEX IF NOT EXISTS osm_places_position ON osm_places(lat, lon);
+  CREATE INDEX IF NOT EXISTS osm_places_province ON osm_places(province, category, rank);
   CREATE TABLE IF NOT EXISTS osm_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 `;
 
+function hasFts5(conn) {
+  return !!conn.prepare("SELECT sqlite_compileoption_used('ENABLE_FTS5') AS available").get().available;
+}
+
 let db = null;
+let hasSearchIndex = false;
 function open(dataDir) {
   if (db) return db;
   const file = path.join(dataDir, FILE_NAME);
   if (!fs.existsSync(file)) return null; // not imported yet: the map simply shows curated places only
   db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode=WAL; PRAGMA query_only=ON;');
+  hasSearchIndex = hasFts5(db) &&
+    !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='osm_places_search'").get();
   return db;
 }
-function close() { if (db) { db.close(); db = null; } }
+let provinceDirectory=null;
+function close() { if (db) { db.close(); db = null; } provinceDirectory=null; }
 
 function toPlace(r) {
   return {
@@ -63,6 +71,10 @@ function toPlace(r) {
     website: r.website || '', phone: r.phone || '', openingHours: r.opening_hours || ''
   };
 }
+
+// Ids made by scripts/osm: osm-n123 (node), osm-w123 (way), osm-r123 (relation)
+const ID_PATTERN = /^osm-[nwr]\d{1,15}$/;
+const PROVINCE_PATTERN = /^TH-\d{2}$/;
 
 class OsmError extends Error { constructor(status, message) { super(message); this.status = status; } }
 
@@ -80,13 +92,16 @@ function placesInArea(dataDir, query) {
   const conn = open(dataDir);
   if (!conn) return {places: [], total: 0, truncated: false, imported: false};
   const b = parseBbox(query.bbox);
+  const province = query.province || '';
+  if (province && !PROVINCE_PATTERN.test(province)) throw new OsmError(400,'Invalid province');
   const category = query.category && query.category !== 'all' ? String(query.category) : null;
   if (category && !CATEGORIES.includes(category)) throw new OsmError(400, 'Invalid category');
   const limit = Math.max(1, Math.min(MAX_RESULTS, Number(query.limit) || MAX_RESULTS));
-  const rows = conn.prepare(`SELECT p.* FROM osm_places_area a JOIN osm_places p ON p.rid=a.rid
-      WHERE a.min_lon>=? AND a.max_lon<=? AND a.min_lat>=? AND a.max_lat<=? ${category ? 'AND p.category=?' : ''}
+  const rows = conn.prepare(`SELECT p.* FROM osm_places p
+      WHERE p.lon BETWEEN ? AND ? AND p.lat BETWEEN ? AND ?
+        ${category ? 'AND p.category=?' : ''} ${province ? 'AND p.province=?' : ''}
       ORDER BY p.rank, p.rid LIMIT 20000`)
-    .all(...[b.minLon, b.maxLon, b.minLat, b.maxLat, ...(category ? [category] : [])]);
+    .all(b.minLon,b.maxLon,b.minLat,b.maxLat,...(category?[category]:[]),...(province?[province]:[]));
   if (rows.length <= limit) return {places: rows.map(toPlace), total: rows.length, truncated: false, imported: true};
   // Too many: take the best-ranked places from each grid cell in turn, so pins cover the whole view.
   const cells = new Map();
@@ -107,6 +122,21 @@ function placesInArea(dataDir, query) {
   return {places: picked.map(toPlace), total: rows.length, truncated: true, imported: true};
 }
 
+function nearbyCandidates(dataDir,{lat,lon,radiusKm,category='all'}) {
+  const conn = open(dataDir);
+  if (!conn) return [];
+  const lonScale = Math.cos(lat * Math.PI / 180);
+  const latSpread = radiusKm / 109;
+  const lonSpread = latSpread / lonScale;
+  const filter = category==='all' ? '' : 'AND category=?';
+  return conn.prepare(`SELECT * FROM osm_places
+    WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? ${filter}
+    ORDER BY (lat-?)*(lat-?) + (lon-?)*(lon-?)*?, rank, rid LIMIT 400`)
+    .all(lat-latSpread,lat+latSpread,lon-lonSpread,lon+lonSpread,
+      ...(filter?[category]:[]),lat,lat,lon,lon,lonScale**2)
+    .map(toPlace);
+}
+
 /** Name search in Thai or English. Optional lat/lon puts nearer places first. */
 function search(dataDir, query) {
   const conn = open(dataDir);
@@ -114,13 +144,16 @@ function search(dataDir, query) {
   if (!conn || q.length < MIN_SEARCH_CHARS) return {places: [], imported: !!conn};
   const limit = Math.max(1, Math.min(50, Number(query.limit) || 20));
   let rows;
-  if (q.length >= 3) {
+  if (q.length >= 3 && hasSearchIndex) {
     // trigram index: substring match, works for Thai (no spaces between words)
     const phrase = '"' + q.replace(/"/g, '""') + '"';
     rows = conn.prepare(`SELECT p.* FROM osm_places_search s JOIN osm_places p ON p.rid=s.rowid
         WHERE osm_places_search MATCH ? ORDER BY p.rank LIMIT 500`).all(phrase);
   } else {
-    rows = conn.prepare(`SELECT * FROM osm_places WHERE name_en LIKE ? OR name_th LIKE ? ORDER BY rank LIMIT 500`).all(q + '%', q + '%');
+    const matchAt = q.length < 3 ? '=1' : '>0';
+    rows = conn.prepare(`SELECT * FROM osm_places
+      WHERE instr(lower(name_en), lower(?))${matchAt} OR instr(lower(name_th), lower(?))${matchAt}
+      ORDER BY rank LIMIT 500`).all(q, q);
   }
   // Best match first: exact name, then name starting with the text, then containing it;
   // within each group the more interesting kind, then (if a position is given) the nearer place, then the shorter name.
@@ -133,6 +166,41 @@ function search(dataDir, query) {
   const dist = r => near ? (r.lat - lat) ** 2 + ((r.lon - lon) * Math.cos(lat * Math.PI / 180)) ** 2 : 0;
   rows.sort((a, b) => match(a) - match(b) || (near ? dist(a) - dist(b) : a.rank - b.rank) || a.name_en.length - b.name_en.length);
   return {places: rows.slice(0, limit).map(toPlace), imported: true};
+}
+
+/** Places by id, for lists saved on the server. Returns null when the place file is not imported. */
+function getByIds(dataDir, ids) {
+  const d = open(dataDir);
+  if (!d) return null;
+  const want = [...new Set((ids || []).filter(id => ID_PATTERN.test(id)))].slice(0, 200);
+  if (!want.length) return [];
+  const rows = d.prepare(`SELECT * FROM osm_places WHERE id IN (${want.map(() => '?').join(',')})`).all(...want);
+  return rows.map(toPlace);
+}
+
+function listProvinces(dataDir) {
+  const conn=open(dataDir);
+  if(!conn)return {imported:false,provinces:[]};
+  if(!provinceDirectory){
+    provinceDirectory=conn.prepare(`SELECT province AS id, MAX(province_en) AS en, MAX(province_th) AS th, MAX(region) AS region,
+      COUNT(*) AS count, MIN(lon) AS west, MAX(lon) AS east, MIN(lat) AS south, MAX(lat) AS north
+      FROM osm_places WHERE length(province)=5 GROUP BY province ORDER BY province`).all()
+      .filter(p=>PROVINCE_PATTERN.test(p.id));
+  }
+  return {imported:true,provinces:provinceDirectory};
+}
+
+function provinceCandidates(dataDir,province,anchor,includeStay=false) {
+  const conn=open(dataDir);
+  if(!conn||!PROVINCE_PATTERN.test(province))return [];
+  const lat=anchor.lat, lon=anchor.lon;
+  const rows=conn.prepare(`WITH ranked AS (
+    SELECT *, ROW_NUMBER() OVER (PARTITION BY category ORDER BY
+      ((lat-?)*(lat-?)+(lon-?)*(lon-?)), rank, rid) AS category_position
+    FROM osm_places WHERE province=? AND (category<>'stay' OR ?=1)
+  ) SELECT * FROM ranked WHERE category_position<=24 ORDER BY rank, category_position, rid`)
+    .all(lat,lat,lon,lon,province,includeStay?1:0);
+  return rows.map(toPlace);
 }
 
 function stats(dataDir) {
@@ -148,7 +216,14 @@ function handle(dataDir, route, method, searchParams) {
   const query = Object.fromEntries(searchParams);
   try {
     if (route === '/api/map/places') return {status: 200, body: placesInArea(dataDir, query)};
+    const placeId = route.slice('/api/map/places/'.length);
+    if (route.startsWith('/api/map/places/') && ID_PATTERN.test(placeId)) {
+      const [place] = getByIds(dataDir,[placeId]) || [];
+      if (!place) throw new OsmError(404,'OpenStreetMap place not found');
+      return {status:200,body:{place}};
+    }
     if (route === '/api/map/search') return {status: 200, body: search(dataDir, query)};
+    if (route === '/api/map/provinces') return {status: 200, body: listProvinces(dataDir)};
     if (route === '/api/map/osm-status') return {status: 200, body: stats(dataDir)};
   } catch (err) {
     if (err instanceof OsmError) return {status: err.status, body: {error: err.message}};
@@ -170,9 +245,12 @@ function importFile(dataDir, sourceFile) {
   for (const f of [temp, temp + '-wal', temp + '-shm']) fs.rmSync(f, {force: true});
   const out = new DatabaseSync(temp);
   out.exec(SCHEMA);
+  const enableSearchIndex = hasFts5(out);
+  if (enableSearchIndex) {
+    out.exec("CREATE VIRTUAL TABLE osm_places_search USING fts5(name_en, name_th, content='osm_places', content_rowid='rid', tokenize='trigram')");
+  }
   const insert = out.prepare(`INSERT OR IGNORE INTO osm_places(id,name_en,name_th,kind,category,rank,lat,lon,province,province_en,province_th,region,website,phone,opening_hours,wikidata)
     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
-  const area = out.prepare('INSERT INTO osm_places_area(rid,min_lon,max_lon,min_lat,max_lat) VALUES(?,?,?,?,?)');
   let count = 0, skipped = 0;
   out.exec('BEGIN');
   for (const line of lines) {
@@ -185,9 +263,9 @@ function importFile(dataDir, sourceFile) {
     const hours = String(p.hours || '').replace(/[<>"`]/g, '').slice(0, 200);
     const r = insert.run(p.id, String(p.en).slice(0, 200), String(p.th || p.en).slice(0, 200), p.kind, p.category, KIND_RANK[p.kind] || 4,
       p.lat, p.lon, p.province || '', p.provinceEn || '', p.provinceTh || '', p.region || '', web, tel, hours, p.wd || '');
-    if (r.changes) { area.run(r.lastInsertRowid, p.lon, p.lon, p.lat, p.lat); count++; } else skipped++;
+    if (r.changes) count++; else skipped++;
   }
-  out.exec("INSERT INTO osm_places_search(osm_places_search) VALUES('rebuild')");
+  if (enableSearchIndex) out.exec("INSERT INTO osm_places_search(osm_places_search) VALUES('rebuild')");
   const meta = out.prepare('INSERT OR REPLACE INTO osm_meta(key,value) VALUES(?,?)');
   meta.run('importedAt', new Date().toISOString());
   meta.run('source', path.basename(sourceFile));
@@ -200,4 +278,4 @@ function importFile(dataDir, sourceFile) {
   return {count, skipped, file: target};
 }
 
-module.exports = {FILE_NAME, MAX_RESULTS, KIND_RANK, parseBbox, placesInArea, search, stats, handle, importFile, close};
+module.exports = { nearbyCandidates,FILE_NAME, MAX_RESULTS, KIND_RANK, ID_PATTERN, parseBbox, placesInArea, search, getByIds, listProvinces, provinceCandidates, PROVINCE_PATTERN, stats, handle, importFile, close};

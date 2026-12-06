@@ -1,0 +1,478 @@
+{
+  "checkedOn": "2026-12-05",
+  "places": [
+    {
+      "id": "cm-guide-phra-singh",
+      "th": "วัดพระสิงห์วรมหาวิหาร",
+      "en": "Wat Phra Singh",
+      "lat": 18.788207,
+      "lon": 98.981377,
+      "category": "culture",
+      "visitMinutes": 45,
+      "storyTh": "ชมวิหารลายคำและสถาปัตยกรรมล้านนา",
+      "storyEn": "Explore the Old City temple and its Lanna architecture.",
+      "source": "https://thai.tourismthailand.org/Attraction/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%AA%E0%B8%B4%E0%B8%87%E0%B8%AB%E0%B9%8C%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3",
+      "openingHours": {
+        "0": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "1": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "2": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "3": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "4": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "5": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ],
+        "6": [
+          [
+            "06:00",
+            "18:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-city-arts",
+      "th": "หอกลางเวียง",
+      "en": "Chiang Mai City Arts & Cultural Centre",
+      "lat": 18.79023,
+      "lon": 98.987024,
+      "category": "culture",
+      "visitMinutes": 60,
+      "storyTh": "ทำความรู้จักเมืองเชียงใหม่จากนิทรรศการในอาคารศาลากลางเดิม",
+      "storyEn": "Explore Chiang Mai’s history in the former provincial hall.",
+      "source": "https://cmocity.com/chiang-mai-art-cultural-centre/",
+      "openingHours": {
+        "0": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "1": [],
+        "2": [],
+        "3": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "4": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "5": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "6": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-history-centre",
+      "th": "หอประวัติศาสตร์เมืองเชียงใหม่",
+      "en": "Chiang Mai Historical Centre",
+      "lat": 18.79021,
+      "lon": 98.98636,
+      "category": "culture",
+      "visitMinutes": 50,
+      "storyTh": "เดินไปอาคารด้านหลังหอกลางเวียงเพื่อดูนิทรรศการการสร้างเมือง",
+      "storyEn": "Continue behind the cultural centre to learn about the city’s origins.",
+      "source": "https://cmocity.com/th/chiang-mai-history-centre/",
+      "openingHours": {
+        "0": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "1": [],
+        "2": [],
+        "3": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "4": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "5": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "6": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-lanna-folklife",
+      "th": "หอพื้นถิ่นล้านนา",
+      "en": "Lanna Folklife Centre",
+      "lat": 18.79018,
+      "lon": 98.988409,
+      "category": "culture",
+      "visitMinutes": 60,
+      "storyTh": "ชมนิทรรศการวิถีชีวิตล้านนาใกล้ลานสามกษัตริย์",
+      "storyEn": "See exhibits on Lanna crafts, rituals and everyday life.",
+      "source": "https://cmocity.com/lanna-folklife-museum/",
+      "openingHours": {
+        "0": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "1": [],
+        "2": [],
+        "3": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "4": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "5": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ],
+        "6": [
+          [
+            "08:30",
+            "16:30"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-jing-jai",
+      "th": "จริงใจ Farmers & Rustic Market",
+      "en": "Jing Jai Farmers & Rustic Market",
+      "lat": 18.8081,
+      "lon": 98.994902,
+      "category": "food",
+      "visitMinutes": 90,
+      "storyTh": "เดินตลาดเช้าและดูงานฝีมือจากผู้ค้าในพื้นที่",
+      "storyEn": "Browse the weekend farmers’ and craft market.",
+      "source": "https://www.jingjaicentralchiangmai.com/market",
+      "openingHours": {
+        "0": [
+          [
+            "06:30",
+            "15:00"
+          ]
+        ],
+        "1": [],
+        "2": [],
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": [
+          [
+            "06:30",
+            "15:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-warorot",
+      "th": "ตลาดวโรรส",
+      "en": "Warorot Market",
+      "lat": 18.790236,
+      "lon": 99.000535,
+      "category": "food",
+      "visitMinutes": 75,
+      "storyTh": "เดินดูอาหารเมืองและของฝากในกาดหลวง",
+      "storyEn": "Browse Northern Thai food and local products at Kad Luang.",
+      "source": "https://thai.tourismthailand.org/Attraction/%E0%B8%95%E0%B8%A5%E0%B8%B2%E0%B8%94%E0%B8%A7%E0%B9%82%E0%B8%A3%E0%B8%A3%E0%B8%AA",
+      "openingHours": {
+        "0": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "1": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "2": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "3": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "4": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "5": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ],
+        "6": [
+          [
+            "05:00",
+            "18:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cm-guide-ton-lam-yai",
+      "th": "ตลาดต้นลำไย",
+      "en": "Ton Lam Yai Market",
+      "lat": 18.790546,
+      "lon": 99.001287,
+      "category": "food",
+      "visitMinutes": 30,
+      "storyTh": "เดินต่อจากกาดหลวงไปดูตลาดดอกไม้ริมปิง",
+      "storyEn": "Continue to the flower market by the Ping River.",
+      "source": "https://www.tourismthailand.org/Attraction/warorot-market"
+    },
+    {
+      "id": "cm-guide-wat-ket",
+      "th": "ชุมชนวัดเกต",
+      "en": "Wat Ket Community",
+      "lat": 18.792474,
+      "lon": 99.002695,
+      "category": "culture",
+      "visitMinutes": 45,
+      "storyTh": "เดินเล่นย่านเก่าริมปิงฝั่งวัดเกต",
+      "storyEn": "Walk through the historic riverside neighbourhood.",
+      "source": "https://www.tourismthailand.org/Attraction/wat-ket-community"
+    },
+    {
+      "id": "cm-guide-huay-kaew",
+      "th": "น้ำตกห้วยแก้ว",
+      "en": "Huay Kaew Waterfall",
+      "lat": 18.811433,
+      "lon": 98.943549,
+      "category": "nature",
+      "visitMinutes": 40,
+      "storyTh": "แวะเชิงดอยเมื่อทางเข้าเปิดและสภาพอากาศเหมาะสม",
+      "storyEn": "Stop at the foothills if the site is open and conditions are suitable.",
+      "source": "https://tourismproduct.tourismthailand.org/places/a75dc12d-8153-561a-b3ac-6651b6fb85b4"
+    },
+    {
+      "id": "cm-guide-pha-lat",
+      "th": "วัดผาลาด",
+      "en": "Wat Pha Lat",
+      "lat": 18.799226,
+      "lon": 98.934002,
+      "category": "culture",
+      "visitMinutes": 45,
+      "storyTh": "แวะวัดระหว่างทางขึ้นดอยโดยใช้ทางเข้าจากถนนหลัก",
+      "storyEn": "Visit the temple via the entrance off the main road."
+    },
+    {
+      "id": "cm-guide-doi-suthep",
+      "th": "วัดพระธาตุดอยสุเทพ",
+      "en": "Wat Phra That Doi Suthep",
+      "lat": 18.804889,
+      "lon": 98.921638,
+      "category": "culture",
+      "visitMinutes": 90,
+      "storyTh": "เผื่อเวลาเดินจากจุดจอดรถและขึ้นไปยังพระธาตุ",
+      "storyEn": "Allow time to get from the drop-off point to the temple terrace.",
+      "source": "https://thai.tourismthailand.org/Attraction/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%95%E0%B8%B8%E0%B8%94%E0%B8%AD%E0%B8%A2%E0%B8%AA%E0%B8%B8%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%A3%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3",
+      "openingHours": {
+        "0": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "1": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "2": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "3": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "4": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "5": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ],
+        "6": [
+          [
+            "05:00",
+            "21:00"
+          ]
+        ]
+      }
+    }
+  ],
+  "guides": [
+    {
+      "id": "chiang-mai-old-city",
+      "th": "เดินเมืองเก่าเชียงใหม่",
+      "en": "Walk Chiang Mai’s Old City",
+      "description": "เริ่มจากวัดพระสิงห์ แล้วเดินต่อไปยังพิพิธภัณฑ์รอบลานสามกษัตริย์",
+      "mode": "walking",
+      "days": [
+        0,
+        3,
+        4,
+        5,
+        6
+      ],
+      "dayLabel": "พุธ–อาทิตย์",
+      "start": "09:00",
+      "stops": [
+        "cm-guide-phra-singh",
+        "cm-guide-city-arts",
+        "cm-guide-history-centre",
+        "cm-guide-lanna-folklife"
+      ],
+      "legMinutes": [
+        15,
+        5,
+        5
+      ],
+      "breakAfter": {
+        "2": 60
+      }
+    },
+    {
+      "id": "chiang-mai-market-trail",
+      "th": "จากจริงใจมาร์เก็ตถึงริมปิง",
+      "en": "Markets and the Ping River",
+      "description": "เริ่มจากตลาดเช้าสุดสัปดาห์ นั่งรถไปกาดหลวง แล้วเดินข้ามไปย่านวัดเกต",
+      "mode": "driving",
+      "days": [
+        0,
+        6
+      ],
+      "dayLabel": "เสาร์–อาทิตย์",
+      "start": "08:00",
+      "stops": [
+        "cm-guide-jing-jai",
+        "cm-guide-warorot",
+        "cm-guide-ton-lam-yai",
+        "cm-guide-wat-ket"
+      ],
+      "legMinutes": [
+        20,
+        5,
+        15
+      ],
+      "breakAfter": {
+        "1": 45
+      }
+    },
+    {
+      "id": "chiang-mai-doi-suthep",
+      "th": "เชิงดอยถึงพระธาตุดอยสุเทพ",
+      "en": "From the foothills to Doi Suthep",
+      "description": "ใช้รถขึ้นดอย แวะเชิงดอยและวัดผาลาดระหว่างทาง เผื่อเวลารอรถและตรวจเวลาเดินทางก่อนออก",
+      "mode": "driving",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "dayLabel": "ทุกวัน",
+      "start": "09:00",
+      "stops": [
+        "cm-guide-huay-kaew",
+        "cm-guide-pha-lat",
+        "cm-guide-doi-suthep"
+      ],
+      "legMinutes": [
+        20,
+        30
+      ],
+      "breakAfter": {
+        "1": 30
+      }
+    }
+  ]
+}

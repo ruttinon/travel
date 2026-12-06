@@ -372,12 +372,6 @@
       color: #788079;
     }
 
-    .social-grid {
-      display: flex;
-      flex-direction: row;
-      gap: 16px;
-      width: 100%;
-    }
 
     .btn-social {
       flex: 1;
@@ -487,7 +481,43 @@
       border-color: #172B23;
       font-weight: 600;
     }
+    .btn-social[hidden] { display: none; }
+    #preview-signin {
+      padding: 14px;
+      margin: 18px 0 0;
+      background: #F6F8F3;
+      border: 1px solid #DCE4D9;
+      border-radius: 12px;
+    }
+    .preview-signin-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .preview-signin-controls select,
+    .preview-signin-controls button {
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid #C7D3C7;
+      border-radius: 8px;
+      background: #FFF;
+      color: #172B23;
+      font: inherit;
+      font-size: 14px;
+    }
+    .preview-signin-controls button {
+      background: #183E2D;
+      border-color: #183E2D;
+      color: #FFF;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preview-signin-controls button:disabled { opacity: .6; cursor: default; }
+    #preview-login-status:not(:empty) { margin-top: 8px; font-size: 13px; }
   </style>
+  <link rel="stylesheet" href="/site-ux.css"><!-- Tommy (UX pass 2026-11-06): phone layout, focus outline -->
 </head>
 <body>
 
@@ -496,16 +526,16 @@
     
     <!-- Top Header Navigation -->
     <header class="header">
-      <a href="login.html" class="brand">
-        <span class="brand-mark">U</span>
+      <a href="/" class="brand" aria-label="GoAround — กลับหน้าแรก / home">
+        <span class="brand-mark">G</span>
         <span class="wordmark">GoAround</span>
       </a>
 
       <nav class="navigation">
-        <a href="../../index.html" class="nav-link">Explore</a>
-        <a href="../../index.html#map" class="nav-link">Map</a>
-        <a href="profile.html" class="nav-link">Saved</a>
-        <a href="../planner/planner.html" class="nav-link">My trips</a>
+        <a href="/" class="nav-link keep">← Explore</a>
+        <a href="/#map" class="nav-link">Map</a>
+        <a href="/#saved" class="nav-link">Saved</a>
+        <a href="/planner.html" class="nav-link">Trip planner</a>
         <div class="lang-selector" id="langToggle">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#172B23" stroke-width="2">
             <circle cx="12" cy="12" r="10"></circle>
@@ -534,9 +564,9 @@
                 <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                 <circle cx="12" cy="10" r="3"></circle>
               </svg>
-              <span>The Italian Riviera, Italy</span>
+              <span>Northern Thailand</span>
             </div>
-            <span class="editorial-label">GoAround Thailand</span>
+            <span class="editorial-label">Local first · GoAround</span>
           </div>
         </div>
       </section>
@@ -550,19 +580,19 @@
 
           <div id="auth-error-msg" style="display:none;background:#FFF5F5;border:1px solid #FEB2B2;color:#C53030;padding:10px 14px;border-radius:12px;font-size:13px;margin:16px 0 8px 0;line-height:1.4;"></div>
 
-          <form class="credentials-form" id="loginForm">
+          <form class="credentials-form" id="loginForm" method="post">
             
             <div class="form-field">
               <label class="field-label" for="email">Email address</label>
               <div class="input-wrapper">
-                <input type="email" id="email" class="input-control" placeholder="you@example.com" required>
+                <input type="email" id="email" name="email" autocomplete="username" class="input-control" placeholder="you@example.com" required>
               </div>
             </div>
 
             <div class="form-field">
               <label class="field-label" for="password">Password</label>
               <div class="input-wrapper">
-                <input type="password" id="password" class="input-control" placeholder="Enter your password" required>
+                <input type="password" id="password" name="password" autocomplete="current-password" class="input-control" placeholder="Enter your password" required>
                 <svg class="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
@@ -575,7 +605,7 @@
             </div>
 
             <button type="submit" class="btn-submit" id="btnSubmit">
-              <span>Sign in</span>
+              <span>เข้าสู่ระบบด้วยอีเมล</span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#172B23" stroke-width="2.5">
                 <path d="M5 12h14M12 5l7 7-7 7"/>
               </svg>
@@ -583,42 +613,50 @@
           </form>
 
           <p class="route-link">
-            New to GoAround? <a href="register.html">Create an account</a>
+            New to GoAround? <a href="/register.html" data-auth-route>Create an account</a>
           </p>
 
           <div class="alternative-separator">
             <div class="rule-line"></div>
-            <span class="alternative-label">or explore with</span>
+            <span class="alternative-label">หรือใช้บัญชี</span>
             <div class="rule-line"></div>
           </div>
 
-          <!-- Social Buttons Grid (Facebook & Google) -->
-          <div class="social-grid">
-            <button type="button" class="btn-social" id="btn-facebook" onclick="handleSocialLogin('facebook')">
-              <svg viewBox="0 0 24 24" fill="#1877F2">
-                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-              </svg>
-              <span>Facebook</span>
-            </button>
-
-            <button type="button" class="btn-social" id="btn-google" onclick="handleSocialLogin('google')">
-              <svg viewBox="0 0 24 24">
+          <div class="auth-provider-grid">
+            <button type="button" class="auth-provider-button" id="btn-google">
+              <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                 <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
                 <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
               </svg>
-              <span>Google</span>
+              <span>เข้าสู่ระบบด้วย Google</span>
+            </button>
+            <button type="button" class="auth-provider-button" id="btn-facebook">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="#1877F2">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+              <span>เข้าสู่ระบบด้วย Facebook</span>
             </button>
           </div>
+          <p class="auth-provider-status" data-provider-status role="status" hidden></p>
 
           <!-- Phone Number Login Button -->
-          <button type="button" class="btn-social" id="btn-phone" onclick="showPhoneModal()" style="margin-top:12px;width:100%;display:flex;justify-content:center;gap:10px;">
+          <button data-demo-login type="button" class="btn-social" id="btn-phone" hidden onclick="showPhoneModal()" style="margin-top:12px;width:100%;justify-content:center;gap:10px;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F855A" stroke-width="2">
               <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
             </svg>
             <span>เข้าสู่ระบบด้วยเบอร์โทรศัพท์ (Phone OTP)</span>
           </button>
+
+          <form id="preview-signin" method="post" hidden>
+            <label for="preview-role" class="field-label">บัญชีทดลองบนเครื่องนี้</label>
+            <div class="preview-signin-controls">
+              <select id="preview-role" required><option value="">เลือกบทบาท</option></select>
+              <button type="submit" id="preview-submit" disabled>เข้าใช้บัญชีทดลอง</button>
+            </div>
+            <p id="preview-login-status" role="status"></p>
+          </form>
 
         </div>
       </section>
@@ -629,8 +667,8 @@
     <footer class="footer">
       <span class="copyright">© 2026 GoAround</span>
       <div class="legal-links">
-        <a href="#" class="legal-link">Privacy policy</a>
-        <a href="#" class="legal-link">Terms of use</a>
+        <a href="/privacy.html" class="legal-link">Privacy policy</a>
+        <a href="/terms.html" class="legal-link">Terms of use</a>
       </div>
     </footer>
 
@@ -698,40 +736,11 @@
       </div>
     </div>
 
-    <!-- Social Sign-In Modal (Google / Facebook) -->
-    <div class="modal-overlay" id="socialModal">
-      <div class="modal-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-          <h3 id="socialModalTitle" style="font-size: 20px; font-weight: 800; color: #172B23;">เข้าสู่ระบบด้วย Google</h3>
-          <button type="button" onclick="closeSocialModal()" style="border:none;background:transparent;cursor:pointer;font-size:22px;color:#788079;">✕</button>
-        </div>
-        <p id="socialModalDesc" style="font-size: 13px; color: #5D6B63; margin-bottom: 16px;">เชื่อมต่อบัญชีเข้ากับ GoAround</p>
-        <div id="social-error" style="display:none;background:#FFF5F5;border:1px solid #FEB2B2;color:#C53030;padding:10px 12px;border-radius:10px;font-size:12px;margin-bottom:12px;"></div>
-
-        <div style="display:grid;gap:14px;">
-          <div class="form-field">
-            <label class="field-label" for="socialName">ชื่อผู้ใช้ (Display Name)</label>
-            <div class="input-wrapper">
-              <input type="text" id="socialName" class="input-control" value="Somchai Traveler">
-            </div>
-          </div>
-          <div class="form-field">
-            <label class="field-label" for="socialEmail">อีเมล (Email)</label>
-            <div class="input-wrapper">
-              <input type="email" id="socialEmail" class="input-control" value="somchai.traveler@example.com">
-            </div>
-          </div>
-          <button type="button" class="btn-submit" id="btnConfirmSocial" onclick="executeSocialLogin()" style="margin-top:6px;">
-            <span>ยืนยันเข้าสู่ระบบ</span>
-          </button>
-        </div>
-      </div>
-    </div>
-
   </div>
 
   <!-- Tommy: real Sign in with Google (swaps the Google button when the server has a Client ID) -->
   <script src="/google-login.js" defer></script>
+  <script src="/role-preview.js" defer></script>
   <script>
     function showOnboarding() {
       document.getElementById('onboardingModal').style.display = 'flex';
@@ -749,12 +758,14 @@
     // Email/Password login submission
     const loginForm = document.getElementById('loginForm');
     if (loginForm) {
+      const submit = document.getElementById('btnSubmit');
       loginForm.addEventListener('submit', async function(e) {
         e.preventDefault();
         const email = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
         const errBox = document.getElementById('auth-error-msg');
         errBox.style.display = 'none';
+        submit.disabled = true;
         try {
           const res = await fetch('/api/auth/login', {
             method: 'POST',
@@ -763,54 +774,13 @@
           });
           const json = await res.json();
           if (!res.ok) throw new Error(json.error || 'Login failed');
-          window.location.href = 'profile.html';
+          window.location.href = (window.travalNext ? travalNext() : 'profile.html'); // Tommy: ?next=
         } catch (err) {
           errBox.textContent = err.message;
           errBox.style.display = 'block';
+          submit.disabled = false;
         }
       });
-    }
-
-    // Social Google & Facebook Sign-In
-    let currentSocialProvider = 'google';
-    function handleSocialLogin(provider) {
-      currentSocialProvider = provider;
-      const isGoogle = provider === 'google';
-      document.getElementById('socialModalTitle').textContent = isGoogle ? 'เข้าสู่ระบบด้วย Google' : 'เข้าสู่ระบบด้วย Facebook';
-      document.getElementById('socialModalDesc').textContent = isGoogle ? 'เข้าสู่ระบบรวดเร็วด้วยบัญชี Google ของคุณ' : 'เข้าสู่ระบบรวดเร็วด้วยบัญชี Facebook ของคุณ';
-      document.getElementById('socialName').value = isGoogle ? 'Somchai (Google)' : 'Somchai (Facebook)';
-      document.getElementById('socialEmail').value = isGoogle ? 'somchai.google@gmail.com' : 'somchai.fb@facebook.com';
-      document.getElementById('social-error').style.display = 'none';
-      document.getElementById('socialModal').style.display = 'flex';
-    }
-
-    function closeSocialModal() {
-      document.getElementById('socialModal').style.display = 'none';
-    }
-
-    async function executeSocialLogin() {
-      const name = document.getElementById('socialName').value.trim();
-      const email = document.getElementById('socialEmail').value.trim();
-      const errBox = document.getElementById('social-error');
-      try {
-        const res = await fetch('/api/auth/social', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            provider: currentSocialProvider,
-            name: name || (currentSocialProvider === 'google' ? 'Google Traveler' : 'Facebook Traveler'),
-            email: email,
-            providerId: currentSocialProvider + '_' + Date.now()
-          })
-        });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json.error || 'Social login failed');
-        closeSocialModal();
-        window.location.href = 'profile.html';
-      } catch (err) {
-        errBox.textContent = err.message;
-        errBox.style.display = 'block';
-      }
     }
 
     // Phone OTP Flow
@@ -865,7 +835,7 @@
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'OTP verification failed');
         closePhoneModal();
-        window.location.href = 'profile.html';
+        window.location.href = (window.travalNext ? travalNext() : 'profile.html'); // Tommy: ?next=
       } catch (err) {
         errBox.textContent = err.message;
         errBox.style.display = 'block';
