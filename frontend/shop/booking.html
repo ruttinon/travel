@@ -13,6 +13,14 @@
     input,select {max-width:100%;min-width:0;padding:8px;border:1px solid #c1cfc3;border-radius:8px;font:inherit}
     .booking-item {border-top:1px solid #dce5db;padding:12px 0;overflow-wrap:anywhere}
     section h2 {margin-top:0}
+    .booking-notices summary {font-weight:700;cursor:pointer}
+    .booking-notices [data-unread] {border-inline-start:3px solid #258364;padding-inline-start:10px}
+    .booking-notice-meta, .booking-hint {color:#485d52;font-size:.9rem}
+    .booking-badge {margin-inline-start:6px;padding:3px 8px;border-radius:999px;background:#dcf4e5;color:#135a3e;font-size:.85rem}
+    #booking-reason {width:min(440px,calc(100vw - 32px));border:1px solid #c1cfc3;border-radius:12px;padding:20px}
+    #booking-reason::backdrop {background:#10231980}
+    #booking-reason form {display:grid;gap:12px}
+    #booking-reason textarea {font:inherit;border:1px solid #aebdb2;border-radius:8px;padding:8px;resize:vertical}
   </style>
   <script defer src="/booking.js"></script>
 </head>
@@ -21,12 +29,23 @@
   <main class="wrap">
     <h1 id="booking-title">การจองของฉัน</h1>
     <p id="booking-status" role="status"></p>
+    <section class="card booking-notices" id="booking-notice-panel" hidden>
+      <details id="booking-notices">
+        <summary>แจ้งเตือนการจอง <span class="booking-badge" id="booking-unread" aria-live="polite" hidden></span></summary>
+        <div class="booking-actions">
+          <button class="btn" id="booking-mark-all" type="button" hidden>ทำเครื่องหมายว่าอ่านทั้งหมด</button>
+        </div>
+        <p id="booking-notices-status" role="status"></p>
+        <div id="booking-notice-list"></div>
+        <div id="booking-notice-pages" class="booking-actions"></div>
+      </details>
+    </section>
     <section class="card" id="booking-branch" hidden>
       <label>เลือกสาขา <select id="booking-branch-list"></select></label>
       <p id="booking-role"></p>
     </section>
     <section class="card" id="booking-slots-card" hidden>
-      <h2>รอบที่เปิดรับจอง</h2>
+      <h2 id="booking-slots-title">รอบที่เปิดรับจอง</h2>
       <p id="booking-slot-hint"></p>
       <form id="booking-add-slot" hidden>
         <label>ชื่อรอบ <input name="title" required maxlength="100"></label>
@@ -56,5 +75,16 @@
       <div id="booking-pages" class="booking-actions"></div>
     </section>
   </main>
+  <dialog id="booking-reason" aria-labelledby="booking-reason-title" aria-describedby="booking-reason-hint">
+    <form method="dialog">
+      <h2 id="booking-reason-title">ระบุเหตุผลการยกเลิก</h2>
+      <p id="booking-reason-hint" class="booking-hint"></p>
+      <label>เหตุผลที่จะส่งให้นักท่องเที่ยว<textarea name="reason" maxlength="300" rows="3" required></textarea></label>
+      <div class="booking-actions">
+        <button class="btn" value="confirm">ยืนยันการยกเลิก</button>
+        <button class="btn" value="dismiss" formnovalidate>กลับ</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

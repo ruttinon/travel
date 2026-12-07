@@ -1,0 +1,62 @@
+{
+  "osm-w23481741": {
+    "photo": "/assets/places/wat-arun.webp",
+    "credit": {
+      "author": "Ziegler175",
+      "title": "ThaiBangkokWatArun.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:ThaiBangkokWatArun.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    }
+  },
+  "osm-w114651040": {
+    "photo": "/assets/places/doi-suthep-temple.webp",
+    "credit": {
+      "author": "Christophe95",
+      "title": "Chedi of Wat Phra That Doi Suthep 1.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Chedi_of_Wat_Phra_That_Doi_Suthep_1.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "osm-w204897611": {
+    "photo": "/assets/places/white-temple.webp",
+    "credit": {
+      "author": "Steve",
+      "title": "The White Temple, Wat Rong Khun, Chiang Rai, Thailand.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:The_White_Temple,_Wat_Rong_Khun,_Chiang_Rai,_Thailand.jpg",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
+    }
+  },
+  "osm-w202909518": {
+    "photo": "/assets/places/phimai-historical-park.webp",
+    "credit": {
+      "author": "Manoonp",
+      "title": "Phimai Historical Park.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Phimai_Historical_Park.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "osm-n5314772921": {
+    "photo": "/assets/places/maya-bay.webp",
+    "credit": {
+      "author": "Jeff britto",
+      "title": "Maya Bay, Thailand.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Maya_Bay,_Thailand.jpg",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    }
+  },
+  "osm-n4572311991": {
+    "photo": "/assets/places/river-kwai-bridge.webp",
+    "credit": {
+      "author": "spotter_nl",
+      "title": "Bridge over River Kwai in Kanchanaburi, Thailand.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Bridge_over_River_Kwai_in_Kanchanaburi,_Thailand.jpg",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    }
+  }
+}

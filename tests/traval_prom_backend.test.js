@@ -344,6 +344,13 @@ test('Prom Backend: SME First, Spotlight, Safety Reports & Admin Stats Lifecycle
       body: { placeSlug: 'talat-noi-old-noodle-house', eventType: 'sme_impression' }
     });
 
+    for(const eventType of ['phone','line','website']){
+      const contact=await request(base,'/api/analytics/event',{
+        method:'POST',origin:base,body:{placeSlug:'talat-noi-old-noodle-house',eventType}
+      });
+      assert.equal(contact.status,200);
+    }
+
     // Verify Admin SME Stats
     r = await request(base, '/api/admin/sme-stats', { cookie: adminCookie });
     assert.equal(r.status, 200);
@@ -353,6 +360,9 @@ test('Prom Backend: SME First, Spotlight, Safety Reports & Admin Stats Lifecycle
     assert.equal(noodleStats.views, 1);
     assert.equal(noodleStats.directions, 1);
     assert.equal(noodleStats.impressions, 1);
+    assert.equal(noodleStats.contacts,3);
+    assert.deepEqual(noodleStats.contactCounts,{phone:1,line:1,website:1});
+    assert.equal(r.json.smeTotals.line,1);
 
     // 21. Spotlight & Campaign Management (Section 1.7, 2.2, 2.9)
     r = await request(base, '/api/admin/campaigns', {
@@ -392,6 +402,36 @@ test('Prom Backend: SME First, Spotlight, Safety Reports & Admin Stats Lifecycle
     });
     assert.equal(r.status, 200);
     assert.equal(r.json.campaign.title, 'เทศกาลอาหารเยาวราช & ตลาดน้อย 2026');
+
+    const todayInThailand=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+    const tomorrowInThailand=new Date(Date.now()+31*3600000).toISOString().slice(0,10);
+    const addCampaign=body=>request(base,'/api/admin/campaigns',{method:'POST',cookie:adminCookie,origin:base,body});
+    const todayCampaign=await addCampaign({
+      title:'In view today',targetSlug:'talat-noi-old-noodle-house',imageUrl:'assets/hero-forest.webp',badgeText:'Local pick',
+      startDate:todayInThailand,endDate:todayInThailand,status:'published'
+    });
+    assert.equal(todayCampaign.status,201);
+    const scheduled=await addCampaign({title:'Future',startDate:tomorrowInThailand,status:'published'});
+    assert.equal(scheduled.status,201);
+    assert.equal((await addCampaign({title:'Draft',status:'draft'})).status,201);
+    assert.equal((await addCampaign({title:'Invalid dates',startDate:tomorrowInThailand,endDate:todayInThailand})).status,400);
+    const published=(await request(base,'/api/campaigns')).json.campaigns;
+    const active=published.find(campaign=>campaign.id===todayCampaign.json.campaign.id);
+    assert.equal(active.targetPlaceSlug,'talat-noi-old-noodle-house');
+    assert.equal(active.bannerUrl,'assets/hero-forest.webp');
+    assert.equal(active.badge,'Local pick');
+    assert.ok(!published.some(campaign=>['Future','Draft'].includes(campaign.title)));
+    const campaignEvent=(campaignId,eventType)=>request(base,'/api/campaigns/events',{
+      method:'POST',origin:base,body:{campaignId,eventType}
+    });
+    assert.equal((await campaignEvent(active.id,'impression')).status,200);
+    assert.equal((await campaignEvent(active.id,'click')).status,200);
+    assert.equal((await campaignEvent(scheduled.json.campaign.id,'impression')).status,200);
+    const campaignReport=(await request(base,'/api/admin/campaigns',{cookie:adminCookie})).json.campaigns;
+    assert.equal(campaignReport.find(campaign=>campaign.id===active.id).impressions,1);
+    assert.equal(campaignReport.find(campaign=>campaign.id===active.id).clicks,1);
+    assert.equal(campaignReport.find(campaign=>campaign.id===scheduled.json.campaign.id).impressions,0);
+
 
     // 22. Admin User Management (Section 2.4)
     r = await request(base, '/api/admin/users', { cookie: adminCookie });

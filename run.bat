@@ -26,6 +26,15 @@ for /f "tokens=*" %%v in ('node --version') do set NODE_VER=%%v
 echo       -> พบ Node.js: %NODE_VER% (พร้อมใช้งาน)
 
 echo.
+if not exist "%~dp0node_modules\qrcode-generator\package.json" (
+    call npm.cmd ci --ignore-scripts --no-fund --no-audit
+    if errorlevel 1 (
+        echo [ERROR] Could not install the QR dependency. Check internet access and run this file again.
+        pause
+        exit /b 1
+    )
+)
+
 echo [2/3] บริการที่พร้อมทำงาน:
 echo       * 🗺️  Traveler App:       http://127.0.0.1:5173/
 echo       * 🧭 AI Planner:          http://127.0.0.1:5173/planner.html

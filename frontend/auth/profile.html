@@ -411,7 +411,7 @@
         <footer class="footer">
             <span class="copyright">© 2026 GoAround</span>
             <div class="legal-links">
-                <a href="/booking.html" class="legal-link">การจองของฉัน</a>
+                <a href="/booking.html" class="legal-link">การจองของฉัน <span id="profileBookingUnread" hidden></span></a>
                 <a href="/booking.html?manage=1" class="legal-link">จัดการจองของสาขา</a>
                 <a href="/support.html" class="legal-link">ติดต่อทีม GoAround</a>
                 <a href="/privacy.html" class="legal-link">Privacy</a>
@@ -616,7 +616,20 @@
             }
         }
 
-        document.addEventListener('DOMContentLoaded', loadProfile);
+        async function loadBookingBadge() {
+            const badge=document.getElementById('profileBookingUnread');
+            try {
+                const response=await fetch('/api/bookings/notices?summary=1',{cache:'no-store'});
+                const result=response.ok?await response.json():null;
+                badge.textContent=result?.unread?'('+result.unread+' ยังไม่ได้อ่าน)':'';
+                badge.hidden=!result?.unread;
+            } catch {}
+        }
+        document.addEventListener('DOMContentLoaded',()=>{
+            loadProfile();
+            loadBookingBadge();
+        });
+        window.addEventListener('focus',loadBookingBadge);
     </script>
 </body>
 

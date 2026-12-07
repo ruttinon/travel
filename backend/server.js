@@ -8,6 +8,7 @@ const {readAdminPage,readAdminRows} = require('./admin-pagination.js');
 const {createAdminMfa} = require('./admin-mfa.js');
 const {createSupportCases} = require('./support-cases.js');
 const {createReservations} = require('./reservations.js');
+const {createPromotions} = require('./promotions.js');
 const {withMediaLock} = require('../media-lock.js');
 const rolePreview = require('./role-preview.js');
 const previewEnabled = process.env.UNFOLD_PREVIEW_ROLES==='1';
@@ -59,6 +60,8 @@ const PAGE_FILES={
   'moderation.css':'frontend/admin/moderation.css',
   'review-v26.css':'frontend/admin/review-v26.css',
   'business.html':'frontend/business/business.html',
+  'promotions.html':'frontend/business/promotions.html',
+  'promotions.js':'frontend/business/promotions.js',
   'business.js':'frontend/business/business.js',
   'business.css':'frontend/business/business.css',
   'business-v26.css':'frontend/business/business-v26.css',
@@ -90,6 +93,7 @@ const PAGE_FILES={
   'road-route.js':'frontend/shared/road-route.js',
   'travel-cost.js':'frontend/shared/travel-cost.js',
   'maps-links.js':'frontend/shared/maps-links.js',
+  'place-links.js':'frontend/shared/place-links.js',
   'google-login.js':'frontend/shared/google-login.js',
   'map-picker.js':'frontend/shared/map-picker.js', // Tommy: location picker for business/admin forms
   'site-ux.css':'frontend/shared/site-ux.css', // Tommy: shared UX fixes for auth/planner/business pages
@@ -298,16 +302,41 @@ db.exec(`
    updated_at TEXT NOT NULL
  );
  CREATE INDEX IF NOT EXISTS campaigns_status_priority ON campaigns(status, priority DESC, updated_at DESC);
+ CREATE TABLE IF NOT EXISTS campaign_events (
+   id INTEGER PRIMARY KEY AUTOINCREMENT,
+   campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+   event_type TEXT NOT NULL CHECK(event_type IN ('impression','click')),
+   created_at TEXT NOT NULL
+ );
+ CREATE INDEX IF NOT EXISTS campaign_events_count ON campaign_events(campaign_id,event_type);
  CREATE TABLE IF NOT EXISTS place_events (
    id INTEGER PRIMARY KEY AUTOINCREMENT,
    place_slug TEXT NOT NULL,
-   event_type TEXT NOT NULL CHECK(event_type IN ('view','direction','phone','website','favorite','add_trip','sme_impression')),
+   event_type TEXT NOT NULL CHECK(event_type IN ('view','direction','phone','line','website','favorite','add_trip','sme_impression')),
    created_at TEXT NOT NULL
  );
  CREATE INDEX IF NOT EXISTS place_events_slug_type ON place_events(place_slug, event_type);
 `);
 
 
+
+// The previous event constraint did not include LINE. Keep all existing event IDs and times.
+const eventSchema=db.prepare("SELECT sql FROM sqlite_master WHERE name='place_events' AND type='table'").get().sql;
+if(!eventSchema.includes("'line'")){
+  db.exec(`BEGIN IMMEDIATE;
+    CREATE TABLE place_events_next (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      place_slug TEXT NOT NULL,
+      event_type TEXT NOT NULL CHECK(event_type IN ('view','direction','phone','line','website','favorite','add_trip','sme_impression')),
+      created_at TEXT NOT NULL
+    );
+    INSERT INTO place_events_next(id,place_slug,event_type,created_at)
+      SELECT id,place_slug,event_type,created_at FROM place_events;
+    DROP TABLE place_events;
+    ALTER TABLE place_events_next RENAME TO place_events;
+    CREATE INDEX place_events_slug_type ON place_events(place_slug,event_type);
+    COMMIT;`);
+}
 
 // Business data is additive: no pre-existing places or accounts are rewritten.
 db.exec(`
@@ -446,7 +475,7 @@ function placeAuditSummary(row){
  return row ? {name:row.name_en,status:row.status,category:row.category,province:row.province_code,checkedOn:row.checked_on} : null;
 }
 const SETUP_TOKEN = crypto.randomBytes(9).toString('hex');
-const CATEGORIES = new Set(['nature', 'food', 'stay', 'culture']);
+const CATEGORIES = new Set(['nature', 'food', 'stay', 'culture', 'shop', 'fuel']);
 const REGIONS = new Set(['north', 'south', 'central', 'northeast', 'east', 'west', 'world']);
 const CURRENCIES=new Set(['THB','USD','EUR','JPY','GBP']);
 const REQUIRE_VERIFICATION=deployment.publicMode||process.env.UNFOLD_REQUIRE_EMAIL_VERIFICATION==='1';
@@ -504,7 +533,7 @@ function normalizeAdminPlace(body,prev){
  if(prev&&fields.openingHours===undefined&&fields.opening_hours_json===undefined)fields.opening_hours_json=prev.opening_hours_json;
  const keepCover=!!prev&&!Object.hasOwn(body,'photo');
  const keepGallery=!!prev&&!Object.hasOwn(body,'gallery');
- const place=normalize(fields,{allowMissingCover:!!prev&&(guidePlaces.has(prev.slug)||(keepCover&&!!prev.cover))});
+ const place=normalize(fields,{allowMissingCover:!!prev&&(guidePlaces.has(prev.slug)||osmPlaces.ID_PATTERN.test(prev.slug)||(keepCover&&!!prev.cover))});
  if(keepCover)place.cover=prev.cover;
  if(keepGallery)place.gallery=JSON.parse(prev.gallery_json||'[]');
  if(Object.hasOwn(body,'province')){
@@ -605,6 +634,11 @@ const masterAdmin={id:'1',username:'admin',name:'ผู้ดูแลหลั�
 const adminMfa=createAdminMfa(db);
 const supportCases=createSupportCases(db);
 const reservations=createReservations(db);
+const promotions=createPromotions(db,{
+  enabled:!deployment.publicMode||process.env.UNFOLD_PAID_PROMOTIONS==='1',
+  initialPhone:process.env.UNFOLD_PROMPTPAY_PHONE,
+  initialLabel:process.env.UNFOLD_PROMPTPAY_RECEIVER_NAME
+});
 db.exec("CREATE TABLE IF NOT EXISTS business_review_reads (business_id TEXT PRIMARY KEY REFERENCES businesses(id) ON DELETE CASCADE, seen_at TEXT NOT NULL)");
 db.exec("CREATE TABLE IF NOT EXISTS account_deleted_media (kind TEXT NOT NULL CHECK(kind IN ('review','safety')), filename TEXT NOT NULL, PRIMARY KEY(kind,filename))");
 
@@ -883,7 +917,8 @@ function getNearby(u){
     .filter(p=>maxPrice===null||(p.priceFrom!==null&&p.currency===currency&&p.priceFrom<=maxPrice));
   const osm=q.get('includeOsm')==='1'&&!localOnly&&maxPrice===null?
     osmPlaces.nearbyCandidates(DATA,{lat,lon,radiusKm,category}):[];
-  const list=[...curated,...osm].map(place=>({place,distanceKm:kmBetween(lat,lon,place.lat,place.lon)}))
+  const curatedIds=new Set(curated.map(place=>place.id));
+  const list=[...curated,...osm.filter(place=>!curatedIds.has(place.id))].map(place=>({place,distanceKm:kmBetween(lat,lon,place.lat,place.lon)}))
     .filter(x=>x.distanceKm<=radiusKm)
     .sort((a,b)=>a.distanceKm-b.distanceKm).slice(0,100)
     .map(x=>({...x.place,distanceKm:Math.round(x.distanceKm*10)/10}));
@@ -920,10 +955,27 @@ function normalizeBusinessPlace(businessId,placeSlug,payload,{forSubmission=fals
  if(forSubmission&&(normalized.lat===null||normalized.lon===null||!normalized.cover))fail(400,'Add a real cover photo and coordinates before submitting');
  return {...payload,status:'draft',featured:false,photo:normalized.cover,gallery:normalized.gallery};
 }
+
+function claimPlaceSnapshot(point){
+ const kinds={n:'node',w:'way',r:'relation'};
+ return {
+   en:(point.en||point.th).slice(0,120),th:point.th.slice(0,120),
+   locEn:point.locEn||point.locTh||'Thailand',locTh:point.locTh||point.locEn||'ประเทศไทย',
+   category:point.category,region:REGIONS.has(point.region)?point.region:'central',lat:point.lat,lon:point.lon,
+   contactPhone:point.phone.slice(0,40),contactWebsite:point.website.slice(0,300),
+   province:point.province,sourceUrl:'https://www.openstreetmap.org/'+kinds[point.id[4]]+'/'+point.id.slice(5)
+ };
+}
+
 function checkSubmissionAccess(business,action,placeSlug){
  if(!['create','edit','claim'].includes(action))fail(400,'Invalid submission type');
  if(action==='create'){if(placeSlug)fail(400,'New place cannot have a place ID');return null;}
  if(!/^[a-z0-9-]{1,65}$/.test(placeSlug||''))fail(400,'Choose a valid place');
+ const record=getRow.get(placeSlug);
+ if(!record&&action==='claim'&&osmPlaces.ID_PATTERN.test(placeSlug)){
+   const point=osmPlaces.getByIds(DATA,[placeSlug])?.[0];
+   if(point)return {osmPoint:point};
+ }
  const place=publishedPlace(placeSlug);
  const link=db.prepare('SELECT business_id FROM place_owners WHERE place_slug=?').get(placeSlug);
  if(action==='edit'&&link?.business_id!==business.id)fail(403,'Only the verified owner can propose an edit');
@@ -958,6 +1010,11 @@ function approveSubmission(row,adminNote){
      saveExisting(row.place_slug,p);
    }else if(row.action==='claim'){
      if(!place||db.prepare('SELECT 1 FROM place_owners WHERE place_slug=?').get(row.place_slug))fail(409,'Place already claimed or removed');
+     if(place.osmPoint){
+       const snapshot=claimPlaceSnapshot(place.osmPoint);
+       const p=normalize({...snapshot,status:'published'},{allowMissingCover:true});
+       saveNew({...p,provinceCode:snapshot.province,sourceUrl:snapshot.sourceUrl},row.place_slug);
+     }
      db.prepare('INSERT INTO place_owners(place_slug,business_id,attached_at) VALUES(?,?,?)').run(row.place_slug,business.id,t);
    }
    db.prepare("UPDATE business_submissions SET status='approved',admin_note=?,reviewed_at=?,updated_at=? WHERE id=? AND status='pending'").run(adminNote,t,t,row.id);
@@ -1144,7 +1201,7 @@ function generateAiTripPlan(params){
     };
   }
 
-  const allPub=getPublic.all();
+  const allPub=getPublic.all().filter(p=>!['shop','fuel'].includes(p.category)||mustVisit.includes(p.slug));
   let pool=allPub;
   let recommendationPool=allPub;
   let poolNote=''; // Tommy: told to the traveler when the plan had to look outside the destination
@@ -1343,8 +1400,63 @@ function generateAiTripPlan(params){
     note:[poolNote,arranged.some(place=>place.mapPoint)?'แผนจาก OpenStreetMap ควรเช็กเวลาเปิดและสภาพเส้นทางก่อนเดินทาง':''].filter(Boolean).join(' · ')
   };
 }
+const CAMPAIGN_LIVE=`
+c.status='published'
+      AND (c.start_date IS NULL OR c.start_date='' OR CASE WHEN length(c.start_date)=10
+        THEN c.start_date<=? ELSE julianday(c.start_date)<=julianday(?) END)
+      AND (c.end_date IS NULL OR c.end_date='' OR CASE WHEN length(c.end_date)=10
+        THEN c.end_date>=? ELSE julianday(c.end_date)>=julianday(?) END)
+      AND (c.target_place_slug IS NULL OR c.target_place_slug='' OR EXISTS (
+        SELECT 1 FROM places p WHERE p.slug=c.target_place_slug AND p.status='published'
+      ))`;
+
+function campaignTiming(){
+  const now=Date.now();
+  const at=new Date(now).toISOString();
+  const day=new Date(now+7*3600000).toISOString().slice(0,10);
+  return {at,timing:[day,at,day,at]};
+}
+
+function campaignDate(value,label){
+  const text=validString(value,30,label);
+  if(!text)return null;
+  if(visitSchedule.dateISO(text))return text;
+  if(!/^\d{4}-\d{2}-\d{2}T/.test(text)||!visitSchedule.dateISO(text.slice(0,10)))fail(400,'Invalid '+label);
+  const point=Date.parse(text);
+  if(!Number.isFinite(point))fail(400,'Invalid '+label);
+  return new Date(point).toISOString();
+}
+
+function campaignInput(body){
+  const title=validString(body?.title,150,'Title',{required:true});
+  const subtitle=validString(body?.subtitle,250,'Subtitle');
+  const bannerUrl=validString(body?.bannerUrl??body?.banner_url??body?.imageUrl,256,'Banner URL');
+  const targetPlaceSlug=validString(body?.targetPlaceSlug??body?.targetSlug,65,'Place Slug')||null;
+  if(targetPlaceSlug&&!getRow.get(targetPlaceSlug))fail(400,'ไม่พบสถานที่เป้าหมาย');
+  const targetUrl=validString(body?.targetUrl??body?.target_url,300,'Target URL');
+  const category=validString(body?.category,30,'Category');
+  const region=validString(body?.region,30,'Region');
+  const badge=validString(body?.badge??body?.badgeText,50,'Badge');
+  const startDate=campaignDate(body?.startDate,'Start date');
+  const endDate=campaignDate(body?.endDate,'End date');
+  if(startDate&&endDate){
+    const start=new Date(startDate.length===10?startDate+'T00:00:00+07:00':startDate);
+    const end=new Date(endDate.length===10?endDate+'T23:59:59.999+07:00':endDate);
+    if(start>end)fail(400,'วันสิ้นสุดต้องอยู่หลังวันเริ่มต้น');
+  }
+  const status=validString(body?.status||'published',20,'Status');
+  if(!['draft','published','expired'].includes(status))fail(400,'Invalid status');
+  const priority=Number.isInteger(Number(body?.priority))?Number(body.priority):0;
+  return {title,subtitle,bannerUrl,targetPlaceSlug,targetUrl,category,region,badge,startDate,endDate,status,priority};
+}
+
 async function api(req,res,u){
   const method=req.method,route=u.pathname;
+  if(/^\/api\/(?:admin\/|business\/)?promotions(?:\/|$)/.test(route)){
+    const result=await promotions.handle(req,res,route,method,u.searchParams,{reply,fail,checkOrigin,jsonBody,validString,requireBusiness,requireAdmin,auditAdmin});
+    if(result===null)fail(404,'Unknown promotion route');
+    return;
+  }
   if(method==='GET'&&route==='/api/guides'){
     const list=[...guides.values()].filter(guide=>guide.stops.every(id=>getRow.get(id)?.status==='published'));
     return reply(res,200,{guides:list,checkedOn:chiangMai.checkedOn});
@@ -1478,15 +1590,20 @@ async function api(req,res,u){
     const plan=generateAiTripPlan(body);
     return reply(res,200,{plan});
   }
+  if(route==='/api/campaigns/events'&&method==='POST'){
+    checkOrigin(req);
+    const body=await jsonBody(req),id=validString(body?.campaignId,36,'Campaign ID',{required:true});
+    if(!['impression','click'].includes(body?.eventType))fail(400,'Invalid campaign event');
+    const {at,timing}=campaignTiming();
+    db.prepare(`INSERT INTO campaign_events(campaign_id,event_type,created_at)
+      SELECT c.id,?,? FROM campaigns c WHERE c.id=? AND (${CAMPAIGN_LIVE})`)
+      .run(body.eventType,at,id,...timing);
+    return reply(res,200,{ok:true});
+  }
   if(route==='/api/campaigns'&&method==='GET'){
-    const now=new Date().toISOString();
-    const rows=db.prepare(`
-      SELECT * FROM campaigns 
-      WHERE status='published' 
-      AND (start_date IS NULL OR start_date='' OR start_date<=?)
-      AND (end_date IS NULL OR end_date='' OR end_date>=?)
-      ORDER BY priority DESC, updated_at DESC LIMIT 50
-    `).all(now,now);
+    const {timing}=campaignTiming();
+    const rows=db.prepare(`SELECT c.* FROM campaigns c WHERE (${CAMPAIGN_LIVE})
+      ORDER BY c.priority DESC,c.updated_at DESC,c.id LIMIT 50`).all(...timing);
     return reply(res,200,{campaigns:rows.map(c=>({
       id:c.id,title:c.title,subtitle:c.subtitle,bannerUrl:c.banner_url,
       targetPlaceSlug:c.target_place_slug,targetUrl:c.target_url,
@@ -1499,9 +1616,10 @@ async function api(req,res,u){
     const placeSlug=validString(b?.placeSlug||b?.place_slug||b?.placeId||b?.place_id,65,'Place ID',{required:true});
     const rawEvent=validString(b?.eventType||b?.event_type,30,'Event type',{required:true});
     const eventType=rawEvent==='save'?'favorite':rawEvent==='trip_add'?'add_trip':rawEvent;
-    if(!['view','direction','phone','website','favorite','add_trip','sme_impression'].includes(eventType))fail(400,'Invalid event type');
+    if(!['view','direction','phone','line','website','favorite','add_trip','sme_impression'].includes(eventType))fail(400,'Invalid event type');
     const row=getRow.get(placeSlug);
-    if(row&&row.status==='published'){
+    const osm=!row&&osmPlaces.ID_PATTERN.test(placeSlug)&&osmPlaces.getByIds(DATA,[placeSlug])?.length===1;
+    if(row?.status==='published'||osm){
       const now=new Date().toISOString();
       db.prepare('INSERT INTO place_events(place_slug,event_type,created_at) VALUES(?,?,?)').run(placeSlug,eventType,now);
     }
@@ -1777,6 +1895,15 @@ async function api(req,res,u){
     audit(user.id,user.id,'auth.phone_login','users',user.id,{phone,isNew});
     return reply(res,isNew?201:200,{ok:true,user:userPublic(user),isNew});
   }
+  if(route==='/api/bookings/notices'&&method==='GET'){
+    return reply(res,200,reservations.listNotices(requireUser(req).id,u.searchParams,fail));
+  }
+  if(route==='/api/bookings/notices/read'&&method==='POST'){
+    checkOrigin(req);
+    const user=requireUser(req);
+    reservations.markNoticeRead(user.id,await jsonBody(req),fail);
+    return reply(res,200,{ok:true});
+  }
   if(route==='/api/bookings/slots'&&method==='GET'){
     return reply(res,200,reservations.publicSlots(u.searchParams.get('place')||'',fail));
   }
@@ -1799,7 +1926,7 @@ async function api(req,res,u){
   if(route==='/api/bookings/manage'&&method==='GET'){
     return reply(res,200,{branches:reservations.myBranches(requireUser(req).id)});
   }
-  const manageBooking=/^\/api\/bookings\/manage\/([-a-z0-9]{1,65})(?:\/(staff|slot|close|decision))?$/.exec(route);
+  const manageBooking=/^\/api\/bookings\/manage\/([-a-z0-9]{1,65})(?:\/(staff|slot|close|decision|cancel-round))?$/.exec(route);
   if(manageBooking&&['GET','POST'].includes(method)){
     const user=requireUser(req),[,place,action]=manageBooking;
     if(method==='GET'&&!action)return reply(res,200,reservations.manage(place,user.id,u.searchParams,fail));
@@ -1809,7 +1936,15 @@ async function api(req,res,u){
     if(action==='staff')reservations.changeStaff(place,user.id,body,validString,fail);
     if(action==='slot')return reply(res,201,{id:reservations.createSlot(place,user.id,body,validString,fail)});
     if(action==='close')reservations.closeSlot(place,user.id,validString(body?.id,36,'Slot',{required:true}),fail);
-    if(action==='decision')reservations.decision(place,user.id,validString(body?.id,36,'Request',{required:true}),body?.status,fail);
+    if(action==='decision'){
+      const status=body?.status;
+      const reason=validString(body?.reason,300,'เหตุผล',{required:status==='cancelled'});
+      reservations.decision(place,user.id,validString(body?.id,36,'Request',{required:true}),status,reason,fail);
+    }
+    if(action==='cancel-round'){
+      const reason=validString(body?.reason,300,'เหตุผล',{required:true});
+      return reply(res,200,reservations.cancelRound(place,user.id,validString(body?.id,36,'Slot',{required:true}),reason,fail));
+    }
     return reply(res,200,{ok:true});
   }
   const supportRoute=/^\/api\/(admin\/)?support\/cases(?:\/([a-f0-9-]{36}))?$/.exec(route);
@@ -2209,7 +2344,10 @@ async function api(req,res,u){
     const body=await jsonBody(req),action=validString(body?.action,10,'action',{required:true}),placeSlug=validString(body?.placeId,65,'Place ID');
     const place=checkSubmissionAccess(business,action,placeSlug);
     let payload={},evidence='';
-    if(action==='claim')evidence=validString(body?.evidence,2000,'Ownership evidence');
+    if(action==='claim'){
+      evidence=validString(body?.evidence,2000,'Ownership evidence');
+      if(place?.osmPoint)payload=claimPlaceSnapshot(place.osmPoint);
+    }
     else payload=normalizeBusinessPlace(business.id,action==='edit'?placeSlug:null,body?.payload);
     const id=crypto.randomUUID(),t=new Date().toISOString();
     db.prepare("INSERT INTO business_submissions(id,business_id,action,place_slug,payload_json,evidence,base_updated_at,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,'draft',?,?)")
@@ -2234,7 +2372,10 @@ async function api(req,res,u){
       if(!['draft','rejected'].includes(current.status))fail(409,'Pending or approved proposals cannot be edited');
       const body=await jsonBody(req);let payload={},evidence='';
       const currentPlace=checkSubmissionAccess(business,current.action,current.place_slug);
-      if(current.action==='claim')evidence=validString(body?.evidence,2000,'Ownership evidence');
+      if(current.action==='claim'){
+        evidence=validString(body?.evidence,2000,'Ownership evidence');
+        if(currentPlace?.osmPoint)payload=claimPlaceSnapshot(currentPlace.osmPoint);
+      }
       else payload=normalizeBusinessPlace(business.id,current.action==='edit'?current.place_slug:null,body?.payload);
       const t=new Date().toISOString();
       db.prepare("UPDATE business_submissions SET payload_json=?,evidence=?,base_updated_at=?,status='draft',admin_note='',reviewed_at=NULL,updated_at=? WHERE id=?")
@@ -2598,30 +2739,21 @@ async function api(req,res,u){
     return reply(res,200,{ok:true,status});
   }
   if(route==='/api/admin/campaigns'&&method==='GET'){
-    const rows=db.prepare('SELECT * FROM campaigns ORDER BY priority DESC, updated_at DESC LIMIT 100').all();
+    const rows=db.prepare(`SELECT c.*,
+      (SELECT count(*) FROM campaign_events e WHERE e.campaign_id=c.id AND e.event_type='impression') AS impressions,
+      (SELECT count(*) FROM campaign_events e WHERE e.campaign_id=c.id AND e.event_type='click') AS clicks
+      FROM campaigns c ORDER BY c.priority DESC,c.updated_at DESC LIMIT 100`).all();
     return reply(res,200,{campaigns:rows.map(c=>({
       id:c.id,title:c.title,subtitle:c.subtitle,bannerUrl:c.banner_url,
       targetPlaceSlug:c.target_place_slug,targetUrl:c.target_url,
       category:c.category,region:c.region,badge:c.badge,
       startDate:c.start_date,endDate:c.end_date,status:c.status,
-      priority:c.priority,createdAt:c.created_at,updatedAt:c.updated_at
+      priority:c.priority,impressions:c.impressions,clicks:c.clicks,createdAt:c.created_at,updatedAt:c.updated_at
     }))});
   }
   if(route==='/api/admin/campaigns'&&method==='POST'){
-    checkOrigin(req);const b=await jsonBody(req);
-    const title=validString(b?.title,150,'Title',{required:true});
-    const subtitle=validString(b?.subtitle||'',250,'Subtitle');
-    const bannerUrl=validString(b?.bannerUrl||b?.banner_url||'',256,'Banner URL');
-    const targetPlaceSlug=b?.targetPlaceSlug?validString(b.targetPlaceSlug,65,'Place Slug'):null;
-    const targetUrl=validString(b?.targetUrl||b?.target_url||'',300,'Target URL');
-    const category=validString(b?.category||'',30,'Category');
-    const region=validString(b?.region||'',30,'Region');
-    const badge=validString(b?.badge||'',50,'Badge');
-    const startDate=b?.startDate?validString(b.startDate,30,'Start date'):null;
-    const endDate=b?.endDate?validString(b.endDate,30,'End date'):null;
-    const status=validString(b?.status||'published',20,'Status');
-    if(!['draft','published','expired'].includes(status))fail(400,'Invalid status');
-    const priority=Number.isInteger(Number(b?.priority))?Number(b.priority):0;
+    checkOrigin(req);
+    const {title,subtitle,bannerUrl,targetPlaceSlug,targetUrl,category,region,badge,startDate,endDate,status,priority}=campaignInput(await jsonBody(req));
     const id=crypto.randomUUID(),now=new Date().toISOString();
     db.prepare(`
       INSERT INTO campaigns(id,title,subtitle,banner_url,target_place_slug,target_url,category,region,badge,start_date,end_date,status,priority,created_at,updated_at)
@@ -2633,20 +2765,8 @@ async function api(req,res,u){
   const adminCampaignMatch=/^\/api\/admin\/campaigns\/([a-f0-9-]{36})$/.exec(route);
   if(adminCampaignMatch){
     if(method==='PUT'){
-      checkOrigin(req);const b=await jsonBody(req);
-      const title=validString(b?.title,150,'Title',{required:true});
-      const subtitle=validString(b?.subtitle||'',250,'Subtitle');
-      const bannerUrl=validString(b?.bannerUrl||b?.banner_url||'',256,'Banner URL');
-      const targetPlaceSlug=b?.targetPlaceSlug?validString(b.targetPlaceSlug,65,'Place Slug'):null;
-      const targetUrl=validString(b?.targetUrl||b?.target_url||'',300,'Target URL');
-      const category=validString(b?.category||'',30,'Category');
-      const region=validString(b?.region||'',30,'Region');
-      const badge=validString(b?.badge||'',50,'Badge');
-      const startDate=b?.startDate?validString(b.startDate,30,'Start date'):null;
-      const endDate=b?.endDate?validString(b.endDate,30,'End date'):null;
-      const status=validString(b?.status||'published',20,'Status');
-      if(!['draft','published','expired'].includes(status))fail(400,'Invalid status');
-      const priority=Number.isInteger(Number(b?.priority))?Number(b.priority):0;
+      checkOrigin(req);
+      const {title,subtitle,bannerUrl,targetPlaceSlug,targetUrl,category,region,badge,startDate,endDate,status,priority}=campaignInput(await jsonBody(req));
       const now=new Date().toISOString();
       const resUpdate=db.prepare(`
         UPDATE campaigns SET title=?,subtitle=?,banner_url=?,target_place_slug=?,target_url=?,category=?,region=?,badge=?,start_date=?,end_date=?,status=?,priority=?,updated_at=?
@@ -2671,7 +2791,10 @@ async function api(req,res,u){
              SUM(CASE WHEN e.event_type='view' THEN 1 ELSE 0 END) AS views,
              SUM(CASE WHEN e.event_type='direction' THEN 1 ELSE 0 END) AS directions,
              SUM(CASE WHEN e.event_type='add_trip' THEN 1 ELSE 0 END) AS trip_adds,
-             SUM(CASE WHEN e.event_type IN ('phone','website') THEN 1 ELSE 0 END) AS contacts
+             SUM(CASE WHEN e.event_type IN ('phone','line','website') THEN 1 ELSE 0 END) AS contacts,
+              SUM(CASE WHEN e.event_type='phone' THEN 1 ELSE 0 END) AS phone,
+              SUM(CASE WHEN e.event_type='line' THEN 1 ELSE 0 END) AS line,
+              SUM(CASE WHEN e.event_type='website' THEN 1 ELSE 0 END) AS website
       FROM places p
       LEFT JOIN place_events e ON e.place_slug=p.slug
       WHERE p.is_sme=1 AND p.status='published'
@@ -2679,16 +2802,24 @@ async function api(req,res,u){
       ORDER BY (views + directions*2 + trip_adds*3) DESC
       LIMIT 100
     `).all();
-    const eventTotals=db.prepare(`
-      SELECT event_type, count(*) AS count FROM place_events GROUP BY event_type
+    const eventTotals=db.prepare('SELECT event_type,count(*) AS count FROM place_events GROUP BY event_type').all();
+    const smeTotals=db.prepare(`
+      SELECT e.event_type,count(*) AS count FROM place_events e JOIN places p ON p.slug=e.place_slug
+      WHERE p.is_sme=1 AND p.status='published' GROUP BY e.event_type
     `).all();
+    const mapTotals=db.prepare(`
+      SELECT e.event_type,count(*) AS count FROM place_events e
+      WHERE e.place_slug GLOB 'osm-*' GROUP BY e.event_type
+    `).all();
+    const totalsOf=rows=>Object.fromEntries(rows.map(row=>[row.event_type,row.count]));
     return reply(res,200,{
       smeStats:topSme.map(r=>({
         slug:r.slug,nameEn:r.name_en,nameTh:r.name_th,smeType:r.sme_type,
         spotlightBadge:r.spotlight_badge,impressions:r.impressions||0,
-        views:r.views||0,directions:r.directions||0,tripAdds:r.trip_adds||0,contacts:r.contacts||0
+        views:r.views||0,directions:r.directions||0,tripAdds:r.trip_adds||0,contacts:r.contacts||0,
+        contactCounts:{phone:r.phone||0,line:r.line||0,website:r.website||0}
       })),
-      totals:Object.fromEntries(eventTotals.map(t=>[t.event_type,t.count]))
+      totals:totalsOf(eventTotals),smeTotals:totalsOf(smeTotals),mapTotals:totalsOf(mapTotals)
     });
   }
   fail(404,'Unknown API endpoint');
@@ -2737,7 +2868,7 @@ function staticFile(req,res,u,adminImageAccess=false){
     if(PAGE_FILES[route])filePath=path.resolve(ROOT,PAGE_FILES[route]);
     else if(route.startsWith('trips/')&&guides.has(route.slice('trips/'.length)))filePath=path.resolve(ROOT,'frontend/planner/guides.html');
     else if(/^shop\/[-a-z0-9]{1,65}$/.test(route))filePath=path.resolve(ROOT,'frontend/shop/shop.html'); // Tommy: SME shop page
-    else if(/^assets\/[a-z0-9_.-]+\.(?:webp|png|svg|jpg)$/.test(route))filePath=path.resolve(ROOT,route);
+    else if(/^assets\/[a-z0-9_.-]+\.(?:webp|png|svg|jpg)$/.test(route)||/^assets\/places\/[a-z0-9-]+\.webp$/.test(route))filePath=path.resolve(ROOT,route);
     else if(/^(?:frontend\/(?:admin|auth|business|planner|traveler)\/[a-zA-Z0-9_.-]+)$/.test(route))filePath=path.resolve(ROOT,route);
     else fail(404,'Not found');
   }

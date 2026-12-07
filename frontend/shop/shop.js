@@ -8,6 +8,7 @@
     root.innerHTML = '<div class="shop-msg"><h1>ไม่พบหน้าร้านนี้</h1><p>ร้านอาจยังไม่เปิดหน้าร้าน หรือถูกปิดชั่วคราว</p><p><a href="/#map">กลับไปที่แผนที่</a></p></div>';
   };
   if (!id) return notFound();
+  root.dataset.eventPlace = id;
   document.getElementById('backLink').href = '/#place=' + id;
 
   Promise.all([
@@ -22,6 +23,7 @@
       navigateUrl: window.TravalLinks ? TravalLinks.directionsUrl(place) : '',
       writeReviewUrl: '/#place=' + encodeURIComponent(id)
     });
+    GoAroundPlace.track(id, 'view');
     fetch('/api/bookings/slots?place='+encodeURIComponent(id),{cache:'no-store'})
       .then(response=>response.ok?response.json():null)
       .then(booking=>{

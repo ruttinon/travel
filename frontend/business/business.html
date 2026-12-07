@@ -744,6 +744,12 @@
             <small>กดขอเส้นทางใน 30 วัน</small>
           </div>
         </div>
+        <div class="kpi-card">
+          <div class="kpi-data">
+            <strong id="kpiContactsCount">–</strong>
+            <small>กดติดต่อใน 30 วัน</small>
+          </div>
+        </div>
       </div>
 
       <section id="ownerHistory" hidden aria-labelledby="ownerHistoryTitle" style="margin-bottom:24px;">
@@ -759,7 +765,8 @@
             </select>
           </label>
         </div>
-        <p><a href="/booking.html?manage=1">จัดการรอบจองและทีมสาขา</a> · <a href="/support.html">ติดต่อทีมงานหรือยื่นอุทธรณ์</a></p>
+        <p><a href="/promotions.html">ซื้อโปรโมตร้านและดูคำสั่งซื้อ</a></p>
+        <p><a href="/booking.html?manage=1">จัดการรอบจองและทีมสาขา <span id="ownerBookingUnread" hidden role="status"></span></a> · <a href="/support.html">ติดต่อทีมงานหรือยื่นอุทธรณ์</a></p>
         <div id="ownerNotice" hidden style="padding:12px;border:1px solid var(--line);border-radius:12px;margin:12px 0;">
           <strong id="ownerNoticeText"></strong>
           <button type="button" id="ownerNoticeSeen" class="btn-outline">ทำเครื่องหมายว่าอ่านแล้ว</button>
@@ -837,6 +844,8 @@
                   <option value="food">🍲 ร้านอาหารพื้นบ้าน / สตรีทฟู้ด</option>
                   <option value="stay">🏡 โฮมสเตย์ & ที่พักเชิงอนุรักษ์</option>
                   <option value="craft">🛍️ สินค้าหัตถกรรม / OTOP ชุมชน</option>
+                  <option value="shop">ร้านค้าปลีกและร้านสะดวกซื้อ</option>
+                  <option value="fuel">ปั๊มน้ำมัน</option>
                 </select>
               </div>
             </div>
@@ -1009,7 +1018,11 @@
       <div class="adm-card" style="max-width:680px;background:#FFF;border-radius:20px;padding:28px;border:1px solid var(--line);">
         <form onsubmit="submitClaimRequest(event)" style="display:flex;flex-direction:column;gap:14px;">
           <div>
-            <label style="display:block;font-size:12px;font-weight:700;color:var(--forest);margin-bottom:4px;">เลือกร้านค้าที่ต้องการอ้างสิทธิ์ *</label>
+            <label for="claimSearch">ค้นหาชื่อร้านบนแผนที่</label>
+            <input id="claimSearch" type="search" maxlength="80" placeholder="ชื่อร้านภาษาไทยหรืออังกฤษ">
+            <button id="claimSearchButton" class="btn-action" type="button">ค้นหาร้าน</button>
+            <p id="claimSearchStatus" aria-live="polite"></p>
+            <label for="claimPlaceSelect" style="display:block;font-size:12px;font-weight:700;color:var(--forest);margin-bottom:4px;">ร้านค้าที่ต้องการอ้างสิทธิ์ *</label>
             <select id="claimPlaceSelect" required style="width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:13px;">
               <option value="">-- กำลังโหลดรายชื่อสถานที่ --</option>
             </select>
@@ -1224,7 +1237,7 @@
     //   3. POST /api/business/uploads (photo) → POST /api/business/submissions (draft) → POST …/:id/submit (to admin)
     // While waiting for step 2, the shop form is kept on this device (localStorage) so the owner only presses send again.
     const WIZ_TYPE = { cafe: 'food', food: 'food', stay: 'stay', craft: 'experience' };    // form choice → business type
-    const WIZ_CATEGORY = { cafe: 'food', food: 'food', stay: 'stay', craft: 'culture' };    // form choice → place category
+    const WIZ_CATEGORY = { cafe: 'food', food: 'food', stay: 'stay', craft: 'culture', shop: 'shop', fuel: 'fuel' };    // form choice → place category
     const WIZ_DRAFT_KEY = 'traval-business-wizard-draft';
     let wizPhotoDataUrl = '';
 
@@ -1257,6 +1270,7 @@
       const previous=document.getElementById('ownerHistoryPrev');
       const next=document.getElementById('ownerHistoryNext');
       section.hidden=false;
+      refreshOwnerBookingBadge();
       previous.disabled=next.disabled=true;
       try{
         const params=new URLSearchParams({page,status:ownerHistoryFilter.value});
@@ -1264,6 +1278,8 @@
         if(request!==ownerHistoryRequest)return;
         document.getElementById('kpiViewsCount').textContent=(data.metrics.view||0).toLocaleString('th-TH');
         document.getElementById('kpiDirectionsCount').textContent=(data.metrics.direction||0).toLocaleString('th-TH');
+        const contactCount=(data.metrics.phone||0)+(data.metrics.line||0)+(data.metrics.website||0);
+        document.getElementById('kpiContactsCount').textContent=contactCount.toLocaleString('th-TH');
         const notice=data.notices;
         document.getElementById('ownerNotice').hidden=!notice.unseenSubmissions&&!notice.unseenPages;
         const message=[notice.unseenSubmissions?'ผลตรวจคำขอสถานที่ '+notice.unseenSubmissions+' รายการ':'',
@@ -1297,6 +1313,21 @@
       }
     }
     ownerHistoryFilter.addEventListener('change',()=>loadOwnerDashboard(1));
+
+    async function refreshOwnerBookingBadge(){
+      if(document.hidden||document.getElementById('ownerHistory').hidden)return;
+      const badge=document.getElementById('ownerBookingUnread');
+      try{
+        const data=await bizApi('GET','/api/bookings/notices?summary=1');
+        const text=data.unreadBranch?'('+data.unreadBranch+' การแจ้งเตือนใหม่)':'';
+        if(badge.textContent!==text)badge.textContent=text;
+        badge.hidden=!data.unreadBranch;
+      }catch{
+        badge.hidden=true;
+      }
+    }
+    window.addEventListener('focus',refreshOwnerBookingBadge);
+    setInterval(refreshOwnerBookingBadge,10000);
 
     function setWizStatus(html, tone) {
       const box = document.getElementById('wizStatus');
@@ -1407,7 +1438,7 @@
           action: 'create',
           payload: {
             en: w.en, th: w.th, category: WIZ_CATEGORY[w.choice] || 'food', region, lat: w.lat, lon: w.lon,
-            photo: photo.url, isSme: true, smeType: w.choice, locTh: w.address, locEn: w.address,
+            photo: photo.url, isSme: !['shop','fuel'].includes(w.choice), smeType: w.choice, locTh: w.address, locEn: w.address,
             storyTh: `${w.th} — ${w.address}`, storyEn: `${w.en} — ${w.address}`
           }
         });
@@ -1511,20 +1542,38 @@
       }, { enableHighAccuracy: true, timeout: 15000 });
     }
 
+
+    let claimSearchRequest=0;
     async function loadClaimablePlaces() {
-      try {
-        const res = await fetch('/api/places');
-        if (!res.ok) return;
-        const { places } = await res.json();
-        const select = document.getElementById('claimPlaceSelect');
-        if (select && places) {
-          select.innerHTML = '<option value="">-- เลือกร้านค้าของคุณ --</option>' + 
-            places.map(p => `<option value="${escHtml(p.id)}">${escHtml(p.th || p.en)} (${escHtml(p.locTh || p.locEn)})</option>`).join(''); // Tommy: escaped
-        }
-      } catch (e) {
-        console.warn(e);
+      const request=++claimSearchRequest;
+      const query=document.getElementById('claimSearch').value.trim();
+      const select=document.getElementById('claimPlaceSelect');
+      const status=document.getElementById('claimSearchStatus');
+      const params=new URLSearchParams({q:query});
+      status.textContent='กำลังค้นหา…';
+      const results=await Promise.allSettled([
+        fetch('/api/places?'+params).then(r=>r.ok?r.json():Promise.reject(r.status)),
+        query.length>=2?fetch('/api/map/search?'+params).then(r=>r.ok?r.json():Promise.reject(r.status)):null
+      ]);
+      if(request!==claimSearchRequest)return;
+      const options=new Map();
+      for(const result of results){
+        if(result.status!=='fulfilled')continue;
+        for(const place of result.value?.places||[])if(!options.has(place.id))options.set(place.id,place);
       }
+      const selected=select.value;
+      select.replaceChildren(new Option('เลือกร้านค้าของคุณ',''));
+      for(const p of options.values())select.add(new Option((p.th||p.en)+' ('+(p.locTh||p.locEn||'ประเทศไทย')+')'+(p.source==='osm'?' · OpenStreetMap':''),p.id));
+      if(options.has(selected))select.value=selected;
+      status.textContent=options.size?'พบ '+options.size+' สถานที่':results.some(result=>result.status==='rejected')?'โหลดรายชื่อไม่ครบ ลองค้นหาอีกครั้ง':'ไม่พบร้าน ส่งข้อมูลร้านใหม่ได้ที่เมนูเพิ่มสถานที่';
     }
+    document.getElementById('claimSearchButton').addEventListener('click',loadClaimablePlaces);
+    document.getElementById('claimSearch').addEventListener('keydown',event=>{
+      if(event.key==='Enter'){
+        event.preventDefault();
+        loadClaimablePlaces();
+      }
+    });
 
     // Tommy (2026-11-06): claim form sends a real 'claim' proposal (was a success message only).
     async function submitClaimRequest(e) {

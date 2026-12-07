@@ -56,6 +56,56 @@ test('search works in Thai and English, nearest first when a position is given',
   assert.deepEqual(osm.search(dir, {q: 'W'}).places, [], 'one letter is too short');
 });
 
+
+test('fuel, retail and hotel results honor province filters and stay out of automatic sightseeing candidates',t=>{
+  const {dir,file}=fixture(t);
+  const bangkok={province:'TH-10',provinceEn:'Bangkok',provinceTh:'Bangkok',region:'central',lat:13.75,lon:100.49};
+  const chiangMai={province:'TH-50',provinceEn:'Chiang Mai',provinceTh:'Chiang Mai',region:'north',lat:18.79,lon:98.99};
+  const entries=[
+    {...bangkok,id:'osm-n71',en:'Station Central',kind:'fuel',category:'fuel'},
+    {...chiangMai,id:'osm-n72',en:'Station North',kind:'fuel',category:'fuel'},
+    {...bangkok,id:'osm-n73',en:'Station Market',kind:'supermarket',category:'shop'},
+    {...bangkok,id:'osm-n74',en:'City Boutique',kind:'hotel',category:'stay'},
+    {...bangkok,id:'osm-n75',en:'Quiet Homestay',kind:'guest_house',category:'stay'}
+  ];
+  fs.writeFileSync(file,zlib.gzipSync([...SAMPLE,...entries].map(p=>JSON.stringify(p)).join('\n')));
+  assert.equal(osm.importFile(dir,file).count,9);
+  const ids=places=>places.map(p=>p.id);
+  const search=q=>ids(osm.search(dir,q).places);
+  assert.deepEqual(search({q:'ปั๊มน้ำมัน',province:'TH-50'}),['osm-n72']);
+  assert.deepEqual(search({q:'gas station',province:'TH-10'}),['osm-n71']);
+  assert.deepEqual(search({q:'Station',category:'shop',region:'central'}),['osm-n73']);
+  assert.deepEqual(search({q:'โรงแรม',province:'TH-10'}),['osm-n74']);
+  assert.deepEqual(search({category:'stay',province:'TH-10'}),['osm-n74','osm-n75']);
+  const first=osm.search(dir,{category:'stay',province:'TH-10',limit:1});
+  assert.equal(first.more,true);
+  assert.deepEqual(search({category:'stay',province:'TH-10',limit:1,offset:1}),['osm-n75']);
+  assert.deepEqual(search({category:'fuel',q:'shops'}),[]);
+  assert.deepEqual(ids(osm.placesInArea(dir,{category:'fuel',bbox:'100.48,13.73,100.52,13.78'}).places),['osm-n71']);
+  assert.deepEqual(ids(osm.nearbyCandidates(dir,{lat:13.75,lon:100.49,radiusKm:3,category:'shop'})),['osm-n73']);
+  assert.ok(osm.provinceCandidates(dir,'TH-10',{lat:13.75,lon:100.49},true)
+    .every(p=>p.category!=='fuel'&&p.category!=='shop'));
+  assert.deepEqual({...osm.stats(dir).coverage.find(row=>row.category==='fuel')},{category:'fuel',count:2,provinces:2});
+});
+
+test('matched OSM landmarks expose the credited local photo while other pins have no photo',t=>{
+  const {dir,file}=fixture(t);
+  const manifest=require('../backend/place-photos.json');
+  const landmarks=Object.keys(manifest).map(id=>({...SAMPLE[0],id}));
+  fs.writeFileSync(file,zlib.gzipSync([...SAMPLE,...landmarks].map(place=>JSON.stringify(place)).join('\n')));
+  assert.equal(osm.importFile(dir,file).skipped,1);
+  const places=osm.getByIds(dir,[...Object.keys(manifest),'osm-n3']);
+  for(const [id,image] of Object.entries(manifest)){
+    const point=places.find(place=>place.id===id);
+    assert.equal(point.photo,image.photo);
+    assert.equal(point.photoCredit.author,image.credit.author);
+    assert.match(point.photoCredit.source,/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    assert.match(point.photoCredit.licenseUrl,/^https:\/\/creativecommons\.org\/licenses\//);
+    assert.equal(fs.readFileSync(path.join(__dirname,'..',image.photo.slice(1))).toString('ascii',8,12),'WEBP');
+  }
+  assert.equal(places.find(place=>place.id==='osm-n3').photo,undefined);
+});
+
 test('before any import the map API answers with an empty, honest result', () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'traval-osm-empty-'));
   osm.close();
@@ -123,6 +173,17 @@ test('server lists keep OpenStreetMap places with their details, in order', asyn
   assert.deepEqual(got.trip, ['osm-n4']);
   assert.deepEqual(got.osmPlaces.map(p => p.id).sort(), ['osm-n2', 'osm-n4', 'osm-w1']);
   assert.equal(got.osmPlaces.find(p => p.id === 'osm-n4').en, 'Doi Suthep');
+
+  const recordEvent=placeSlug=>fetch(`${url}/api/analytics/event`,{
+    method:'POST',headers,body:JSON.stringify({placeSlug,eventType:'website'})
+  });
+  assert.equal((await recordEvent('osm-n2')).status,200);
+  assert.equal((await recordEvent('osm-n999999')).status,200);
+  const analyticsDb=new DatabaseSync(path.join(dir,'unfold.sqlite'));
+  try{
+    const recorded=analyticsDb.prepare("SELECT place_slug FROM place_events WHERE event_type='website'").all();
+    assert.deepEqual(recorded.map(row=>row.place_slug),['osm-n2']);
+  }finally{analyticsDb.close();}
 
   res = await put({ saved: ['osm-n999999'], trip: [] });
   assert.equal(res.status, 400, 'unknown OSM place is refused');

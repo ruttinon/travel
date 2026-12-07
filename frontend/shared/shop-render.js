@@ -103,7 +103,7 @@
     const nav = o.navigateUrl ? safeHttps(o.navigateUrl) : '';
     const google = o.googleUrl ? safeHttps(o.googleUrl) : '';
     parts.push(`<nav class="tsp-actions" aria-label="Shop actions">
-      ${nav ? `<a class="tsp-act primary" href="${esc(nav)}" target="_blank" rel="noopener">${ICON.nav}<span>นำทาง</span></a>` : ''}
+      ${nav ? `<a class="tsp-act primary" data-place-event="direction" href="${esc(nav)}" target="_blank" rel="noopener">${ICON.nav}<span>นำทาง</span></a>` : ''}
       <a class="tsp-act" href="#tsp-reviews">${ICON.star}<span>รีวิว</span></a>
       ${google ? `<a class="tsp-act" href="${esc(google)}" target="_blank" rel="noopener" data-google-reviews>${ICON.google}<span>รีวิวบน Google</span></a>` : ''}
       <button class="tsp-act" type="button" data-share>${ICON.share}<span>แชร์</span></button>
@@ -137,12 +137,12 @@
         parts.push(`<section class="tsp-sec tsp-promo${expired ? ' expired' : ''}"><span class="tsp-promo-tag">โปรโมชัน</span><h2>${esc(s.title)}</h2>${s.text ? paragraphs(s.text) : ''}${s.validUntil ? `<p class="tsp-note">ถึงวันที่ ${esc(s.validUntil)}${expired ? ' (หมดเขตแล้ว — ไม่แสดงบนหน้าจริง)' : ''}</p>` : ''}</section>`);
       } else if (s.type === 'contact') {
         const links = [];
-        if (s.phone) links.push(`<a href="tel:${esc(String(s.phone).replace(/[^+0-9]/g, ''))}">${ICON.phone}<span>${esc(s.phone)}</span></a>`);
+        if (s.phone) links.push(`<a data-place-event="phone" href="tel:${esc(String(s.phone).replace(/[^+0-9]/g, ''))}">${ICON.phone}<span>${esc(s.phone)}</span></a>`);
         const line = lineUrl(s.line);
-        if (line) links.push(`<a href="${esc(line)}" target="_blank" rel="noopener">${ICON.link}<span>LINE ${esc(s.line.startsWith('@') ? s.line : '')}</span></a>`);
+        if (line) links.push(`<a data-place-event="line" href="${esc(line)}" target="_blank" rel="noopener">${ICON.link}<span>LINE ${esc(s.line.startsWith('@') ? s.line : '')}</span></a>`);
         for (const [key, label] of [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['website', 'เว็บไซต์']]) {
           const url = safeHttps(s[key]);
-          if (url) links.push(`<a href="${esc(url)}" target="_blank" rel="noopener nofollow">${ICON.link}<span>${label}</span></a>`);
+          if (url) links.push(`<a ${key==='website'?'data-place-event="website"':''} href="${esc(url)}" target="_blank" rel="noopener nofollow">${ICON.link}<span>${label}</span></a>`);
         }
         if (!links.length) { parts.push(empty('ช่องทางติดต่อ')); continue; }
         parts.push(`<section class="tsp-sec tsp-contact">${s.heading ? `<h2>${esc(s.heading)}</h2>` : ''}<div class="tsp-links">${links.join('')}</div></section>`);

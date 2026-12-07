@@ -15,7 +15,7 @@
   const selection = new Set();
   let pageNumber=1, requestNumber=0, searchTimer;
   const statuses = {published:'เผยแพร่แล้ว', draft:'ฉบับร่าง', archived:'ซ่อนแล้ว'};
-  const categories = {nature:'ธรรมชาติ', food:'อาหารและตลาด', stay:'ที่พัก', culture:'วัฒนธรรม'};
+  const categories = {nature:'ธรรมชาติ', food:'อาหารและตลาด', stay:'ที่พัก', culture:'วัฒนธรรม', shop:'ร้านค้า', fuel:'ปั๊มน้ำมัน'};
   const regions = {north:'ภาคเหนือ', northeast:'ภาคอีสาน', central:'ภาคกลาง', east:'ภาคตะวันออก', west:'ภาคตะวันตก', south:'ภาคใต้', world:'ต่างประเทศ'};
   const dayNames = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
   const blank = {category:'nature', region:'north', status:'draft', photoRequired:true};
