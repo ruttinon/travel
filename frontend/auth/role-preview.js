@@ -33,7 +33,9 @@
         location.assign('/admin.html');
       } else {
         await post('/api/auth/login',{email:account.username,password:account.password});
-        location.assign(account.role==='owner'?'/business.html':'/#discover');
+        const next = new URLSearchParams(location.search).get('next');
+        const travelerPage = next && window.travalNext?.()===next ? next : '/#discover';
+        location.assign(account.role==='owner'?'/business.html':travelerPage);
       }
     } catch(error) {
       status.textContent = error.message;

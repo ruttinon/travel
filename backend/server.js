@@ -397,6 +397,8 @@ addColumn('user_itineraries','budget_breakdown_json',"TEXT NOT NULL DEFAULT '{}'
 addColumn('user_itineraries','start_date',"TEXT NOT NULL DEFAULT ''");
 addColumn('user_itineraries','travelers','INTEGER NOT NULL DEFAULT 1 CHECK(travelers BETWEEN 1 AND 20)');
 addColumn('user_itineraries','vehicles','INTEGER NOT NULL DEFAULT 1 CHECK(vehicles BETWEEN 1 AND travelers)');
+addColumn('user_itineraries','client_draft_id','TEXT');
+db.exec('CREATE UNIQUE INDEX IF NOT EXISTS itinerary_client_draft ON user_itineraries(user_id,client_draft_id) WHERE client_draft_id IS NOT NULL');
 db.exec(`CREATE TABLE IF NOT EXISTS itinerary_shares (
   itinerary_id TEXT PRIMARY KEY REFERENCES user_itineraries(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
@@ -779,7 +781,7 @@ function normalizeItinerary(b,previous){
  if(b.budgetBreakdown&&typeof b.budgetBreakdown==='object'&&!Array.isArray(b.budgetBreakdown)){
    for(const [k,v] of Object.entries(b.budgetBreakdown)){
       const amount=TravalCost.budgetAmount(v);
-      if(['transport','fuel','food','accommodation','stay','activities','other'].includes(k)&&amount!==null&&amount<=100_000_000){
+      if(['transport','fuel','food','accommodation','stay','activities','other','foodDailyPerPerson'].includes(k)&&amount!==null&&amount<=100_000_000){
         budgetBreakdown[k]=amount;
      }
    }
@@ -837,7 +839,7 @@ function appendItineraryStop(row,placeId,dayIndex,recalculate=false) {
     const days=groups.map(group=>group.map(id=>places.get(id)).filter(Boolean));
     const legs=days.flatMap(day=>TravalRoute.estimate(day,row.travel_mode).legs);
     Object.assign(b,TravalCost.estimateBudget({days:row.days,travelers:row.travelers,vehicles:row.vehicles,
-      travelMode:row.travel_mode,legs,places:days.flat()}));
+      travelMode:row.travel_mode,legs,places:days.flat(),foodDailyPerPerson:b.foodDailyPerPerson}));
   }
   saveItineraryGroups(row,groups,b);
 }
@@ -1171,9 +1173,25 @@ function canViewPreview(req){
 }
 if(process.env.UNFOLD_SEED_CHIANG_MAI==='1')seedChiangMaiGuides();
 
-function publicGuide(guide,date){
+function guidePlacesFor(guide){
   const places=guide.stops.map(id=>getRow.get(id));
-  if(places.some(place=>place?.status!=='published'))return null;
+  return places.every(place=>place?.status==='published')?places:null;
+}
+
+function guideSummary(guide){
+  const rows=guidePlacesFor(guide);
+  if(!rows)return null;
+  const places=rows.map(row=>rowToPlace(row));
+  const durationDays=1;
+  const {legs}=TravalRoute.estimate(places,guide.mode);
+  const costs=TravalCost.estimateBudget({days:durationDays,travelers:1,vehicles:1,travelMode:guide.mode,legs,places});
+  return {...guide,durationDays,province:'TH-50',destinationTh:'เชียงใหม่',
+    stopNames:places.map(place=>place.th||place.en),budgetPerPerson:TravalCost.budgetSummary(null,costs).perPerson};
+}
+
+function publicGuide(guide,date){
+  const places=guidePlacesFor(guide);
+  if(!places)return null;
   const stops=places.map((row,i)=>{
     const source=guidePlaces.get(guide.stops[i]);
     const place=rowToPlace(row);
@@ -1431,7 +1449,7 @@ function generateAiTripPlan(params){
   // Tommy: show the destination's name as the page shows it (e.g. 'เชียงใหม่'), not the internal id 'chiang mai'
   const destinationName=typeof params.destinationName==='string'?params.destinationName.trim().slice(0,40):'';
   const titleDest=province?.th||destinationName||(destination&&destination!=='all'?destination:(arranged[0]?.location_th||'กรุงเทพและปริมณฑล'));
-  const tripTitle=`ทริปเที่ยว${titleDest} ${days} วัน (${pace==='relaxed'?'สไตล์ชิลๆ':pace==='packed'?'จัดเต็มทุกจุด':'ครบเครื่อง'})`;
+  const tripTitle=keepGuide?guide.th:`ทริปเที่ยว${titleDest} ${days} วัน (${pace==='relaxed'?'สไตล์ชิลๆ':pace==='packed'?'จัดเต็มทุกจุด':'ครบเครื่อง'})`;
   const interestText=interests.length?`เน้น${interests.join(', ')}`:'' ;
    const aiSummary=`จัดแผนการเดินทาง ${days} วัน ${interestText} รวมระยะทางประมาณ ${Math.round(totalKm*10)/10} กม. จัดกลุ่มสถานที่ใกล้กันในแต่ละวันเพื่อประหยัดเวลาเดินทาง พร้อมแนะนำร้าน Local SME ${allSuggestedSme.length} แห่งระหว่างเส้นทาง ค่าใช้จ่ายประมาณการรวม ${totalEstimated.toLocaleString()} บาท${budget!==null?(budget>=totalEstimated?` (อยู่ในงบประมาณ ${budget.toLocaleString()} บาทที่ตั้งไว้)`:` (เกินจากงบที่ตั้งไว้ แนะนำปรับเปลี่ยนที่พักหรือลดมื้อพิเศษ)`):''}`;
 
@@ -1514,7 +1532,7 @@ async function api(req,res,u){
     return;
   }
   if(method==='GET'&&route==='/api/guides'){
-    const list=[...guides.values()].filter(guide=>guide.stops.every(id=>getRow.get(id)?.status==='published'));
+    const list=[...guides.values()].map(guideSummary).filter(Boolean);
     return reply(res,200,{guides:list,checkedOn:chiangMai.checkedOn});
   }
   const guideMatch=route.match(/^\/api\/guides\/([a-z0-9-]+)$/);
@@ -2135,9 +2153,12 @@ async function api(req,res,u){
     const osm=new Map((trip.osmPlaces||[]).map(place=>[place.id,place]));
     const days=trip.groups.map(group=>group.flatMap(id=>{
       const place=osmPlaces.ID_PATTERN.test(id)?osm.get(id):rowToPlace(getRow.get(id));
-      return place?[{id,th:place.th,en:place.en,locTh:place.locTh,locEn:place.locEn}]:[];
+      return place?[{id,th:place.th,en:place.en,locTh:place.locTh,locEn:place.locEn,
+        lat:place.lat,lon:place.lon,googlePlaceId:place.googlePlaceId,category:place.category,
+        visit:place.visit,visitMinutes:place.visitMinutes,openingHours:place.openingHours,
+        checkedOn:place.checkedOn,photo:place.photo,priceFrom:place.priceFrom,currency:place.currency,isSme:place.isSme}]:[];
     }));
-    const shared={title:trip.title,startDate:trip.startDate,travelMode:trip.travelMode,days};
+    const shared={title:trip.title,startDate:trip.startDate,travelMode:trip.travelMode,hoursPerDay:trip.hoursPerDay,days};
     if(row.include_budget){
       const summary=TravalCost.budgetSummary(trip.budget,trip.budgetBreakdown,trip.travelers);
       if(summary.target!==null||summary.estimated!==null)shared.budgetSummary={...summary,currency:trip.currency,travelers:trip.travelers};
@@ -2178,12 +2199,19 @@ async function api(req,res,u){
     return reply(res,200,{itineraries:rows.map(row=>itineraryPublic(row))});
   }
   if((route==='/api/me/itineraries'||route==='/api/itineraries')&&method==='POST'){
-    checkOrigin(req);const user=requireUser(req),p=normalizeItinerary(await jsonBody(req));
+    checkOrigin(req);const user=requireUser(req),body=await jsonBody(req);
+    const draftId=body?.clientDraftId??null;
+    if(draftId!==null){
+      if(typeof draftId!=='string'||!/^([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/.test(draftId))fail(400,'Invalid draft ID');
+      const existing=db.prepare('SELECT * FROM user_itineraries WHERE user_id=? AND client_draft_id=?').get(user.id,draftId);
+      if(existing)return reply(res,200,{itinerary:itineraryPublic(existing)});
+    }
+    const p=normalizeItinerary(body);
     const count=db.prepare('SELECT count(*) AS n FROM user_itineraries WHERE user_id=?').get(user.id).n;
     if(count>=40)fail(429,'Maximum 40 trip plans per account');
     const id=crypto.randomUUID(),now=new Date().toISOString();
-    db.prepare('INSERT INTO user_itineraries(id,user_id,title,days,hours_per_day,currency,budget,travel_mode,days_json,created_at,updated_at,budget_breakdown_json,start_date,travelers,vehicles) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-     .run(id,user.id,p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),now,now,JSON.stringify(p.budgetBreakdown||{}),p.startDate,p.travelers,p.vehicles);
+    db.prepare('INSERT INTO user_itineraries(id,user_id,title,days,hours_per_day,currency,budget,travel_mode,days_json,created_at,updated_at,budget_breakdown_json,start_date,travelers,vehicles,client_draft_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+     .run(id,user.id,p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),now,now,JSON.stringify(p.budgetBreakdown||{}),p.startDate,p.travelers,p.vehicles,draftId);
     return reply(res,201,{itinerary:itineraryPublic(db.prepare('SELECT * FROM user_itineraries WHERE id=?').get(id))});
   }
   const addStopMatch=/^\/api\/(?:me\/)?itineraries\/([a-f0-9-]{36})\/add-stop$/.exec(route);

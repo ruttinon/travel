@@ -6,7 +6,7 @@ const cost = require('../frontend/shared/travel-cost.js');
 
 const maxAdded = 3;
 
-function comparePlans({days, options, travelMode, startDate, hoursPerDay, travelers, vehicles, currency, budget, other}) {
+function comparePlans({days, options, travelMode, startDate, hoursPerDay, travelers, vehicles, currency, budget, other, foodDailyPerPerson}) {
   function measure(places, dayIndex) {
     const valid = places.filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon));
     const trip = route.estimate(valid,travelMode);
@@ -55,8 +55,8 @@ function comparePlans({days, options, travelMode, startDate, hoursPerDay, travel
     const groups = selectedDays.map(day=>day.places.map(place=>place.id));
     const legs = selectedDays.flatMap(day=>day.legs);
     const breakdown = currency==='THB' ? {...cost.estimateBudget({
-      days:days.length,travelers,vehicles,travelMode,legs,places:selectedDays.flatMap(day=>day.places)
-    }),other} : null;
+      days:days.length,travelers,vehicles,travelMode,legs,places:selectedDays.flatMap(day=>day.places),foodDailyPerPerson
+    }),other,foodDailyPerPerson} : null;
     const budgetSummary = {...cost.budgetSummary(budget,breakdown||{},travelers),currency};
     return {key,groups,added,breakdown,budgetSummary,
       distanceKm:Math.round(selectedDays.reduce((sum,day)=>sum+day.distanceKm,0)*10)/10,

@@ -6,6 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
   <title>ห้องจัดทริป · GoAround</title>
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/trip-guides.css">
   <link rel="stylesheet" href="/trip-team.css">
   <script defer src="/trip-team.js"></script>
@@ -15,7 +16,7 @@
     <a class="brand" href="/">GoAround</a>
     <nav aria-label="เมนูทริป">
       <a href="/planner.html">วางทริป</a>
-      <a href="/trip-team.html">ห้องจัดทริป</a>
+      <a href="/trips?view=mine">ทริปของฉัน</a>
     </nav>
   </header>
   <main class="wrap">
@@ -42,7 +43,7 @@
         <summary id="memberSummary">สมาชิก</summary>
         <ul class="team-list" id="memberList"></ul>
         <div id="teamInvite" hidden>
-          <p class="meta">เพื่อนที่เข้าร่วมห้องจะเห็นแผน งบ และผลโหวต ลิงก์มีอายุ 7 วัน</p>
+          <p class="meta">ใช้ลิงก์เดียวชวนเพื่อนกี่คนก็ได้ เพื่อนที่เข้าห้องจะเห็นแผน งบ และผลโหวต ลิงก์มีอายุ 7 วัน</p>
           <div class="actions">
             <button type="button" id="makeInvite" class="btn primary">สร้างลิงก์ชวนเพื่อน</button>
             <button type="button" id="closeInvite" class="btn" hidden>ปิดลิงก์เดิม</button>

@@ -10,12 +10,54 @@ function element(tag, text, className) {
   return node;
 }
 
+function renderDayNavigation(section, places, mode) {
+  const points = places.filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon) || place.googlePlaceId);
+  if (!points.length) return;
+  const actions = element('div','','actions');
+  // Keep link segments short enough for Google Maps in mobile browsers.
+  const stopsPerLink = 5;
+  for (let start=0; start===0 || start<points.length-1; start+=stopsPerLink-1) {
+    const url = TravalLinks.directionsUrl(points.slice(start,start+stopsPerLink),mode);
+    if (!url) continue;
+    const link = element('a',points.length<=stopsPerLink ? 'เปิดเส้นทางวันนี้ ↗' :
+      'เปิดเส้นทางช่วงที่ ' + (start/(stopsPerLink-1)+1) + ' ↗','btn');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions.append(link);
+  }
+  section.append(actions);
+}
+
 function renderTrip(trip) {
   document.title = trip.title + ' · GoAround';
   root.replaceChildren(element('h1', trip.title));
   const mode = {driving:'รถยนต์',walking:'เดินเท้า',transit:'รถสาธารณะ',taxi:'แท็กซี่'}[trip.travelMode];
   const summary = [trip.days.length + ' วัน', trip.startDate, mode].filter(Boolean).join(' · ');
   root.append(element('p', summary));
+  const actions = element('div','','actions');
+  if (trip.days.some(places=>places.length)) {
+    const copy = element('a','ใช้แผนนี้กับทริปของฉัน','btn primary');
+    copy.href = '/planner.html#shared=' + token;
+    actions.append(copy);
+  }
+  const share = element('button',navigator.share?'ส่งต่อทริป':'คัดลอกลิงก์','btn');
+  share.type = 'button';
+  const shareStatus = element('span','','meta');
+  shareStatus.setAttribute('role','status');
+  share.addEventListener('click',async()=>{
+    try {
+      if (navigator.share) await navigator.share({title:trip.title,url:location.href});
+      else {
+        await navigator.clipboard.writeText(location.href);
+        shareStatus.textContent='คัดลอกลิงก์แล้ว';
+      }
+    } catch(error) {
+      if (error.name!=='AbortError') shareStatus.textContent='คัดลอกลิงก์จากแถบที่อยู่เพื่อส่งต่อ';
+    }
+  });
+  actions.append(share,shareStatus);
+  root.append(actions);
   if (trip.budgetSummary) {
     const {target, estimated, remaining, currency, perPerson, travelers} = trip.budgetSummary;
     const format = amount => amount.toLocaleString('th-TH', {maximumFractionDigits:2}) + ' ' + (currency === 'THB' ? 'บาท' : currency);
@@ -47,6 +89,7 @@ function renderTrip(trip) {
         list.append(item);
       }
       section.append(list);
+      renderDayNavigation(section,places,trip.travelMode);
     }
     root.append(section);
   });

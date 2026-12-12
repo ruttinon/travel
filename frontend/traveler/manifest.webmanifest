@@ -64,7 +64,7 @@
     {
       "name": "ทริปของฉัน (My Trips)",
       "short_name": "Trips",
-      "url": "./index.html#trip",
+      "url": "./trips?view=mine",
       "icons": [
         {
           "src": "assets/icon-192.png",

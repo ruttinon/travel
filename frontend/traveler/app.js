@@ -1279,7 +1279,7 @@ const NAV=[['discover','discover','compass'],['map','map','map'],['saved','saved
 function bottomNav(){
  return `<nav class="bottom-nav" aria-label="Primary">
   ${NAV.map(([page,label,icon])=>`
-    <button type="button" data-action="navigate" data-page="${page}" class="${state.page===page?'selected':''}" aria-label="${html(t(label))}" ${state.page===page?'aria-current="page"':''}>
+    <button type="button" data-action="${page==='trip'?'open-trip-library':'navigate'}" data-page="${page}" class="${state.page===page?'selected':''}" aria-label="${html(t(label))}" ${state.page===page?'aria-current="page"':''}>
       ${ico(icon,22)}
       <span>${html(t(label))}</span>
       ${page==='saved'&&state.saved.length?`<span class="badge-counter count-dot">${state.saved.length}</span>`:''}
@@ -1362,8 +1362,8 @@ function landing(){
     <p class="mini-overline">${html(t('homeEyebrow'))}</p>
     <h1>${html(t('homeTitle')).replace('\n','<br>')}</h1>
     <p class="landing-subline">${html(t('homeDesc'))}</p>
-    <a href="/trips/chiang-mai-old-city" class="landing-cta landing-trip-cta">
-      <span>${state.lang==='th'?'ลองจัดทริปเชียงใหม่':'Try a Chiang Mai trip'}</span>${ico('route',20)}
+    <a href="/trips" class="landing-cta landing-trip-cta">
+      <span>${state.lang==='th'?'เปิดคลังทริป':'Browse trip library'}</span>${ico('route',20)}
     </a>
     <button data-action="navigate" data-page="discover" class="landing-cta">
       <span>${html(t('homeExplore'))}</span>${ico('arrow',20)}
@@ -2065,7 +2065,9 @@ function discover(){
     <!-- Tommy (UX pass): the trip planner and the business portal had no way in from the app -->
     <div class="more-ways">
       <a href="/trips" class="more-way">
-        <span>${state.lang==='th'?'ทริป 1 วัน เชียงใหม่':'Chiang Mai day trips'}</span>
+        <span class="more-way-icon">${ico('route',22)}</span>
+        <span><strong>${state.lang==='th'?'คลังทริป':'Trip library'}</strong></span>
+        ${ico('arrow',18)}
       </a>
       <a href="/planner.html" class="more-way">
         <span class="more-way-icon">${ico('route',22)}</span>
@@ -2717,11 +2719,11 @@ function profile(){
               <small>${state.lang==='th'?'แชทถามที่เที่ยวและร้าน Local SME ตามงบและสไตล์':'Personalized local & SME recommendations by budget'}</small>
             </div>
           </button>
-          <a href="/planner.html" class="app-hub-card" style="text-decoration:none;color:inherit;">
+          <a href="/trips" class="app-hub-card" style="text-decoration:none;color:inherit;">
             <span class="app-hub-icon">🗺️</span>
             <div>
-              <strong>${state.lang==='th'?'Smart Trip Planner ↗':'Smart Trip Planner ↗'}</strong>
-              <small>${state.lang==='th'?'จัดตารางทริปรายวัน คำนวณงบและเรียงลำดับเส้นทางอัตโนมัติ':'Auto route optimization & multi-day budget planner'}</small>
+              <strong>${state.lang==='th'?'คลังทริปและทริปของฉัน':'Trip library and My Trips'}</strong>
+              <small>${state.lang==='th'?'เลือกแผนพร้อมใช้ หรือเปิดทริปที่นัดกับเพื่อน':'Browse ready-to-use plans or open trips with friends'}</small>
             </div>
           </a>
           <a href="/business.html" class="app-hub-card sme-business-card" style="text-decoration:none;color:inherit;">
@@ -3866,6 +3868,7 @@ async function dispatch(event){
 
  switch(action){
    case'navigate':navigate(target.dataset.page);break;
+   case'open-trip-library':window.location.assign('/trips');break;
    case'place':case'search-place':place(id);break;
    case'flip-item':{
      const cardEl = target.closest('.item');

@@ -45,7 +45,9 @@ test('v2.6 trip plans: validation, account isolation, draft visibility, updates 
  const firstShare=await req(base,sharePath,'POST',{},a);
  assert.equal(firstShare.status,201,JSON.stringify(firstShare.data));
  const visitor=await req(base,guestPath(firstShare.data.url));
- assert.deepEqual(Object.keys(visitor.data.trip).sort(),['days','startDate','title','travelMode']);
+ assert.deepEqual(Object.keys(visitor.data.trip).sort(),['days','hoursPerDay','startDate','title','travelMode']);
+ assert.equal(visitor.data.trip.hoursPerDay,6);
+ assert.equal(visitor.data.trip.days[1][0].lat,18.72);
  assert.equal(visitor.data.trip.days[1][0].id,id);
  assert.equal((await req(base,'/api/me/account/export')).status,401);
  const otherExport=await req(base,'/api/me/account/export','GET',undefined,b);
@@ -110,6 +112,13 @@ test('trip teams: private invites, account-scoped votes, owner approval and memb
  for(const [id,lat,state,price] of [['stop-a',18.71,'published',20],['stop-b',18.73,'published',50],['stop-draft',18.75,'draft',30]]){
   seed.run(id,id,id,lat,state,now,now,price);
  }
+ const {randomBytes,randomUUID,scryptSync}=require('node:crypto');
+ const friendPassword='local-qa-friend-password-2026';
+ const friendSalt=randomBytes(16).toString('hex');
+ const friendHash=scryptSync(friendPassword,friendSalt,64).toString('hex');
+ const seedUser=db.prepare('INSERT INTO users(id,name,email,salt,password_hash,created_at,email_verified) VALUES(?,?,?,?,?,?,1)');
+ const friendEmails=Array.from({length:22},(_,i)=>'friend'+i+'@room.example');
+ friendEmails.forEach((email,i)=>seedUser.run(randomUUID(),'Friend '+i,email,friendSalt,friendHash,now));
  db.close();
  const register=async name=>{
   const res=await req(base,'/api/auth/register','POST',{name,email:name.toLowerCase()+'@room.example',password:'local-qa-password-2026'});
@@ -118,9 +127,13 @@ test('trip teams: private invites, account-scoped votes, owner approval and memb
  };
  const owner=await register('Owner'),guest=await register('Guest'),other=await register('Other');
  const tripInput={title:'Weekend with friends',days:2,hoursPerDay:7,currency:'THB',travelMode:'driving',travelers:2,vehicles:1,budget:5000,groups:[['stop-a'],[]]};
- const saved=await req(base,'/api/me/itineraries','POST',tripInput,owner.cookie);
+ const clientDraftId='e13528df-0745-44e2-b9eb-74d4a9d810ca';
+ const saved=await req(base,'/api/me/itineraries','POST',{...tripInput,clientDraftId},owner.cookie);
  assert.equal(saved.status,201);
  const original=saved.data.itinerary;
+ const retried=await req(base,'/api/me/itineraries','POST',{...tripInput,clientDraftId},owner.cookie);
+ assert.equal(retried.status,200);
+ assert.equal(retried.data.itinerary.id,original.id);
  const room='/api/trip-teams/'+original.id;
  const latest=()=>req(base,room,'GET',undefined,owner.cookie).then(r=>r.data.board);
  assert.equal((await req(base,room)).status,401);
@@ -169,6 +182,12 @@ test('trip teams: private invites, account-scoped votes, owner approval and memb
  assert.ok(accepted.data.board.trip.budgetSummary.estimated>1200);
  assert.equal((await req(base,room+'/accept','POST',{placeId:'stop-b',dayIndex:0},owner.cookie)).status,409);
  assert.equal((await req(base,'/api/me/itineraries/'+original.id,'PUT',{...tripInput,expectedUpdatedAt:original.updatedAt},owner.cookie)).status,409);
+ for(const email of friendEmails){
+  const friend=await req(base,'/api/auth/login','POST',{email,password:friendPassword});
+  assert.equal(friend.status,200);
+  assert.equal((await req(base,'/api/trip-teams/join','POST',{token},friend.cookie)).status,200);
+ }
+ assert.equal((await latest()).members.length,23);
  assert.equal((await req(base,room+'/members/'+guest.id,'DELETE',undefined,owner.cookie)).status,200);
  assert.equal((await req(base,room,'GET',undefined,guest.cookie)).status,404);
  assert.equal((await vote(guest,true)).status,404);

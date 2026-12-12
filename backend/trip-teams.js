@@ -180,11 +180,12 @@ function createTripTeams(db, {fail, findPlaces, tripSummary, readBudget, saveGro
     const raw = JSON.parse(trip.days_json);
     const ids = [...new Set([...raw.flat(),...currentBoard.options.map(option=>option.id)])];
     const places = findPlaces(ids);
+    const {other,foodDailyPerPerson} = readBudget(trip);
     const plans = comparePlans({
       days:raw.map(group=>group.map(id=>places.get(id)||{id})),
       options:currentBoard.options.map(option=>({...places.get(option.id),...option})),
       travelMode:trip.travel_mode,startDate:trip.start_date,hoursPerDay:trip.hours_per_day,
-      travelers:trip.travelers,vehicles:trip.vehicles,currency:trip.currency,budget:trip.budget,other:readBudget(trip).other
+      travelers:trip.travelers,vehicles:trip.vehicles,currency:trip.currency,budget:trip.budget,other,foodDailyPerPerson
     });
     return plans.filter((plan,index)=>index===0||plan.distanceKm<plans[0].distanceKm||
       (plan.distanceKm===plans[0].distanceKm&&plan.travelMinutes<plans[0].travelMinutes))

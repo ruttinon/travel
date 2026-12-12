@@ -649,6 +649,7 @@
     }
   </style>
   <link rel="stylesheet" href="/site-ux.css">
+  <link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
 
@@ -662,7 +663,7 @@
     <nav class="nav-links">
       <a href="/" class="nav-link">← Explore</a>
       <a href="/#map" class="nav-link">Map</a>
-      <a href="/#saved" class="nav-link">Saved</a>
+      <a href="/trips" class="nav-link">คลังทริป</a>
       <a href="/planner.html" class="nav-link active" aria-current="page">Trip planner</a>
     </nav>
 
@@ -713,7 +714,7 @@
             <label for="departureDate">วันที่เริ่มเดินทาง</label>
             <input type="date" id="departureDate">
             <p class="mode-hint">เลือกวันเพื่อดูว่าแต่ละจุดเปิดช่วงที่วางแผนไว้หรือไม่</p>
-            <p class="mode-hint"><a href="/trips">ดูทริปเชียงใหม่พร้อมเดินทาง</a> · <a href="/planner-legacy.html">จัดทริปด้วยตัวเอง</a></p>
+            <p class="mode-hint"><a href="/trips">เปิดคลังทริป</a> · <a href="/planner-legacy.html">จัดทริปด้วยตัวเอง</a></p>
           </div>
 
           <div class="field-wrap">
@@ -735,6 +736,9 @@
                 <option value="2" selected>2 วัน 1 คืน</option>
                 <option value="3">3 วัน 2 คืน</option>
                 <option value="4">4 วัน 3 คืน</option>
+                <option value="5">5 วัน 4 คืน</option>
+                <option value="6">6 วัน 5 คืน</option>
+                <option value="7">7 วัน 6 คืน</option>
               </select>
             </div>
             <div class="field-wrap">
@@ -863,7 +867,7 @@
         <div id="savedPlansBox" style="border-top:1px solid var(--line);padding-top:14px;">
           <div style="font-size:13px;font-weight:700;color:var(--forest);margin-bottom:8px;">ทริปที่บันทึกไว้ (My Trips)</div>
           <div id="savedPlansList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);">กำลังโหลด…</div>
-          <p class="mode-hint"><a href="/trip-team.html">ดูห้องจัดทริปของฉัน</a></p>
+          <p class="mode-hint"><a href="/trips?view=mine">ดูทริปของฉันทั้งหมด</a></p>
         </div>
 
       </aside>
@@ -1068,6 +1072,10 @@
               <span>เปิดนำทางใน Google Maps ↗</span>
             </button>
           </div>
+          <div id="budgetRelief" hidden style="margin-top:14px;">
+            <button type="button" class="btn-submit" id="compareBudgetChanges">ดูทางเลือกลดงบ</button>
+            <div id="budgetChangeResults" class="mode-hint" aria-live="polite"></div>
+          </div>
         </div>
 
       </section>
@@ -1099,6 +1107,7 @@
     let currentMode = 'manual';
     let currentPlanData = null;
     let currentUser = null;
+    let loginDraftId = null;
 
     function showToast(msg) {
       const toast = document.getElementById('toastMessage');
@@ -1313,7 +1322,8 @@
       if (!plan.useSavedBudget && (!plan.currency || plan.currency === 'THB') && places.length) {
         const legs = planDays(plan).flatMap(d => d.legs || []);
         const {days, travelers, vehicles, travelMode} = plan;
-        Object.assign(b, TravalCost.estimateBudget({days, travelers, vehicles, travelMode, legs, places}));
+        Object.assign(b, TravalCost.estimateBudget({days, travelers, vehicles, travelMode, legs, places,
+          foodDailyPerPerson:b.foodDailyPerPerson}));
       }
       const {estimated} = updateBudgetCalc();
       for (const [key, value] of [['Fuel',b.transport ?? b.fuel],['Stay',b.accommodation ?? b.stay],['Food',b.food],['Entry',b.activities],['Other',b.other]]) {
@@ -1365,6 +1375,8 @@
     }
 
     function showPlan(plan, savedTrip) {
+      loginDraftId = null;
+      budgetChangeResults.replaceChildren();
       currentSavedId = savedTrip?.id || null;
       savedBudget = savedTrip ? TravalCost.budgetSummary(savedTrip.budget, savedTrip.budgetBreakdown, savedTrip.travelers) : null;
       plan.budgetRevision = 0;
@@ -1373,6 +1385,8 @@
       const sampleNote = document.getElementById('samplePlanNote'); if (sampleNote) sampleNote.remove(); // Tommy (UX pass)
       if (plan && plan.note) showToast(plan.note);
       currentPlanData = plan;
+      document.getElementById('daysSelect').value = planDays(plan).length || plan.days;
+      document.getElementById('departureDate').value = plan.startDate || '';
       travelersInput.value = plan.travelers;
       vehiclesInput.value = plan.vehicles;
       transportSelect.value = plan.travelMode;
@@ -1395,6 +1409,7 @@
     function invalidatePlanBudget(plan) {
       plan.useSavedBudget = false;
       plan.budgetRevision += 1;
+      budgetChangeResults.replaceChildren();
     }
 
     function updateDayStops(plan, dayIdx, places) {
@@ -1811,7 +1826,187 @@
       remEl.textContent = remaining === null ? ''
         : remaining === 0 ? 'พอดีงบ' : (remaining > 0 ? 'เหลืองบ ' : 'เกินงบ ') + formatBudget(Math.abs(remaining));
       remEl.style.color = remaining < 0 ? '#B91C1C' : '#15803D';
+      document.getElementById('budgetRelief').hidden = remaining === null || remaining >= 0 || budgetUnit() !== 'บาท';
       return summary;
+    }
+
+    const budgetChangeResults = document.getElementById('budgetChangeResults');
+
+    function budgetAfterChange(plan, groups, mode, vehicles, foodDailyPerPerson, checkSchedule) {
+      const legs = [];
+      for (const [index,places] of groups.entries()) {
+        const original = planDays(plan)[index];
+        const revisedLegs = checkSchedule ? TravalRoute.estimate(places,routeMode(mode)).legs : original.legs || [];
+        if (checkSchedule) {
+          const previousSlots = scheduleForDay(plan,original,index);
+          const blocked = new Set(original.places.filter((_,i)=>previousSlots[i].arrival===null).map(place=>place.id));
+          const slots = scheduleForDay(plan,{places,legs:revisedLegs},index);
+          if (slots.some((slot,i)=>slot.arrival===null && !blocked.has(places[i].id))) return null;
+        }
+        legs.push(...revisedLegs);
+      }
+      const breakdown = TravalCost.estimateBudget({days:groups.length,travelers:plan.travelers,vehicles,
+        travelMode:mode,legs,places:groups.flat(),foodDailyPerPerson});
+      breakdown.other = plan.budgetBreakdown?.other;
+      return TravalCost.budgetSummary(readBudget(),breakdown,plan.travelers);
+    }
+
+    function renderBudgetChoices(options, before, target) {
+      budgetChangeResults.replaceChildren();
+      if (!options.length) {
+        budgetChangeResults.textContent = 'ยังไม่พบทางเลือกที่ลดงบและเข้ากับเวลาของทริป ลองแก้จุดแวะหรือปรับวิธีเดินทาง';
+        return;
+      }
+      const list = document.createElement('ul');
+      list.style.cssText = 'display:grid;gap:8px;padding:0;list-style:none;';
+      for (const choice of options) {
+        const item = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'stop-edit';
+        button.textContent = choice.label;
+        button.addEventListener('click',choice.apply);
+        const cost = document.createElement('p');
+        cost.textContent = 'ประหยัดประมาณ ' + formatBudget(before-choice.summary.estimated) +
+          (choice.summary.estimated<=target ? ' · อยู่ในงบ' : ' · ยังเกิน ' + formatBudget(choice.summary.estimated-target));
+        item.append(button,cost);
+        list.append(item);
+      }
+      budgetChangeResults.append(list);
+    }
+
+    async function findBudgetChoices() {
+      const plan = currentPlanData;
+      const {target,estimated,remaining} = updateBudgetCalc();
+      if (!plan || remaining===null || remaining>=0) return;
+      const rev = plan.budgetRevision;
+      budgetChangeResults.textContent = 'กำลังเทียบค่าใช้จ่าย…';
+      const candidates = await placeIndex().catch(()=>new Map());
+      if (currentPlanData!==plan || plan.budgetRevision!==rev || readBudget()!==target) return;
+      const groups = planDays(plan).map(day=>day.places);
+      const used = new Set(groups.flat().map(place=>place.id));
+      const pinned = new Set(importedPlaceIds());
+      const mode = planMode(plan);
+      const dailyFood = plan.budgetBreakdown?.foodDailyPerPerson ?? TravalCost.DEFAULT_FOOD_DAILY;
+      const best = new Map();
+      function offer(kind,label,summary,apply) {
+        if (!summary || summary.estimated===null || summary.estimated>=estimated ||
+          summary.estimated>= (best.get(kind)?.summary.estimated ?? Infinity)) return;
+        best.set(kind,{label,summary,apply:()=>{
+          const latest = TravalCost.budgetSummary(readBudget(),plan.budgetBreakdown).estimated;
+          if (currentPlanData!==plan || plan.budgetRevision!==rev || readBudget()!==target || latest!==estimated) {
+            findBudgetChoices();
+            return;
+          }
+          budgetChangeResults.replaceChildren();
+          apply();
+        }});
+      }
+      const cheaperMeals = Math.floor(dailyFood + remaining/(groups.length*plan.travelers));
+      if (cheaperMeals>0 && cheaperMeals<dailyFood) {
+        offer('food','ถ้าทำได้ ใช้งบอาหาร ' + formatBudget(cheaperMeals) + '/คน/วัน',
+          budgetAfterChange(plan,groups,mode,plan.vehicles,cheaperMeals,false),()=>{
+            plan.budgetBreakdown.foodDailyPerPerson = cheaperMeals;
+            invalidatePlanBudget(plan);
+            updatePlanBudget(plan);
+          });
+      }
+      if (mode==='driving' || mode==='transit') {
+        const walking = budgetAfterChange(plan,groups,'walking',1,dailyFood,true);
+        offer('transport','ลองเปลี่ยนเป็นเดินเท้า',walking,()=>{
+          transportSelect.value = 'walking';
+          applyTravelSettings();
+        });
+      }
+      if (mode==='driving' && plan.vehicles>1) {
+        const fewer = plan.vehicles-1;
+        offer('transport','ถ้าจัดที่นั่งได้ ใช้รถ ' + fewer + ' คัน',
+          budgetAfterChange(plan,groups,mode,fewer,dailyFood,false),()=>{
+            vehiclesInput.value = fewer;
+            applyTravelSettings();
+          });
+      }
+      const knownFees = [...candidates.values()].filter(place=>!used.has(place.id) &&
+        ['culture','nature','experience'].includes(place.category) && Number.isFinite(place.priceFrom) &&
+        (!place.currency || place.currency==='THB') && Number.isFinite(place.lat) && Number.isFinite(place.lon));
+      groups.forEach((day,dayIndex)=>day.forEach((stop,stopIndex)=>{
+        if (pinned.has(stop.id) || !Number.isFinite(stop.priceFrom) || stop.priceFrom<=0 ||
+          !['culture','nature','experience'].includes(stop.category) || (stop.currency && stop.currency!=='THB')) return;
+        for (const substitute of knownFees) {
+          if (substitute.priceFrom>=stop.priceFrom || UnfoldTripEngine.km(stop,substitute)>(mode==='walking'?2:10)) continue;
+          const places = day.toSpliced(stopIndex,1,substitute);
+          const revised = groups.with(dayIndex,places);
+          const title = 'เปลี่ยน ' + (stop.th || stop.en) + ' เป็น ' + (substitute.th || substitute.en);
+          offer('stop',title,budgetAfterChange(plan,revised,mode,plan.vehicles,dailyFood,true),()=>updateDayStops(plan,dayIndex,places));
+        }
+      }));
+      renderBudgetChoices([...best.values()].sort((a,b)=>a.summary.estimated-b.summary.estimated),estimated,target);
+    }
+
+    document.getElementById('compareBudgetChanges').addEventListener('click',findBudgetChoices);
+
+    const draftPrefix = 'goaround-login-draft:';
+    const draftIdPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+    const draftMaxAge = 24 * 60 * 60 * 1000;
+
+    function continueToLogin(plan, name, budget, savedId) {
+      const id = loginDraftId || crypto.randomUUID();
+      localStorage.setItem(draftPrefix+id,JSON.stringify({
+        plan,name,budget,savedId,savedBudget,ownerId:currentUser?.id,storedAt:Date.now(),
+        destination:document.getElementById('destinationSelect').value
+      }));
+      const next = '/planner.html?' + new URLSearchParams({resume:id});
+      location.assign('/login.html?' + new URLSearchParams({next}));
+    }
+
+    async function resumeLoginDraft(id) {
+      if (!draftIdPattern.test(id)) return;
+      let draft;
+      try {
+        draft = JSON.parse(localStorage.getItem(draftPrefix+id) || 'null');
+        if (!draft?.plan || !Number.isFinite(draft.storedAt) || Date.now()-draft.storedAt>draftMaxAge ||
+          !allPlanPlaces(draft.plan).length) {
+          localStorage.removeItem(draftPrefix+id);
+          showToast('ไม่พบแผนที่เก็บไว้ในอุปกรณ์นี้ หรือแผนหมดอายุแล้ว');
+          return;
+        }
+      } catch {
+        showToast('เปิดแผนที่เก็บไว้ไม่สำเร็จ');
+        return;
+      }
+      const plan = draft.plan;
+      plan.title = draft.name;
+      const select = document.getElementById('destinationSelect');
+      if ([...select.options].some(option=>option.value===draft.destination)) select.value = draft.destination;
+      budgetInput.value = draft.budget ?? '';
+      const sameOwner = draft.savedId && currentUser?.id && currentUser.id===draft.ownerId;
+      showPlan(plan,sameOwner ? {id:draft.savedId} : null);
+      if (sameOwner) savedBudget = draft.savedBudget;
+      loginDraftId = id;
+      if (currentUser) await savePlan();
+      else showToast('กู้แผนเดิมแล้ว เข้าสู่ระบบเมื่อต้องการบันทึก');
+    }
+
+    async function openSharedCopy(token) {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(token)) return;
+      try {
+        const response = await fetch('/api/trips/shared/'+token,{cache:'no-store',credentials:'omit'});
+        if (!response.ok) throw new Error('ลิงก์ทริปหมดอายุหรือถูกปิดแล้ว');
+        const {trip} = await response.json();
+        if (currentPlanData) return;
+        if (!trip.days.some(places=>places.length)) throw new Error('ทริปนี้ยังไม่มีจุดแวะให้คัดลอก');
+        const plan = {
+          title:trip.title,days:trip.days.length,hoursPerDay:trip.hoursPerDay || 7,startDate:trip.startDate,
+          travelMode:trip.travelMode,travelers:trip.budgetSummary?.travelers || 1,vehicles:1,currency:'THB',
+          dailyItinerary:trip.days.map((places,index)=>({day:index+1,places}))
+        };
+        budgetInput.value = trip.budgetSummary?.currency==='THB' ? trip.budgetSummary.target ?? '' : '';
+        planDays(plan).forEach(day=>estimateDayRoute(plan,day));
+        showPlan(plan);
+        showToast('คัดลอกจุดแวะแล้ว ปรับรายละเอียดและบันทึกเป็นทริปของคุณได้');
+      } catch (error) {
+        showToast(error.message);
+      }
     }
 
     async function savePlan() {
@@ -1821,20 +2016,18 @@
       const plan = currentPlanData;
       const savedId = currentSavedId;
       const budget = readBudget();
+      const draftId = loginDraftId;
+      const groups = planDays(plan).map(day=>day.places.map(place=>place.id));
       
       try {
+        if (!groups.flat().length) {
+          showToast('สร้างแผนที่มีจุดแวะก่อนบันทึก');
+          return;
+        }
         const meRes = await fetch('/api/auth/me');
         const meJson = await meRes.json();
         if (!meJson.user) {
-          if (confirm('คุณยังไม่ได้เข้าสู่ระบบ ต้องการไปที่หน้าเข้าสู่ระบบเพื่อบันทึกทริปนี้หรือไม่?')) {
-            window.location.href = '../auth/login.html';
-          }
-          return;
-        }
-
-        const groups = plan ? planDays(plan).map(day => (day.places || []).map(p => p.id).filter(Boolean)) : [];
-        if (!groups.flat().length) {
-          showToast('กด "คำนวณเส้นทางด้วย AI" เพื่อสร้างแผนก่อน แล้วจึงบันทึก');
+          if (confirm('เข้าสู่ระบบแล้วกลับมาบันทึกแผนนี้ไหม?')) continueToLogin(plan,name,budget,savedId);
           return;
         }
 
@@ -1849,6 +2042,7 @@
             hoursPerDay: plan.hoursPerDay || 7,
             budget,
             expectedUpdatedAt: plan.savedUpdatedAt,
+            clientDraftId: savedId ? undefined : draftId,
             currency: plan.currency || 'THB',
             // Tommy: saved trips accept driving / walking / transit — a taxi plan is a driving route
             travelMode: planMode(plan) === 'taxi' ? 'driving' : planMode(plan),
@@ -1863,7 +2057,9 @@
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to save itinerary');
         const trip = json.itinerary;
+        if (trip && draftId) localStorage.removeItem(draftPrefix+draftId);
         if (trip && currentPlanData === plan && currentSavedId === savedId) {
+          loginDraftId = null;
           plan.savedUpdatedAt = trip.updatedAt;
           savedBudget = TravalCost.budgetSummary(trip.budget, trip.budgetBreakdown, trip.travelers);
           if (budgetRevision === plan.budgetRevision) {
@@ -1874,6 +2070,9 @@
           if (savedId !== trip.id) {
             currentSavedId = trip.id;
             refreshTripShare();
+          }
+          if (draftId || location.hash.startsWith('#shared=')) {
+            history.replaceState(null,'','/planner.html?' + new URLSearchParams({trip:trip.id}));
           }
         }
         showToast(`บันทึกทริป "${name}" แล้ว`);
@@ -1903,13 +2102,13 @@
         return (fromUrl || '').split(',').map(s => s.trim()).filter(id => /^[a-z0-9-]{1,65}$/.test(id)).slice(0, 30);
       } catch (e) { return []; }
     }
-    function checkImportedPlaces() {
+    function checkImportedPlaces(fromGuide) {
       const ids = importedPlaceIds();
       if (!ids.length) return;
       const stopsEl = document.getElementById('statStops');
       if (stopsEl) stopsEl.textContent = ids.length;
       setMode('auto');
-      showToast('นำเข้า ' + ids.length + ' สถานที่จากคอลเลกชันแล้ว — กด "คำนวณเส้นทางด้วย AI" เพื่อจัดทริป');
+      if (!fromGuide) showToast('นำเข้า ' + ids.length + ' สถานที่จากคอลเลกชันแล้ว — กด "คำนวณเส้นทางด้วย AI" เพื่อจัดทริป');
     }
 
     async function loadDestinationProvinces(query) {
@@ -1930,7 +2129,7 @@
     }
     document.addEventListener('DOMContentLoaded', () => {
       const query = new URLSearchParams(location.search);
-      loadDestinationProvinces(query);
+      const destinationReady = loadDestinationProvinces(query);
       document.getElementById('departureDate').value = GoAroundSchedule.dateISO(query.get('date'));
       document.getElementById('departureDate').addEventListener('change', event => {
         if (!currentPlanData) return;
@@ -1942,11 +2141,17 @@
         document.getElementById('daysSelect').value = '1';
       }
       syncVehicleInput();
-      checkAuthSession();
-      checkImportedPlaces();
+      const authReady = checkAuthSession();
+      const fromGuide = query.has('guide') && importedPlaceIds().length > 0;
+      checkImportedPlaces(fromGuide);
       loadSavedPlans(); // Tommy: show this account's saved trips
       const tripId = query.get('trip');
-      if (tripId && /^[a-f0-9-]{36}$/.test(tripId)) openSavedPlan(tripId);
+      const resume = query.get('resume');
+      const shared = new URLSearchParams(location.hash.slice(1)).get('shared');
+      if (resume) Promise.all([authReady,destinationReady]).then(()=>resumeLoginDraft(resume));
+      else if (shared) openSharedCopy(shared);
+      else if (tripId && /^[a-f0-9-]{36}$/.test(tripId)) openSavedPlan(tripId);
+      else if (fromGuide) Promise.all([authReady,destinationReady]).then(()=>generateAiPlan());
     });
 
   </script>

@@ -58,6 +58,19 @@ test('Chiang Mai beta publishes three guest guides and respects museum closing d
   assert.equal((await request('/api/health')).published,11);
   const list = await request('/api/guides');
   assert.equal(list.guides.length,3);
+  for (const guide of list.guides) {
+    assert.equal(guide.durationDays,1);
+    assert.equal(guide.province,'TH-50');
+    assert.equal(guide.stopNames.length,guide.stops.length);
+    assert.ok(guide.stopNames.every(Boolean));
+    assert.ok(Number.isFinite(guide.budgetPerPerson) && guide.budgetPerPerson > 0);
+  }
+  const library = await fetch(base+'/trips?view=mine');
+  assert.equal(library.status,200);
+  assert.match(await library.text(),/href="\/trips\?view=mine"/);
+  assert.equal((await fetch(base+'/api/trip-teams')).status,401);
+  const manifest = await request('/manifest.webmanifest');
+  assert.ok(manifest.shortcuts.some(item => item.url === './trips?view=mine'));
 
   const guidePath = '/api/guides/chiang-mai-old-city';
   const closed = (await request(guidePath+'?date=2026-12-07')).guide;
@@ -81,8 +94,11 @@ test('Chiang Mai beta publishes three guest guides and respects museum closing d
   const copy = await request('/api/ai/advisor',{
     method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({destination:'chiang-mai',days:1,startDate:open.date,
-      guide:open.id,mustVisit:open.stops.map(p=>p.id)})
+      guide:open.id,travelMode:open.mode,mustVisit:open.stops.map(p=>p.id)})
   });
   assert.deepEqual(copy.plan.groups[0],open.stops.map(p=>p.id));
+  assert.equal(copy.plan.title,open.th);
+  assert.equal(copy.plan.budgetBreakdown.totalEstimated,
+    list.guides.find(guide => guide.id === open.id).budgetPerPerson);
   assert.equal((await fetch(base+'/trips/chiang-mai-old-city')).status,200);
 });

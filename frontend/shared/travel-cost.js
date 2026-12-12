@@ -29,6 +29,7 @@
 
   // Example defaults; the app may pass its own values.
   const FUEL_DEFAULTS = Object.freeze({kmPerLitre: 12, pricePerLitre: 35});
+  const DEFAULT_FOOD_DAILY = 450;
   // Rush-hour multiplier applied to free-flow travel time for the upper estimate.
   const DEFAULT_TRAFFIC_FACTOR = 1.5;
 
@@ -85,7 +86,7 @@
     return Number.isSafeInteger(cents) ? cents / 100 : null;
   }
 
-  function estimateBudget({ days, travelers, vehicles, travelMode, legs, places }) {
+  function estimateBudget({ days, travelers, vehicles, travelMode, legs, places, foodDailyPerPerson }) {
     const trip = tripCost(legs, travelMode);
     let transport = trip.fuel ?? 0;
     if (travelMode === 'driving') transport *= vehicles;
@@ -96,7 +97,7 @@
       const price = !place.currency || place.currency === 'THB' ? budgetAmount(place.priceFrom) : null;
       return sum + (price ?? 80);
     }, 0);
-    const food = days * 450 * travelers;
+    const food = budgetAmount(days * (budgetAmount(foodDailyPerPerson) ?? DEFAULT_FOOD_DAILY) * travelers);
     const accommodation = Math.max(0, days - 1) * 1200 * Math.ceil(travelers / 2);
     return {transport, food, accommodation, activities: Math.round(entryPerPerson * travelers)};
   }
@@ -111,5 +112,5 @@
     return {target, estimated, remaining, perPerson};
   }
 
-  return {TAXI_METER, FUEL_DEFAULTS, DEFAULT_TRAFFIC_FACTOR, taxiFare, taxiFareRange, fuelCost, tripCost, estimateBudget, budgetAmount, budgetSummary};
+  return {TAXI_METER, FUEL_DEFAULTS, DEFAULT_FOOD_DAILY, DEFAULT_TRAFFIC_FACTOR, taxiFare, taxiFareRange, fuelCost, tripCost, estimateBudget, budgetAmount, budgetSummary};
 });
