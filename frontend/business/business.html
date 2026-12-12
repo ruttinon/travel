@@ -580,6 +580,9 @@
     /* Tommy (2026-11-06): phones & small tablets. Before, the 260px side menu stayed beside the content, leaving
        the content ~130px wide on a phone. Now the menu becomes a scrollable bar on top and content uses the full width. */
     #ownerSignOut[hidden] { display: none; }
+    #view-enroll [hidden] { display: none !important; }
+    .enroll-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .enroll-actions a { text-decoration: none; }
     @media (max-width: 860px) {
       body { flex-direction: column; }
       .owner-sidebar { width: 100%; height: auto; position: sticky; top: 0; flex-direction: row; align-items: center; gap: 12px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
@@ -634,6 +637,11 @@
       <button class="nav-btn active" onclick="switchView('overview', this)">
         <span class="icon">⌂</span>
         <span>ภาพรวม · เริ่มต้นที่นี่</span>
+      </button>
+
+      <button class="nav-btn" onclick="switchView('enroll', this)">
+        <span class="icon">+</span>
+        <span>สมัครร้านค้า SME</span>
       </button>
 
       <button class="nav-btn" onclick="switchView('wizard', this)">
@@ -696,7 +704,7 @@
           <h1 class="page-title" id="ownerNameHeader">สวัสดีค่ะ<span>.</span></h1>
           <p class="page-sub">จัดการร้านค้าชุมชน ดูสถิติ 30 วัน และติดตามผลคำขอ</p>
         </div>
-        <button class="btn-action primary" onclick="switchView('wizard')">+ ลงทะเบียนเพิ่มสาขา/ร้าน</button>
+        <button class="btn-action primary" onclick="switchView('enroll')">สมัครหรือเพิ่มร้าน</button>
       </div>
 
       <!-- Tommy (UX pass): what to do next, from the real account state (filled by renderOwnerSteps) -->
@@ -790,7 +798,65 @@
     </section>
 
     <!-- ============================================== -->
-    <!-- TAB 2: 3-STEP ONBOARDING WIZARD (สมัครร้านค้า) -->
+    <section class="tab-view" id="view-enroll">
+      <div class="page-head">
+        <div>
+          <h1 class="page-title">สมัครร้านค้า SME<span>.</span></h1>
+          <p class="page-sub">ส่งโปรไฟล์ธุรกิจและยืนยันอีเมลให้ทีมตรวจ เมื่ออนุมัติแล้วจึงลงทะเบียนร้านใหม่หรืออ้างสิทธิ์ร้านเดิม</p>
+        </div>
+      </div>
+      <div class="wizard-card">
+        <p id="enrollStatus" class="page-sub" role="status">กำลังตรวจบัญชี…</p>
+        <div id="enrollGuest" class="enroll-actions" hidden>
+          <a class="btn-action primary" href="/register.html?next=%2Fbusiness.html%3Fjoin%3D1">สร้างบัญชีเพื่อสมัครร้าน</a>
+          <a class="btn-action" href="/login.html?next=%2Fbusiness.html%3Fjoin%3D1">เข้าสู่ระบบด้วยบัญชีเดิม</a>
+        </div>
+        <form id="enrollForm" class="form-group" hidden>
+          <div class="field-wrap">
+            <label for="enrollName">ชื่อร้านหรือธุรกิจ</label>
+            <input id="enrollName" name="name" maxlength="120" required placeholder="เช่น ร้านกาแฟบ้านสวน">
+          </div>
+          <div class="form-row">
+            <div class="field-wrap">
+              <label for="enrollType">ประเภทธุรกิจ</label>
+              <select id="enrollType" name="type" required>
+                <option value="">เลือกประเภท</option>
+                <option value="food">อาหารและเครื่องดื่ม</option>
+                <option value="stay">ที่พัก</option>
+                <option value="experience">กิจกรรมและประสบการณ์ท้องถิ่น</option>
+                <option value="other">ร้านค้าและธุรกิจอื่น ๆ</option>
+              </select>
+            </div>
+            <div class="field-wrap">
+              <label for="enrollPhone">เบอร์โทรศัพท์ติดต่อ</label>
+              <input id="enrollPhone" name="phone" type="tel" maxlength="40" placeholder="เช่น 081-234-5678">
+            </div>
+          </div>
+          <div class="field-wrap">
+            <label for="enrollEmail">อีเมลติดต่อจากบัญชี GoAround</label>
+            <input type="email" id="enrollEmail" readonly>
+          </div>
+          <div class="enroll-actions">
+            <button type="submit" class="btn-action primary" id="enrollSubmit">ส่งใบสมัครร้านค้า</button>
+          </div>
+        </form>
+        <div class="enroll-actions" id="enrollPending" hidden>
+          <button class="btn-action" type="button" onclick="loadBusinessEnrollment()">ตรวจสถานะอีกครั้ง</button>
+        </div>
+        <div class="enroll-actions" id="enrollApproved" hidden>
+          <button class="btn-action primary" type="button" onclick="switchView('wizard')">ลงทะเบียนร้านใหม่</button>
+          <button class="btn-action" type="button" onclick="switchView('claim')">อ้างสิทธิ์ร้านเดิม</button>
+        </div>
+        <div class="enroll-actions" id="enrollRejected" hidden>
+          <button class="btn-action primary" type="button" onclick="switchView('profile')">แก้โปรไฟล์เพื่อส่งใหม่</button>
+        </div>
+        <div class="enroll-actions" id="enrollVerify" hidden>
+          <button class="btn-action" type="button" onclick="resendVerifyEmail()">ส่งอีเมลยืนยันบัญชี</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3-STEP ONBOARDING WIZARD (ข้อมูลสถานที่) -->
     <!-- ============================================== -->
     <section class="tab-view" id="view-wizard">
       <div class="page-head">
@@ -1074,6 +1140,7 @@
 
       const titles = {
         overview: 'ภาพรวมร้านค้า (Overview)',
+        enroll: 'สมัครร้านค้า SME',
         wizard: 'ลงทะเบียนร้านค้า (3-Step Wizard)',
         profile: 'โปรไฟล์ร้าน & Local Story',
         claim: 'อ้างสิทธิ์ร้านค้า (Claim)',
@@ -1083,6 +1150,7 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
       if (tabId === 'overview') loadBusinessOverview();
+      if (tabId === 'enroll') loadBusinessEnrollment();
       if (tabId === 'shoppage' && window.TravalShopEditor) TravalShopEditor.load(); // Tommy: shop page editor
     }
 
@@ -1107,9 +1175,9 @@
       const box = document.getElementById('ownerSteps');
       if (!box) return;
       if (!data) {
-        box.innerHTML = `<div class="steps-card"><h2>เริ่มต้นใช้งาน Business portal</h2>
-          <p>เข้าสู่ระบบด้วยบัญชี GoAround ก่อน (ใช้บัญชีเดียวกับแอป หรือสมัครด้วย Google ได้) แล้วกลับมาที่หน้านี้</p>
-          <a class="btn-action primary" href="/login.html?next=/business.html" style="text-decoration:none;display:inline-flex;">เข้าสู่ระบบ / สมัครสมาชิก →</a></div>`;
+        box.innerHTML = `<div class="steps-card"><h2>เริ่มสมัครร้านค้า SME</h2>
+          <p>ใช้บัญชี GoAround เพื่อส่งโปรไฟล์ธุรกิจให้ทีมตรวจ</p>
+          <a class="btn-action primary" href="/business.html?join=1" style="text-decoration:none;display:inline-flex;">สมัครร้านค้า SME →</a></div>`;
         return;
       }
       const b = data.business, places = data.places || [], user = data.user || {};
@@ -1124,7 +1192,7 @@
       const pendingPage = pages.some(x => x.page && x.page.status === 'pending');
       const pendingSub = (data.submissions || []).some(x => x.status === 'pending');
       const steps = [
-        { done: !!b, title: 'สมัครโปรไฟล์ธุรกิจ', text: 'กรอกชื่อร้าน ประเภท และช่องทางติดต่อ', go: 'wizard', btn: 'เริ่มลงทะเบียน' },
+        { done: !!b, title: 'สมัครโปรไฟล์ธุรกิจ', text: 'กรอกชื่อร้าน ประเภท และช่องทางติดต่อ', go: 'enroll', btn: 'สมัครร้านค้า SME' },
         { done: !!b && b.status === 'approved', wait: !!b && b.status === 'pending', title: 'รอทีมงานตรวจสอบธุรกิจ', text: b && b.status === 'pending' ? 'ทีมงานกำลังตรวจสอบ ปกติภายใน 1–2 วันทำการ' : (b && b.status !== 'approved' ? 'สถานะ: ' + b.status + ' — ติดต่อทีมงาน' : 'หลังส่งข้อมูล ทีมงานจะตรวจสอบให้') },
         { done: !!user.emailVerified, title: 'ยืนยันอีเมล', text: user.emailVerified ? 'ยืนยันแล้ว' : 'เปิดอีเมลที่เราส่งไป แล้วกดลิงก์ยืนยัน (ต้องทำก่อนอัปโหลดรูปและส่งร้าน)' },
         { done: places.length > 0, wait: pendingSub, title: 'ร้านขึ้นบนแผนที่', text: places.length ? `มี ${places.length} ร้านบนแผนที่แล้ว` : pendingSub ? 'ส่งร้านแล้ว รอทีมงานอนุมัติ' : 'ส่งร้านใหม่ หรืออ้างสิทธิ์ร้านที่มีบนแผนที่แล้ว', go: places.length ? null : 'wizard', btn: 'ส่งร้าน', go2: places.length ? null : 'claim', btn2: 'อ้างสิทธิ์ร้านเดิม' },
@@ -1236,7 +1304,6 @@
     //   2. the business must be 'approved' and the account email verified before photos / shop proposals
     //   3. POST /api/business/uploads (photo) → POST /api/business/submissions (draft) → POST …/:id/submit (to admin)
     // While waiting for step 2, the shop form is kept on this device (localStorage) so the owner only presses send again.
-    const WIZ_TYPE = { cafe: 'food', food: 'food', stay: 'stay', craft: 'experience' };    // form choice → business type
     const WIZ_CATEGORY = { cafe: 'food', food: 'food', stay: 'stay', craft: 'culture', shop: 'shop', fuel: 'fuel' };    // form choice → place category
     const WIZ_DRAFT_KEY = 'traval-business-wizard-draft';
     let wizPhotoDataUrl = '';
@@ -1260,6 +1327,65 @@
       try { return await bizApi('GET', '/api/business/me'); }
       catch (e) { if (e.status === 401) return null; throw e; }
     }
+
+    async function loadBusinessEnrollment() {
+      const status = document.getElementById('enrollStatus');
+      const sections = ['enrollGuest','enrollForm','enrollPending','enrollApproved','enrollRejected','enrollVerify'];
+      sections.forEach(id => { document.getElementById(id).hidden = true; });
+      status.textContent = 'กำลังตรวจบัญชี…';
+      try {
+        const me = await bizMe();
+        if (!me) {
+          status.textContent = 'สร้างบัญชี GoAround หรือเข้าสู่ระบบเพื่อเริ่มสมัครร้านค้า';
+          document.getElementById('enrollGuest').hidden = false;
+          return;
+        }
+        if (!me.business) {
+          status.textContent = 'กรอกข้อมูลติดต่อเบื้องต้นเพื่อส่งใบสมัคร';
+          document.getElementById('enrollEmail').value = me.user.email;
+          document.getElementById('enrollForm').hidden = false;
+          return;
+        }
+        const business = me.business;
+        status.textContent = {
+          pending: 'ส่งใบสมัคร ' + business.name + ' แล้ว · ' + (me.user.emailVerified ? 'กำลังรอแอดมินตรวจ' : 'ยืนยันอีเมลเพื่อให้แอดมินตรวจ'),
+          approved: business.name + ' ได้รับอนุมัติแล้ว' + (me.user.emailVerified ? ' เลือกลงทะเบียนร้านใหม่หรืออ้างสิทธิ์ร้านเดิมได้เลย' : ' ยืนยันอีเมลก่อนส่งข้อมูลร้าน'),
+          rejected: 'ใบสมัคร ' + business.name + ' ต้องแก้ไข' + (business.note ? ' · ' + business.note : ''),
+          suspended: 'บัญชีธุรกิจถูกระงับ กรุณาติดต่อทีม GoAround'
+        }[business.status] || 'ตรวจสถานะใบสมัครกับทีม GoAround';
+        document.getElementById('enrollPending').hidden = business.status !== 'pending';
+        document.getElementById('enrollApproved').hidden = business.status !== 'approved' || !me.user.emailVerified;
+        document.getElementById('enrollRejected').hidden = business.status !== 'rejected';
+        document.getElementById('enrollVerify').hidden = me.user.emailVerified || !['pending','approved'].includes(business.status);
+      } catch (error) {
+        status.textContent = 'เปิดข้อมูลใบสมัครไม่สำเร็จ · ' + error.message;
+        document.getElementById('enrollPending').hidden = false;
+      }
+    }
+
+    document.getElementById('enrollForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = document.getElementById('enrollSubmit');
+      if (button.disabled) return;
+      const fields = new FormData(event.currentTarget);
+      const status = document.getElementById('enrollStatus');
+      button.disabled = true;
+      status.textContent = 'กำลังส่งใบสมัคร…';
+      try {
+        const me = await bizMe();
+        if (me && !me.business && me.user.email === document.getElementById('enrollEmail').value) {
+          await bizApi('POST','/api/business/register',{
+            name:fields.get('name').trim(),type:fields.get('type'),phone:fields.get('phone').trim(),contactEmail:me.user.email
+          });
+        }
+        await loadBusinessEnrollment();
+      } catch (error) {
+        if (error.status === 409 || error.status === 401) await loadBusinessEnrollment();
+        else status.textContent = 'ส่งใบสมัครไม่สำเร็จ · ' + error.message;
+      } finally {
+        button.disabled = false;
+      }
+    });
 
     let ownerHistoryRequest=0;
     const ownerHistoryFilter=document.getElementById('ownerHistoryFilter');
@@ -1343,8 +1469,8 @@
       try { me = await bizMe(); } catch (e) { setWizStatus('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้: ' + escHtml(e.message), 'error'); return null; }
       if (!me) { setWizStatus('กรุณา <a href="login.html" style="font-weight:700;color:inherit;">เข้าสู่ระบบ</a> ก่อนลงทะเบียนร้าน (ใช้บัญชีเดียวกับแอป GoAround)', 'warn'); return me; }
       const b = me.business;
-      if (!b) setWizStatus('ยังไม่มีโปรไฟล์ธุรกิจ — กดส่งแบบฟอร์มครั้งแรก ระบบจะสร้างโปรไฟล์ธุรกิจและส่งให้แอดมินอนุมัติก่อน', 'info');
-      else if (b.status === 'pending') setWizStatus('◷ โปรไฟล์ธุรกิจ <b>' + escHtml(b.name) + '</b> กำลังรอแอดมินอนุมัติ — ข้อมูลร้านในฟอร์มนี้บันทึกไว้ในเครื่องแล้ว เมื่ออนุมัติแล้วกลับมากด "ส่งแบบฟอร์ม" อีกครั้ง', 'warn');
+      if (!b) setWizStatus('เริ่มจาก <a href="/business.html?join=1">สมัครร้านค้า SME</a> เพื่อให้แอดมินอนุมัติโปรไฟล์ธุรกิจ', 'info');
+      else if (b.status === 'pending') setWizStatus('◷ โปรไฟล์ธุรกิจ <b>' + escHtml(b.name) + '</b> กำลังรอแอดมินอนุมัติ เมื่ออนุมัติแล้วจึงส่งข้อมูลร้านได้', 'warn');
       else if (b.status === 'rejected') setWizStatus('✕ แอดมินไม่อนุมัติโปรไฟล์ธุรกิจ' + (b.note ? ': ' + escHtml(b.note) : '') + ' — แก้ไขที่แท็บ "โปรไฟล์ร้าน" แล้วบันทึกเพื่อส่งตรวจใหม่', 'error');
       else if (b.status === 'suspended') setWizStatus('บัญชีธุรกิจถูกระงับ กรุณาติดต่อแอดมิน', 'error');
       else if (!me.user.emailVerified) setWizStatus('✓ ธุรกิจได้รับอนุมัติแล้ว — แต่ต้องยืนยันอีเมลก่อนส่งร้าน <button type="button" onclick="resendVerifyEmail()" style="margin-left:6px;border:1px solid currentColor;background:#fff;border-radius:99px;padding:2px 10px;cursor:pointer;">ส่งอีเมลยืนยันอีกครั้ง</button>', 'warn');
@@ -1416,17 +1542,8 @@
 
       try {
         // 2. Account + business profile
-        let me = await bizMe();
-        if (!me) { showToast('กรุณาเข้าสู่ระบบก่อน — ข้อมูลร้านบันทึกไว้ในเครื่องแล้ว'); setTimeout(() => { location.href = 'login.html'; }, 1200); return; }
-        if (!me.business) {
-          await bizApi('POST', '/api/business/register', {
-            name: w.th, type: WIZ_TYPE[w.choice] || 'other', contactEmail: me.user.email, phone: w.phone,
-            description: [w.en, w.line ? 'LINE/Facebook: ' + w.line : ''].filter(Boolean).join(' · ')
-          });
-          me = await refreshWizardStatus();
-          showToast('ส่งโปรไฟล์ธุรกิจให้แอดมินอนุมัติแล้ว — เมื่ออนุมัติแล้วกลับมากดส่งร้านอีกครั้ง (ข้อมูลบันทึกไว้แล้ว)');
-          return;
-        }
+        const me = await bizMe();
+        if (!me?.business) { switchView('enroll'); return; }
         if (me.business.status !== 'approved') { await refreshWizardStatus(); showToast('ยังส่งร้านไม่ได้ — ' + (document.getElementById('wizStatus')?.textContent || '').slice(0, 120)); return; }
         if (!me.user.emailVerified) { await refreshWizardStatus(); showToast('ยืนยันอีเมลก่อนส่งร้าน'); return; }
         if (!wizPhotoDataUrl) { showToast('เลือกรูปภาพหน้าร้าน 1 รูป (ขั้นตอนที่ 2)'); goToStep(2); return; }
@@ -1500,7 +1617,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadBusinessOverview();
+      if (new URLSearchParams(location.search).get('join') === '1') switchView('enroll');
+      else loadBusinessOverview();
       restoreWizardDraft();   // Tommy: bring back a shop form saved while waiting for admin
       refreshWizardStatus();  // Tommy: show sign-in / approval / email status in the form
       fillProfileFromServer();

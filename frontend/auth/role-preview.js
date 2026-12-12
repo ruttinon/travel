@@ -7,12 +7,10 @@
 
   const descriptions = {
     admin:'จัดการผู้ใช้ ทีม สถานที่ ร้านค้า และคิวตรวจเนื้อหา',
-    editor:'เพิ่ม แก้ ตรวจซ้ำ ซ่อน และกู้คืนสถานที่',
-    business:'ตรวจคำขอร้านค้าและอนุมัติหน้าร้าน',
-    moderator:'ตรวจรีวิวและรายงานจุดเสี่ยง',
     owner:'ดูแลร้านและส่งข้อมูลให้ตรวจ',
     traveler:'ค้นหาสถานที่ จัดทริป และบันทึกทริป'
   };
+  const labels = {admin:'แอดมิน',owner:'เจ้าของร้าน SME',traveler:'นักท่องเที่ยว'};
 
   async function post(url, body) {
     const response = await fetch(url, {
@@ -47,14 +45,14 @@
     const card = document.createElement('article');
     card.className = 'card';
     const title = document.createElement('h2');
-    title.textContent = account.name;
+    title.textContent = labels[account.role];
     const description = document.createElement('p');
     description.textContent = descriptions[account.role];
     const button = document.createElement('button');
     button.className = 'btn primary';
     button.type = 'button';
     button.textContent = 'เข้าใช้งาน';
-    button.setAttribute('aria-label','เข้าใช้งาน '+account.name);
+    button.setAttribute('aria-label','เข้าใช้งาน '+labels[account.role]);
     button.addEventListener('click',() => signIn(account,status,[...cards.querySelectorAll('button')]));
     const details = document.createElement('details');
     const summary = document.createElement('summary');
@@ -73,7 +71,7 @@
     const submit = document.getElementById('preview-submit');
     const status = document.getElementById('preview-login-status');
     for (const account of accounts) {
-      select.add(new Option(account.name,account.role));
+      select.add(new Option(labels[account.role],account.role));
     }
     select.addEventListener('change',() => {
       submit.disabled = !select.value;
@@ -96,7 +94,8 @@
       }
       const response = await fetch('/api/local-preview/accounts',{cache:'no-store'});
       if (!response.ok) throw new Error('ชุดบัญชีทดลองใช้ได้บนเครื่องที่เปิดโหมดทดลอง');
-      const {accounts} = await response.json();
+      const result = await response.json();
+      const accounts = result.accounts.filter(account => Object.hasOwn(labels,account.role));
       if (cards) {
         cards.replaceChildren(...accounts.map(account => accountCard(account,status)));
         status.textContent = '';

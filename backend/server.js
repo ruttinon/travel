@@ -2416,8 +2416,10 @@ async function api(req,res,u){
     return reply(res,200,{ok:true});
   }
   if(route==='/api/business/register'&&method==='POST'){
-    checkOrigin(req);const user=requireUser(req);allowUserAttempt(req,'business-register');if(businessOf(user.id))fail(409,'Your account already has a business profile');
-    const b=businessInfo(await jsonBody(req)),id=crypto.randomUUID(),now=new Date().toISOString();
+    checkOrigin(req);const user=requireUser(req);allowUserAttempt(req,'business-register');
+    const body=await jsonBody(req);
+    if(businessOf(user.id))fail(409,'Your account already has a business profile');
+    const b=businessInfo(body),id=crypto.randomUUID(),now=new Date().toISOString();
     db.prepare("INSERT INTO businesses(id,owner_id,name,type,contact_email,phone,website,description,status,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?,'pending',?,?)")
       .run(id,user.id,b.name,b.type,b.contactEmail,b.phone,b.website,b.description,now,now);
     audit('owner',user.id,'business.register','business',id,{type:b.type});return reply(res,201,{business:businessPublic(businessOf(user.id))});

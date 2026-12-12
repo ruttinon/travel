@@ -2073,7 +2073,7 @@ function discover(){
         <small>${state.lang==='th'?'เลือกจังหวัด จำนวนวัน และงบ แล้วได้เส้นทางพร้อมร้านชุมชนระหว่างทาง':'Pick a province, days and budget — get a route with local shops on the way'}</small></span>
         ${ico('arrow',18)}
       </a>
-      <a href="/business.html" class="more-way">
+      <a href="/business.html?join=1" class="more-way">
         <span class="more-way-icon">🏪</span>
         <span><strong>${state.lang==='th'?'เป็นเจ้าของร้าน? ลงร้านบน GoAround':'Own a local business? List it on GoAround'}</strong>
         <small>${state.lang==='th'?'ให้นักท่องเที่ยวเห็นร้านบนแผนที่ และทำหน้าร้านของคุณเอง ฟรี':'Show up on the map and design your own shop page — free'}</small></span>
@@ -2875,7 +2875,7 @@ function overlayMenu(){
       <button type="button" class="explore-pill-btn explore-pill-highlight" data-action="open-ai">🤖 ${state.lang==='th'?'ผู้ช่วยจัดทริป AI (AI Advisor)':'AI Travel Advisor'}</button>
       <button type="button" class="explore-pill-btn" data-action="install-pwa">📲 ${state.lang==='th'?'ติดตั้งแอป GoAround':'Install GoAround App'}</button>
       <a href="/planner.html" class="explore-pill-btn" style="text-decoration:none;">🗺️ ${state.lang==='th'?'ระบบจัดทริปอัตโนมัติ':'Smart Trip Planner'} ↗</a>
-      <a href="/business.html" class="explore-pill-btn" style="text-decoration:none;">🏪 ${state.lang==='th'?'ลงทะเบียนร้านค้า SME':'Register Business'} ↗</a>
+      <a href="/business.html?join=1" class="explore-pill-btn" style="text-decoration:none;">🏪 ${state.lang==='th'?'สมัครร้านค้า SME':'Register as an SME'} ↗</a>
     </div>
   </div>
  </div>`;
