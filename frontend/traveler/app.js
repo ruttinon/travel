@@ -77,7 +77,7 @@ const I18N={
    search:'Search places, stores, or provinces',searchShort:'Search',all:'All',sme:'★ Local SME',nature:'Nature',food:'Food',stay:'Hotels & stays',culture:'Culture',shop:'Shops',fuel:'Fuel stations',
    return:'Back',view:'View place',save:'Save',unsave:'Saved',route:'Directions',addTrip:'Add to trip',removeTrip:'In trip',visit:'Duration',area:'Area',exploreType:'Type',about:'The place',gallery:'Gallery',
    review:'Your private note',notePlaceholder:'What did you discover?',saveNote:'Save note',photoNotice:'Community preview imagery · verify conditions before travel.',dataNotice:'Check opening conditions before visiting.',
-   openInMaps:'Open Google Maps',planned:'Trip stops',emptySaved:'Your next favourite place is waiting.',emptyTrip:'No stops yet.',nothing:'No places found',different:'Try another keyword or category.',
+   planned:'Trip stops',emptySaved:'Your next favourite place is waiting.',emptyTrip:'No stops yet.',nothing:'No places found',different:'Try another keyword or category.',
    myCollections:'Your collection',collections:'Save your favorites at your own pace.',allSaved:'All places',planTrip:'My trips',clearTrip:'Clear trip',planRoute:'Open trip route',profileSub:'Make GoAround yours.',
    language:'Language',suggest:'Suggest a hidden gem',suggestTitle:'Know somewhere special?',name:'Name',location:'Area / Province',category:'Category',notes:'Notes (optional)',submit:'Save suggestion',
    draftNotice:'Saved as a private draft on this device.',drafts:'Your suggestions',export:'Export my data',reset:'Reset local data',done:'Saved on this device',removed:'Removed',removedTrip:'Removed from trip',
@@ -95,7 +95,7 @@ const I18N={
    search:'ค้นหาสถานที่, ชื่อร้าน หรือจังหวัด',searchShort:'ค้นหา',all:'ทั้งหมด',sme:'★ ร้านค้าชุมชน SME',nature:'ธรรมชาติ',food:'ของกิน',stay:'โรงแรมและที่พัก',culture:'วัฒนธรรม',shop:'ร้านค้า',fuel:'ปั๊มน้ำมัน',
    return:'ย้อนกลับ',view:'ดูสถานที่',save:'บันทึก',unsave:'บันทึกแล้ว',route:'นำทาง',addTrip:'เพิ่มเข้าทริป',removeTrip:'อยู่ในทริปแล้ว',visit:'ระยะเวลา',area:'พื้นที่',exploreType:'ประเภท',about:'เกี่ยวกับ',gallery:'รูปภาพ',
    review:'โน้ตส่วนตัว',notePlaceholder:'คุณค้นพบอะไรที่นี่?',saveNote:'บันทึกโน้ต',photoNotice:'ภาพประกอบวิถีชุมชน · ควรตรวจสอบก่อนเดินทางจริง',dataNotice:'ตรวจสอบเวลาเปิดและข้อมูลก่อนเดินทาง',
-   openInMaps:'เปิด Google Maps',planned:'จุดแวะ',emptySaved:'ยังไม่มีสถานที่ที่บันทึก',emptyTrip:'ยังไม่มีจุดแวะ ลองไปสำรวจดูก่อน',nothing:'ไม่พบสถานที่',different:'ลองค้นหาคำอื่นหรือเปลี่ยนหมวด',
+   planned:'จุดแวะ',emptySaved:'ยังไม่มีสถานที่ที่บันทึก',emptyTrip:'ยังไม่มีจุดแวะ ลองไปสำรวจดูก่อน',nothing:'ไม่พบสถานที่',different:'ลองค้นหาคำอื่นหรือเปลี่ยนหมวด',
    myCollections:'สถานที่ของฉัน',collections:'เก็บสถานที่และร้านโปรดไว้ไปทีหลัง',allSaved:'ทั้งหมด',planTrip:'ทริปของฉัน',clearTrip:'ล้างทริป',planRoute:'เปิดเส้นทางทริป',profileSub:'ปรับแต่ง GoAround ในแบบของคุณ',
    language:'ภาษา',suggest:'แนะนำสถานที่ลับ',suggestTitle:'รู้จักสถานที่ดี ๆ ไหม?',name:'ชื่อสถานที่',location:'พื้นที่ / จังหวัด',category:'ประเภท',notes:'หมายเหตุ (ไม่บังคับ)',submit:'บันทึกร่าง',
    draftNotice:'เก็บเป็นร่างส่วนตัวบนเครื่องนี้',drafts:'ร่างสถานที่',export:'ส่งออกข้อมูล',reset:'ล้างข้อมูลในเครื่อง',done:'บันทึกไว้ในเครื่องแล้ว',removed:'นำออกแล้ว',removedTrip:'นำออกจากทริปแล้ว',
@@ -914,16 +914,8 @@ const SAMPLE_PLACES=[
 
 let PLACES=[...SAMPLE_PLACES];
 let LIVE_DATA=false,API_ONLINE=false;
-// Tommy (2026-11-06): SME shop pages (backend/shop-pages.js). id → Google link the owner added ('' when none).
-let SHOP_PAGES=new Map();
+let SHOP_PAGES=new Set();
 const shopPageUrl=p=>p&&SHOP_PAGES.has(p.id)?'/shop/'+encodeURIComponent(p.id):'';
-/** "Reviews on Google" link. SME shops made in GoAround often have no Google listing: no button unless the owner linked one. */
-function googleReviewsUrl(p){
- if(!p||!window.TravalLinks)return '';
- if(p.googlePlaceId)return SHOP_PAGES.get(p.id)||TravalLinks.placeUrl(p);
- if(SHOP_PAGES.has(p.id))return SHOP_PAGES.get(p.id); // shop made in GoAround: only the Google link its owner added
- return p.isSme?'':TravalLinks.placeUrl(p);
-}
 const REMOTE_CACHE={};
 // Tommy: OpenStreetMap places the user opened or added to a trip. Kept out of PLACES so Discover/Home stay curated.
 const OSM_PICKED_KEY='traval-osm-places',OSM_PICKED=new Map();
@@ -995,7 +987,7 @@ Object.assign(I18N.en,{
 
  accountTitle:'Your account',createAccount:'Create an account',signIn:'Sign in',signUp:'Sign up',signOut:'Sign out',displayName:'Your name',email:'Email address',password:'Password',accountIntro:'Save favourites across devices.',accountReady:'Synced to your account',guestIntro:'Explore as a guest, or sign in to sync.',publicReviews:'Traveller reviews',writeReview:'Share your experience',reviewBody:'Your review',photoUpload:'Add photo',submitReview:'Submit review',reviewPending:'Awaiting moderation',reviewRejected:'Not published',reviewApproved:'Published',noReviews:'No public reviews yet.',removeReview:'Delete review',authNeeded:'Sign in to review real places.',accountSuccess:'Account ready',accountError:'Unable to complete request',rating:'Rating',guestSaved:'Guest lists stay on this device',reviewCheck:'Reviews are published after approval.',
  nearMe:'Around Me',nearActive:'Around Me',locating:'Locating…',stopNear:'Show all',radius:'Radius',budget:'Budget',anyBudget:'Any price',noLocal:'No places match this area and filters.',locationDenied:'Location unavailable. Please allow GPS.',localOnly:'Local Only',distKm:'km away',startingFrom:'From',modeDrive:'Drive',modeWalk:'Walk',modeTransit:'Transit',verifyEmail:'Verify email',emailUnverified:'Email not verified',emailVerified:'Email verified',sendVerify:'Send verification link',forgotPassword:'Forgot password?',resetPassword:'Reset password',sendReset:'Send reset link',backToLogin:'Back to sign in',emailCheck:'Check email link.',resetReady:'Password changed.',changeName:'Edit display name',saveName:'Update name',profileUpdated:'Profile updated',sendLink:'Send link',filters:'Filters',
- hoursUnknown:'Hours unknown',sponsored:'Sponsored',smeShort:'Local SME',hiddenGem:'Hidden Gem',newLocal:'New local shop',localPick:'Local Pick',recommended:'Recommended',byProvince:'By province',localDirectory:'Local shops',exploreNearby:'Explore nearby',openMaps:'Open in Google Maps',openAi:'AI Advisor',startLoc:'Start location',stopLoc:'Stop location',geoIdle:'Search near your location or choose a province on the map.',geoOn:'Using your location to find nearby places',pickProvince:'Choose a province',pickMap:'Drop a pin on the map',noPlacesHere:'No places in this area',searchingArea:'Searching this area…',verifiedData:'Listing verified',pendingData:'Details may need an update',notQuality:'This status is about data freshness, not a quality rating.',onboardTitle:'Discover local Thailand',onboardBody:'Search nearby, save Hidden Gems, and support Local SMEs. You can skip this anytime.',dismiss:'Got it',minRating:'Min rating',createBox:'New collection',sendTrip:'Add selected to trip',openNineTrips:'Open My Trips',selectPlaces:'Select',share:'Share',address:'Address',gps:'GPS',priceBand:'Price',specialties:'Specialties',teamLogin:'Full login page',teamRegister:'Register'
+ hoursUnknown:'Hours unknown',sponsored:'Sponsored',smeShort:'Local SME',hiddenGem:'Hidden Gem',newLocal:'New local shop',localPick:'Local Pick',recommended:'Recommended',byProvince:'By province',localDirectory:'Local shops',exploreNearby:'Explore nearby',openAi:'AI Advisor',startLoc:'Start location',stopLoc:'Stop location',geoIdle:'Search near your location or choose a province on the map.',geoOn:'Using your location to find nearby places',pickProvince:'Choose a province',pickMap:'Drop a pin on the map',noPlacesHere:'No places in this area',searchingArea:'Searching this area…',verifiedData:'Listing verified',pendingData:'Details may need an update',notQuality:'This status is about data freshness, not a quality rating.',onboardTitle:'Discover local Thailand',onboardBody:'Search nearby, save Hidden Gems, and support Local SMEs. You can skip this anytime.',dismiss:'Got it',minRating:'Min rating',createBox:'New collection',sendTrip:'Add selected to trip',openNineTrips:'Open My Trips',selectPlaces:'Select',share:'Share',address:'Address',gps:'GPS',priceBand:'Price',specialties:'Specialties',teamLogin:'Full login page',teamRegister:'Register'
 });
 Object.assign(I18N.th,{
 
@@ -1012,7 +1004,7 @@ Object.assign(I18N.th,{
 
  accountTitle:'บัญชีของคุณ',createAccount:'สร้างบัญชี',signIn:'เข้าสู่ระบบ',signUp:'สมัครสมาชิก',signOut:'ออกจากระบบ',displayName:'ชื่อที่แสดง',email:'อีเมล',password:'รหัสผ่าน',accountIntro:'บันทึกสถานที่และทริปข้ามอุปกรณ์',accountReady:'ซิงก์เข้าบัญชีแล้ว',guestIntro:'ใช้แบบผู้เยี่ยมชมหรือเข้าสู่ระบบเพื่อซิงก์ข้อมูล',publicReviews:'รีวิวจากผู้เดินทาง',writeReview:'แบ่งปันประสบการณ์',reviewBody:'รีวิวของคุณ',photoUpload:'เพิ่มรูปภาพ',submitReview:'ส่งรีวิว',reviewPending:'รอตรวจสอบ',reviewRejected:'ยังไม่ได้เผยแพร่',reviewApproved:'เผยแพร่แล้ว',noReviews:'ยังไม่มีรีวิวที่เผยแพร่',removeReview:'ลบรีวิวของฉัน',authNeeded:'เข้าสู่ระบบก่อนรีวิวสถานที่จริง',accountSuccess:'บัญชีพร้อมใช้งาน',accountError:'ทำรายการไม่สำเร็จ',rating:'คะแนน',guestSaved:'ข้อมูลผู้เยี่ยมชมเก็บในเครื่องนี้',reviewCheck:'รีวิวจะเผยแพร่หลังผู้ดูแลตรวจสอบ',
  nearMe:'รอบตัวฉัน (Around Me)',nearActive:'สำรวจรอบตัว',locating:'กำลังระบุพิกัด…',stopNear:'ดูทั้งหมด',radius:'รัศมี',budget:'งบประมาณ',anyBudget:'ทุกราคา',noLocal:'ไม่พบสถานที่ตามพื้นที่และตัวกรองที่เลือก',locationDenied:'ไม่สามารถรับตำแหน่งได้ โปรดอนุญาต GPS ในเบราว์เซอร์',localOnly:'เฉพาะร้านชุมชน',distKm:'กม.',startingFrom:'เริ่มต้น',modeDrive:'รถยนต์',modeWalk:'เดิน',modeTransit:'ขนส่งสาธารณะ',verifyEmail:'ยืนยันอีเมล',emailUnverified:'ยังไม่ได้ยืนยันอีเมล',emailVerified:'ยืนยันอีเมลแล้ว',sendVerify:'ส่งลิงก์ยืนยันอีเมล',forgotPassword:'ลืมรหัสผ่าน?',resetPassword:'ตั้งรหัสผ่านใหม่',sendReset:'ส่งลิงก์ตั้งรหัสผ่าน',backToLogin:'กลับไปเข้าสู่ระบบ',emailCheck:'ตรวจอีเมล หรือดูหน้าต่างเซิร์ฟเวอร์',resetReady:'เปลี่ยนรหัสผ่านสำเร็จ',changeName:'แก้ชื่อที่แสดง',saveName:'บันทึกชื่อ',profileUpdated:'อัปเดตโปรไฟล์แล้ว',sendLink:'ส่งลิงก์',filters:'ตัวกรอง',
- hoursUnknown:'ไม่ทราบเวลาเปิด–ปิด',sponsored:'โฆษณา / Sponsored',smeShort:'ร้านชุมชน',hiddenGem:'Hidden Gem',newLocal:'ร้านใหม่',localPick:'Local Pick',recommended:'แนะนำสำหรับคุณ',byProvince:'ตามจังหวัด',localDirectory:'ไดเรกทอรีร้านท้องถิ่น',exploreNearby:'สำรวจรอบจุดนี้',openMaps:'เปิดใน Google Maps',openAi:'ที่ปรึกษา AI',startLoc:'เริ่มตำแหน่ง',stopLoc:'หยุดตำแหน่ง',geoIdle:'ค้นหารอบตัวหรือเลือกจังหวัดบนแผนที่ได้',geoOn:'ใช้พิกัดเพื่อค้นหาสถานที่ใกล้คุณ',pickProvince:'เลือกจังหวัด',pickMap:'ปักหมุดบนแผนที่เอง',noPlacesHere:'ไม่พบสถานที่บริเวณนี้',searchingArea:'กำลังค้นหาบริเวณนี้…',verifiedData:'ข้อมูลร้านได้รับการยืนยัน',pendingData:'ข้อมูลอาจรออัปเดต',notQuality:'สถานะนี้บอกความสดของข้อมูล ไม่ใช่การรับรองคุณภาพ',onboardTitle:'เริ่มค้นหาประเทศไทยในมุมคนท้องถิ่น',onboardBody:'ค้นหารอบตัว บันทึก Hidden Gems และสนับสนุนร้าน SME ได้เลย ปิดหน้าต่างนี้ได้ทุกเมื่อ',dismiss:'เข้าใจแล้ว',minRating:'คะแนนขั้นต่ำ',createBox:'สร้างคอลเลกชัน',sendTrip:'ส่งรายการที่เลือกเข้าทริป',openNineTrips:'เปิด My Trips',selectPlaces:'เลือกหลายรายการ',share:'แชร์',address:'ที่อยู่',gps:'พิกัด',priceBand:'ช่วงราคา',specialties:'ไฮไลต์',teamLogin:'หน้าเข้าสู่ระบบเต็ม',teamRegister:'สมัครสมาชิก'
+ hoursUnknown:'ไม่ทราบเวลาเปิด–ปิด',sponsored:'โฆษณา / Sponsored',smeShort:'ร้านชุมชน',hiddenGem:'Hidden Gem',newLocal:'ร้านใหม่',localPick:'Local Pick',recommended:'แนะนำสำหรับคุณ',byProvince:'ตามจังหวัด',localDirectory:'ไดเรกทอรีร้านท้องถิ่น',exploreNearby:'สำรวจรอบจุดนี้',openAi:'ที่ปรึกษา AI',startLoc:'เริ่มตำแหน่ง',stopLoc:'หยุดตำแหน่ง',geoIdle:'ค้นหารอบตัวหรือเลือกจังหวัดบนแผนที่ได้',geoOn:'ใช้พิกัดเพื่อค้นหาสถานที่ใกล้คุณ',pickProvince:'เลือกจังหวัด',pickMap:'ปักหมุดบนแผนที่เอง',noPlacesHere:'ไม่พบสถานที่บริเวณนี้',searchingArea:'กำลังค้นหาบริเวณนี้…',verifiedData:'ข้อมูลร้านได้รับการยืนยัน',pendingData:'ข้อมูลอาจรออัปเดต',notQuality:'สถานะนี้บอกความสดของข้อมูล ไม่ใช่การรับรองคุณภาพ',onboardTitle:'เริ่มค้นหาประเทศไทยในมุมคนท้องถิ่น',onboardBody:'ค้นหารอบตัว บันทึก Hidden Gems และสนับสนุนร้าน SME ได้เลย ปิดหน้าต่างนี้ได้ทุกเมื่อ',dismiss:'เข้าใจแล้ว',minRating:'คะแนนขั้นต่ำ',createBox:'สร้างคอลเลกชัน',sendTrip:'ส่งรายการที่เลือกเข้าทริป',openNineTrips:'เปิด My Trips',selectPlaces:'เลือกหลายรายการ',share:'แชร์',address:'ที่อยู่',gps:'พิกัด',priceBand:'ช่วงราคา',specialties:'ไฮไลต์',teamLogin:'หน้าเข้าสู่ระบบเต็ม',teamRegister:'สมัครสมาชิก'
 });
 
 const t=k=>I18N[state.lang]?.[k]||k;
@@ -1139,7 +1131,7 @@ async function initRealData(){
       RUNNING_CAMPAIGNS=campaignRes.value.campaigns;
     }
     if(paidRes.status==='fulfilled'&&Array.isArray(paidRes.value.featured))PAID_PROMOTIONS=paidRes.value.featured;
-    if(shopRes.status==='fulfilled'&&Array.isArray(shopRes.value.pages))SHOP_PAGES=new Map(shopRes.value.pages.map(x=>[x.id,x.googleUrl||'']));
+    if(shopRes.status==='fulfilled'&&Array.isArray(shopRes.value.pages))SHOP_PAGES=new Set(shopRes.value.pages.map(x=>x.id));
     if(placesRes.status==='fulfilled'&&Array.isArray(placesRes.value.places)&&placesRes.value.places.length){
       const realPlaces=placesRes.value.places.map(p=>({
         id:p.id,en:p.en,th:p.th||p.en,locEn:p.locEn,locTh:p.locTh||p.locEn,
@@ -1153,7 +1145,6 @@ async function initRealData(){
         isSponsored:Boolean(p.isSponsored),province:p.province,provinceTh:p.provinceTh,provinceEn:p.provinceEn,
         phone:p.contactPhone||'',line:p.contactLine||'',website:p.contactWebsite||'',checkedOn:p.checkedOn||'',specialtiesTh:p.localStoryTh?[p.localStoryTh.slice(0,30)]:undefined,
         rating:p.rating,reviewsCount:p.reviewsCount,sourceUrl:p.sourceUrl||'',
-        googlePlaceId:p.googlePlaceId||'', // Tommy: keep for Google Maps links (allowed to store forever)
         live:true // Tommy: came from the server (can be saved to an account, reviewed, planned)
       }));
       // Tommy (2026-11-06): server places only. Before, the 8 built-in samples were added too, so places showed twice
@@ -1502,11 +1493,11 @@ function featuredPaidPromotions(){
   </section>`;
 }
 
-function googleSearchLink(){
+function mapSearchLink(){
   const query=state.query.trim();
   if(!query)return '';
-  const params=new URLSearchParams({api:'1',query});
-  return `<p class="discover-google-search"><a href="https://www.google.com/maps/search/?${html(params)}" target="_blank" rel="noopener noreferrer">${state.lang==='th'?'ค้นหาบน Google Maps':'Search on Google Maps'}</a></p>`;
+  const params=new URLSearchParams({q:query});
+  return `<p class="discover-map-search"><a href="/?${html(params)}#map">${state.lang==='th'?'ค้นหาบนแผนที่':'Search on the map'}</a></p>`;
 }
 
 function contactActions(place,compact=false){
@@ -1933,7 +1924,7 @@ function discover(){
     ${categoryButtons()}
     ${discoverProvinceControl()}
     ${nearbyControls()}
-    ${googleSearchLink()}
+    ${mapSearchLink()}
 
     ${featuredCampaigns()}
     ${featuredPaidPromotions()}
@@ -2232,7 +2223,6 @@ function detail(p){
         <button class="action-outline" data-action="explore-nearby-place" data-id="${p.id}" class="action-outline btn-outline-blue" title="${html(t('exploreNearby'))}">${ico('compass',17)} ${html(t('exploreNearby'))}</button>
         <button class="action-outline" data-action="share-place" data-id="${p.id}">${ico('share',17)} ${html(t('share'))}</button>
         ${shopPageUrl(p)?`<a class="action-outline" href="${html(shopPageUrl(p))}" style="text-decoration:none;border-color:#E5A836;color:#925C08;">🏪 ${state.lang==='th'?'ดูหน้าร้าน':'Shop page'}</a>`:''}<!-- Tommy: SME shop page (/shop/<id>) -->
-        ${googleReviewsUrl(p)?`<a class="action-outline" href="${html(googleReviewsUrl(p))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${ico('star',17)} ${state.lang==='th'?'รีวิวบน Google':'Google reviews'} ↗</a>`:''}<!-- Tommy: link only; Google reviews are never copied. Hidden for SME shops with no Google listing -->
 
         ${contactActions(p)}
       </div>
@@ -2730,7 +2720,7 @@ function profile(){
             <span class="app-hub-icon">🏪</span>
             <div>
               <strong>${state.lang==='th'?'ลงทะเบียนร้านค้า / SME Portal ↗':'Register as a Business / SME ↗'}</strong>
-              <small>${state.lang==='th'?'สำหรับเจ้าของร้านปักหมุดร้านค้า เชื่อม Google Maps และโปรโมต':'Self-service shop onboarding, pin location & promotions'}</small>
+              <small>${state.lang==='th'?'สำหรับเจ้าของร้านปักหมุดร้านค้าและโปรโมต':'Self-service shop onboarding, pin location & promotions'}</small>
             </div>
           </a>
         </div>
@@ -3403,6 +3393,7 @@ function navigate(page,updateHash=true){
  }
  if(updateHash){
    const url=new URL(location.href);
+   url.searchParams.delete('q');
    if(page==='map'&&state.mapProvince)url.searchParams.set('province',state.mapProvince);
    else url.searchParams.delete('province');
    url.hash=page==='welcome'?'':page;
@@ -3445,13 +3436,14 @@ function toggleTrip(id){
  if(added) userApi('/api/analytics/event','POST',{eventType:'trip_add',placeId:id}).catch(()=>{});
 }
 
-function externalDirections(id){
+function openPlaceRoute(id){
  const p=getPlace(id);if(!p)return;
- // Tommy: one link builder for the whole app (Place ID first, our lat/lon as backup).
- const url=window.TravalLinks?TravalLinks.directionsUrl([p],state.travelMode):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
+ const url=TravalLinks.directionsUrl(p,state.travelMode);
  if(url){
    GoAroundPlace.track(id,'direction');
-   window.open(url,'_blank','noopener,noreferrer');
+   TravalLinks.open(url);
+ }else{
+   toast(state.lang==='th'?'ยังไม่มีพิกัดของสถานที่นี้':'Map coordinates are unavailable for this place');
  }
 }
 
@@ -3497,8 +3489,7 @@ function tripRouteCard(){
      ?(th?'ระยะทางตามถนนจริงจาก OpenStreetMap · ราคาแท็กซี่เป็นค่าประมาณตามมิเตอร์ ไม่รวมทางด่วน':'Real road distance from OpenStreetMap · taxi price is a meter estimate, tolls not included')
      :(th?'ประมาณจากระยะเส้นตรง (ระบบเส้นทางไม่ตอบสนอง)':'Straight-line estimate (road routing unavailable right now)')}${!walk&&cost&&cost.fuel?` · ${th?'ค่าน้ำมันรถส่วนตัว':'own car fuel'} ≈ ${cost.fuel.toLocaleString()} ฿`:''}</p>`}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-     <a class="action-lime" href="${html(TravalLinks.directionsUrl(places,state.travelMode))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${th?'นำทางด้วย Google Maps':'Navigate in Google Maps'} ↗</a>
-     <button class="action-outline" data-action="trip-on-map">${ico('map',17)} ${th?'ดูบนแผนที่':'Show on map'}</button>
+     <a class="action-lime" href="${html(TravalLinks.directionsUrl(places,state.travelMode))}" style="text-decoration:none;">${th?'ดูเส้นทางทริป':'View trip route'}</a>
    </div>
  </section>`;
 }
@@ -4087,7 +4078,7 @@ async function dispatch(event){
      navigate('map');
      break;
 
-   case'directions':externalDirections(id);break;
+   case'directions':openPlaceRoute(id);break;
    case'share-place':sharePlace(id);break;
    case'show-all':state.showAll=!state.showAll;render({keepScroll:true});break;
    case'map-select':
@@ -4430,6 +4421,7 @@ else if(location.hash==='#profile') {
   window.location.replace(state.account?'/profile.html':'/login.html');
 }
 else if(['welcome','discover','map','saved','trip'].includes(location.hash.slice(1))) state.page=location.hash.slice(1);
+if(state.page==='map')state.query=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 
 applyTheme();
 render();

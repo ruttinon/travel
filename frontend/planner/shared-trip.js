@@ -11,21 +11,12 @@ function element(tag, text, className) {
 }
 
 function renderDayNavigation(section, places, mode) {
-  const points = places.filter(place => Number.isFinite(place.lat) && Number.isFinite(place.lon) || place.googlePlaceId);
-  if (!points.length) return;
+  const url = TravalLinks.directionsUrl(places,mode);
+  if (!url) return;
   const actions = element('div','','actions');
-  // Keep link segments short enough for Google Maps in mobile browsers.
-  const stopsPerLink = 5;
-  for (let start=0; start===0 || start<points.length-1; start+=stopsPerLink-1) {
-    const url = TravalLinks.directionsUrl(points.slice(start,start+stopsPerLink),mode);
-    if (!url) continue;
-    const link = element('a',points.length<=stopsPerLink ? 'เปิดเส้นทางวันนี้ ↗' :
-      'เปิดเส้นทางช่วงที่ ' + (start/(stopsPerLink-1)+1) + ' ↗','btn');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    actions.append(link);
-  }
+  const link = element('a','เปิดเส้นทางวันนี้','btn');
+  link.href = url;
+  actions.append(link);
   section.append(actions);
 }
 

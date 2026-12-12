@@ -4321,7 +4321,7 @@ html[data-theme="dark"] .onboarding-card h3 { color: var(--text-primary); }
 .catalog-result{display:flex;gap:.6rem;align-items:center;width:100%;justify-content:space-between;text-align:start}
 .catalog-result .catalog-name{flex:1;min-width:0;overflow-wrap:anywhere}
 .place-catalog small a{color:inherit}
-.discover-google-search{margin:12px 0;font-weight:650}.discover-google-search a{color:inherit;text-underline-offset:.2em}
+.discover-map-search{margin:12px 0;font-weight:650}.discover-map-search a{color:inherit;text-underline-offset:.2em}
 .campaigns-rail{margin:24px 0}
 .campaigns-rail h2{margin:0 0 12px;font-size:clamp(1.125rem,3vw,1.5rem)}
 .campaign-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}

@@ -38,20 +38,27 @@ test('taxi range, fuel and whole-trip cost', () => {
 const watPho = {id: 'wat-pho', en: 'Wat Pho', locEn: 'Bangkok', lat: 13.7465, lon: 100.493};
 const watArun = {id: 'wat-arun', en: 'Wat Arun', locEn: 'Bangkok', lat: 13.7437, lon: 100.4888, googlePlaceId: 'ChIJTEST123'};
 
-test('directions link uses our coordinates, or the Place ID when we have one', () => {
-  const one = links.directionsUrl([watPho], 'walking');
-  assert.match(one, /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=13\.746500%2C100\.493000&travelmode=walking$/);
-  const withId = links.directionsUrl([watPho, watArun], 'taxi');
-  assert.match(withId, /origin=13\.746500%2C100\.493000/);
-  assert.match(withId, /destination_place_id=ChIJTEST123/);
-  assert.match(withId, /travelmode=driving/, 'taxi is driving for Google');
-  const many = links.directionsUrl(Array.from({length: 14}, (_, i) => ({...watPho, lat: 13.7 + i / 1000})), 'driving');
-  assert.equal(decodeURIComponent(many.match(/waypoints=([^&]+)/)[1]).split('|').length, links.MAX_WAYPOINTS);
+test('directions link stays in GoAround and preserves stop order, coordinates and travel mode', () => {
+  const url = new URL(links.directionsUrl([watPho, watArun], 'taxi'), 'https://goaround.example');
+  assert.equal(url.origin,'https://goaround.example');
+  assert.equal(url.pathname,'/route.html');
+  assert.deepEqual(links.parseRoute(url.hash), {
+    stops:[{lat:13.7465,lon:100.493,name:'Wat Pho'}, {lat:13.7437,lon:100.4888,name:'Wat Arun'}],
+    mode:'taxi',pinOnly:false
+  });
+  assert.ok(!url.hash.includes(watArun.googlePlaceId));
+  const many = links.directionsUrl(Array.from({length:30},(_,i)=>({...watPho,lat:13.7+i/1000})),'driving');
+  assert.equal(links.parseRoute(many.split('#')[1]).stops.length,30);
 });
 
-test('place link opens the Google page for reviews', () => {
-  assert.equal(links.placeUrl(watArun), 'https://www.google.com/maps/search/?api=1&query=Wat%20Arun%2C%20Bangkok&query_place_id=ChIJTEST123');
-  assert.equal(links.placeUrl(watPho), 'https://www.google.com/maps/search/?api=1&query=Wat%20Pho%2C%20Bangkok');
+test('place link opens a GoAround pin and invalid coordinates cannot produce a route', () => {
+  const pin = links.placeUrl({...watArun,th:'วัดอรุณ'});
+  assert.equal(links.parseRoute(pin.split('#')[1]).pinOnly,true);
+  assert.equal(links.parseRoute(pin.split('#')[1]).stops[0].name,'วัดอรุณ');
+  assert.equal(links.placeUrl({lat:null,lon:null,googlePlaceId:'old'}),'');
+  assert.equal(links.directionsUrl({lat:'',lon:181}),'');
+  assert.equal(links.parseRoute('stops=%5B%5B99,0%5D%5D'),null);
+  assert.equal(links.parseRoute('stops=invalid'),null);
 });
 
 /* ---------- road-route.js (browser client) ---------- */
@@ -68,7 +75,10 @@ test('route client returns the road result, and falls back to an estimate when r
 
 /* ---------- backend/routing.js ---------- */
 const osrmReply = {code: 'Ok', routes: [{distance: 1234, duration: 300,
-  legs: [{distance: 1234, duration: 300}], geometry: {coordinates: [[100.493, 13.7465], [100.4888, 13.7437]]}}]};
+  legs: [{distance: 1234, duration: 300, steps:[
+    {name:'Tha Tian',maneuver:{type:'turn',modifier:'left',location:[100.492,13.745]}},
+    {maneuver:{type:'arrive',location:[100.4888,13.7437]}}
+  ]}], geometry: {coordinates:[[100.493,13.7465],[100.492,13.745],[100.4888,13.7437]]}}]};
 
 test('routing validates input and maps travel modes', async () => {
   routing._resetForTests();
@@ -95,6 +105,34 @@ test('routing converts OSRM to team field names, tries the next server, and cach
   const again = await routing.roadRoute([watPho, watArun], 'driving', {fetchImpl: fakeFetch});
   assert.equal(again.cached, true);
   assert.equal(calls.length, 2, 'second request served from cache');
+  const detailed = await routing.handleRouteRequest({points:[watPho,watArun],steps:true},'a',{fetchImpl:fakeFetch});
+  assert.equal(detailed.status,200);
+  assert.match(calls[2],/overview=full&geometries=geojson&steps=true/);
+  assert.deepEqual(detailed.body.legs[0].steps[0],{
+    type:'turn',modifier:'left',location:[13.745,100.492],road:'Tha Tian',exit:null
+  });
+  assert.equal(r.legs[0].steps,undefined);
+});
+
+test('navigation matches position to the current leg and advances to the next instruction', async () => {
+  const {prepareGuidance,routePosition,nextManeuver} = await import('../frontend/shared/route-navigation.js');
+  const guidance = prepareGuidance({
+    source:'road',
+    line:[[18,99],[18,99.002],[18.002,99.002]],
+    legs:[{steps:[
+      {type:'depart',location:[18,99]},
+      {type:'turn',modifier:'left',location:[18,99.002]},
+      {type:'arrive',location:[18.002,99.002]}
+    ]}]
+  });
+  const before = routePosition(guidance.path,{lat:18,lon:99.001});
+  assert.ok(before.distance<1 && before.along>100);
+  assert.equal(nextManeuver(guidance,before.along).step.modifier,'left');
+  const after = routePosition(guidance.path,{lat:18.001,lon:99.002});
+  assert.equal(nextManeuver(guidance,after.along).step.type,'arrive');
+  const offRoute = routePosition(guidance.path,{lat:18.001,lon:99.001});
+  assert.ok(offRoute.distance>100);
+  assert.equal(prepareGuidance({source:'estimate'}),null);
 });
 
 /* ---------- server: POST /api/routes and the shared files ---------- */
@@ -117,7 +155,8 @@ test('server serves the shared tools and answers /api/routes', async t => {
     proc.once('exit', code => reject(new Error('server exited ' + code)));
   });
 
-  for (const file of ['map-gestures.js', 'road-route.js', 'travel-cost.js', 'maps-links.js', 'trip-engine.js']) {
+  for (const file of ['map-gestures.js', 'road-route.js', 'travel-cost.js', 'maps-links.js', 'trip-engine.js',
+    'route.html', 'route-map.js', 'route-navigation.js', 'route-map.css']) {
     const res = await fetch(`${base}/${file}`);
     assert.equal(res.status, 200, file);
   }

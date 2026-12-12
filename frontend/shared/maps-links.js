@@ -1,60 +1,77 @@
-/* Traval shared tool — Google Maps links (owner: Tommy)
- * Builds "Navigate" and "See on Google Maps" links. These are plain Google Maps URLs:
- * free, no API key, and they do not fall under the Places API storage rules.
- * Rule: use the place's googlePlaceId when we have it, otherwise our own lat/lon.
- * Loads in the browser as window.TravalLinks and in Node via require().
- */
+/* GoAround links for opening a pin or a route inside the site. */
 (function(global, factory) {
-  const api = factory();
+  const api = factory(global);
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (global) global.TravalLinks = api;
-})(typeof window !== 'undefined' ? window : null, function() {
+})(typeof window !== 'undefined' ? window : null, function(global) {
   'use strict';
 
-  const MAX_WAYPOINTS = 9; // Google Maps URL limit for stops between origin and destination
+  const ROUTE_PATH = '/route.html';
+  const modes = ['driving', 'taxi', 'walking', 'transit'];
+  const maxStops = 100;
+  const coordinate = value => typeof value === 'number' ||
+    (typeof value === 'string' && value.trim() !== '') ? Number(value) : NaN;
+  const normalMode = mode => modes.includes(mode) ? mode : 'driving';
 
-  /** Our travelMode values → Google's travelmode values. */
-  function googleTravelMode(travelMode) {
-    return travelMode === 'walking' ? 'walking' : travelMode === 'transit' ? 'transit' : 'driving';
+  function point(lat, lon, name) {
+    lat = coordinate(lat);
+    lon = coordinate(lon);
+    if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 85 || Math.abs(lon) > 180) return null;
+    return {lat:+lat.toFixed(6), lon:+lon.toFixed(6), name:typeof name === 'string' ? name.trim().slice(0,120) : ''};
   }
 
-  const hasCoords = p => p && Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon));
-  const coords = p => `${Number(p.lat).toFixed(6)},${Number(p.lon).toFixed(6)}`;
-  const label = p => [p && (p.en || p.th), p && (p.locEn || p.locTh)].filter(Boolean).join(', ');
-  const enc = encodeURIComponent;
-
-  /**
-   * Turn-by-turn navigation in Google Maps.
-   * places: one place (destination only, Google starts from the user's position)
-   *         or several (first = origin, last = destination, middle = waypoints, max 9).
-   */
-  function directionsUrl(places, travelMode = 'driving') {
-    const list = (Array.isArray(places) ? places : [places]).filter(p => hasCoords(p) || (p && p.googlePlaceId));
-    if (!list.length) return '';
-    const dest = list[list.length - 1];
-    const params = ['api=1'];
-    if (list.length > 1) params.push('origin=' + enc(hasCoords(list[0]) ? coords(list[0]) : label(list[0])));
-    if (dest.googlePlaceId) {
-      params.push('destination=' + enc(label(dest) || coords(dest)), 'destination_place_id=' + enc(dest.googlePlaceId));
-    } else {
-      params.push('destination=' + enc(coords(dest)));
-    }
-    const middle = list.slice(1, -1).slice(0, MAX_WAYPOINTS);
-    if (middle.length) params.push('waypoints=' + enc(middle.map(p => hasCoords(p) ? coords(p) : label(p)).join('|')));
-    params.push('travelmode=' + googleTravelMode(travelMode));
-    return 'https://www.google.com/maps/dir/?' + params.join('&');
+  function mapUrl(places, mode, pinOnly) {
+    const stops = (Array.isArray(places) ? places : [places])
+      .map(p => p && point(p.lat, p.lon, p.th || p.en)).filter(Boolean).slice(0,maxStops);
+    if (!stops.length) return '';
+    const params = new URLSearchParams({
+      mode:normalMode(mode), stops:JSON.stringify(stops.map(({lat,lon,name}) => [lat,lon,name]))
+    });
+    if (pinOnly) params.set('pin','1');
+    return ROUTE_PATH + '#' + params;
   }
 
-  /** Open the place on Google Maps (its page shows Google's reviews). */
+  function directionsUrl(places, mode) {
+    return mapUrl(places, mode, false);
+  }
+
   function placeUrl(place) {
-    if (!place) return '';
-    const name = label(place);
-    if (place.googlePlaceId) {
-      return `https://www.google.com/maps/search/?api=1&query=${enc(name || coords(place))}&query_place_id=${enc(place.googlePlaceId)}`;
-    }
-    if (name) return `https://www.google.com/maps/search/?api=1&query=${enc(name)}`;
-    return hasCoords(place) ? `https://www.google.com/maps/search/?api=1&query=${enc(coords(place))}` : '';
+    return mapUrl(place, 'driving', true);
   }
 
-  return {MAX_WAYPOINTS, googleTravelMode, directionsUrl, placeUrl};
+  function parseRoute(hash) {
+    if (typeof hash !== 'string' || hash.length > 200000) return null;
+    const params = new URLSearchParams(hash.replace(/^#/,''));
+    try {
+      const rows = JSON.parse(params.get('stops'));
+      if (!Array.isArray(rows) || !rows.length || rows.length > maxStops) return null;
+      const stops = rows.map(row => Array.isArray(row) ? point(...row.slice(0,3)) : null);
+      if (stops.some(stop => !stop)) return null;
+      return {stops, mode:normalMode(params.get('mode')), pinOnly:params.get('pin') === '1'};
+    } catch {
+      return null;
+    }
+  }
+
+  async function open(url) {
+    if (!global || typeof url !== 'string' || !url.startsWith(ROUTE_PATH + '#')) return;
+    const route = parseRoute(url.slice(ROUTE_PATH.length));
+    if (!route) return;
+    try {
+      const {openRoute} = await import('/route-map.js');
+      await openRoute(route);
+    } catch {
+      global.location.assign(url);
+    }
+  }
+
+  if (global) global.document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href^="/route.html#"]');
+    if (!link) return;
+    event.preventDefault();
+    open(link.getAttribute('href'));
+  });
+
+  return {directionsUrl, placeUrl, parseRoute, open};
 });

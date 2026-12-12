@@ -53,7 +53,7 @@
     const pts = (places || []).filter(valid);
     if (pts.length < 2) return null;
     const key = keyOf(pts, travelMode);
-    if (memo.has(key)) return memo.get(key);
+    if (!options.steps && memo.has(key)) return memo.get(key);
     if (travelMode === 'transit') return {...estimate(pts, travelMode), reason: 'no_road_route'};
     const request = options.request || (typeof fetch === 'function' ? fetch : null);
     let result;
@@ -61,7 +61,9 @@
       const res = await request(ENDPOINT, {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({travelMode, points: pts.map(p => ({lat: Number(p.lat), lon: Number(p.lon)}))})
+        signal:options.signal,
+        body: JSON.stringify({travelMode, points: pts.map(p => ({lat: Number(p.lat), lon: Number(p.lon)})),
+          ...(options.steps ? {steps:true} : {})})
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.source !== 'road') throw new Error(data.code || ('HTTP ' + res.status));
@@ -70,7 +72,7 @@
       result = {...estimate(pts, travelMode), reason: String(err && err.message || 'routing_unavailable')};
     }
     if (memo.size > 100) memo.clear();
-    if (result.source === 'road') memo.set(key, result); // never cache a fallback: retry next time
+    if (!options.steps && result.source === 'road') memo.set(key, result);
     return result;
   }
 

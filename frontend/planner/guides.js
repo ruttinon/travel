@@ -158,7 +158,7 @@ function stopHtml(place, slot, g, index) {
     '<p class="meta">' + esc(costText) + '</p>' +
     (status ? '<p class="meta">' + esc(status) + '</p>' : '') +
     (index === 0 ? '' : '<p class="meta">เผื่อเดินทางจากจุดก่อนหน้า ' + esc(g.legMinutes[index - 1]) + ' นาที</p>') +
-    '<p class="actions"><a href="' + esc(placeUrl) + '" target="_blank" rel="noopener noreferrer">เปิดจุดบนแผนที่</a>' + source + '</p></div></li>';
+    '<p class="actions">' + (placeUrl ? '<a href="' + esc(placeUrl) + '">เปิดจุดบนแผนที่</a>' : '') + source + '</p></div></li>';
 }
 
 function renderGuide(g) {
@@ -179,7 +179,7 @@ function renderGuide(g) {
     esc(g.checkedOn) + '</p><p id="share-status" role="status"></p>' +
     '<ol class="stops">' + g.stops.map((place, i) => stopHtml(place, g.schedule[i], g, i)).join('') +
     '</ol>' + (g.available && map && g.schedule.every(stop => stop.arrival !== null) ?
-      '<a class="btn primary" href="' + esc(map) + '" target="_blank" rel="noopener noreferrer">เปิดเส้นทางทั้งหมด</a>' : '');
+      '<a class="btn primary" href="' + esc(map) + '">เปิดเส้นทางทั้งหมด</a>' : '');
   document.getElementById('share-guide').addEventListener('click', async () => {
     const url = new URL(location.href);
     url.searchParams.set('date', g.date);

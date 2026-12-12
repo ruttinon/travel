@@ -74,19 +74,33 @@ function allowClient(address) {
 }
 
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
+const latLon = ([lon,lat]) => [round(lat,6),round(lon,6)];
+
+function routeStep(step) {
+  const maneuver = step?.maneuver;
+  if (!Array.isArray(maneuver?.location) || maneuver.location.length !== 2 ||
+      !maneuver.location.every(Number.isFinite) || typeof maneuver.type !== 'string') return null;
+  return {
+    type:maneuver.type.slice(0,40),
+    modifier:typeof maneuver.modifier === 'string' ? maneuver.modifier.slice(0,40) : '',
+    location:latLon(maneuver.location),
+    road:String(step.name || step.ref || '').slice(0,160),
+    exit:Number.isSafeInteger(maneuver.exit) && maneuver.exit > 0 ? maneuver.exit : null
+  };
+}
 
 /** Ask OSRM for the road route through all points, in order. */
-async function roadRoute(points, travelMode, {fetchImpl = fetch, timeoutMs = TIMEOUT_MS} = {}) {
+async function roadRoute(points, travelMode, {fetchImpl = fetch, timeoutMs = TIMEOUT_MS, steps = false} = {}) {
   const profile = PROFILE_FOR_MODE[travelMode];
   if (!profile) throw new RouteError(422, 'no_road_route', 'No road route for this travel mode');
   const coords = points.map(p => `${p.lon.toFixed(6)},${p.lat.toFixed(6)}`).join(';');
-  const key = profile + '|' + coords;
+  const key = profile + '|' + steps + '|' + coords;
   const cached = cacheGet(key);
   if (cached) return {...cached, travelMode, cached: true};
 
   for (const base of SERVERS[profile]) {
     try {
-      const res = await fetchImpl(`${base}/route/v1/driving/${coords}?overview=simplified&geometries=geojson&steps=false`, {
+      const res = await fetchImpl(`${base}/route/v1/driving/${coords}?overview=${steps?'full':'simplified'}&geometries=geojson&steps=${steps}`, {
         signal: AbortSignal.timeout(timeoutMs),
         headers: {'User-Agent': 'Traval/2.7 (development; road routing)'}
       });
@@ -98,9 +112,13 @@ async function roadRoute(points, travelMode, {fetchImpl = fetch, timeoutMs = TIM
         source: 'road',
         distanceKm: round(r.distance / 1000, 2),
         travelMinutes: round(r.duration / 60, 1),
-        legs: r.legs.map(l => ({distanceKm: round(l.distance / 1000, 2), travelMinutes: round(l.duration / 60, 1)})),
+        legs: r.legs.map(l => ({
+          distanceKm:round(l.distance / 1000,2),
+          travelMinutes:round(l.duration / 60,1),
+          ...(steps ? {steps:(l.steps || []).map(routeStep).filter(Boolean)} : {})
+        })),
         // Team convention: [lat, lon] pairs.
-        line: (r.geometry && r.geometry.coordinates || []).map(([lon, lat]) => [round(lat, 6), round(lon, 6)]),
+        line: (r.geometry && r.geometry.coordinates || []).map(latLon),
         server: new URL(base).host
       };
       cacheSet(key, value);
@@ -112,14 +130,14 @@ async function roadRoute(points, travelMode, {fetchImpl = fetch, timeoutMs = TIM
 
 /**
  * Handle POST /api/routes. Returns {status, body} so server.js can stay a one-line hook.
- * body: {points: [{lat, lon}, …], travelMode}
+ * body: {points: [{lat, lon}, …], travelMode, steps?: boolean}
  */
 async function handleRouteRequest(body, clientAddress, options) {
   try {
     if (!allowClient(clientAddress)) throw new RouteError(429, 'rate_limited', 'Too many route requests; wait a minute');
     const points = parsePoints(body && body.points);
     const travelMode = parseTravelMode(body && body.travelMode);
-    return {status: 200, body: await roadRoute(points, travelMode, options)};
+    return {status: 200, body: await roadRoute(points, travelMode, {...options,steps:body.steps===true})};
   } catch (err) {
     if (err instanceof RouteError) return {status: err.status, body: {error: err.message, code: err.code}};
     return {status: 503, body: {error: 'Road routing is unavailable right now', code: 'routing_unavailable'}};

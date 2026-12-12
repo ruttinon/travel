@@ -5,7 +5,7 @@
  * The page is built only from structured sections (see backend/shop-pages.js) — never from owner HTML.
  * Every text is escaped here and every link is re-checked (https only), so a page cannot run scripts.
  *
- *   TravalShopRender.html({content, place, googleUrl, reviews, mode, imageUrl, lang}) → HTML string
+ *   TravalShopRender.html({content, place, reviews, mode, imageUrl, navigateUrl}) → HTML string
  *     mode: 'public' (hide empty sections, expired promos) | 'preview' (show hints for empty sections)
  *     imageUrl(path) → URL to load a photo (admin preview maps /uploads/x to /api/admin/business-media/x)
  *   TravalShopRender.TEMPLATES / COLORS / SECTION_TYPES / blankSection(type)
@@ -67,7 +67,6 @@
   const ICON = {
     nav: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 21 3l-8 18-2-8-8-2z"/></svg>',
     star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
-    google: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>',
     share: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',
     phone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>',
     link: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
@@ -99,13 +98,11 @@
       </div>
     </header>`);
 
-    // Actions: navigate, our reviews, Google reviews (only when the owner linked a Google listing), share
-    const nav = o.navigateUrl ? safeHttps(o.navigateUrl) : '';
-    const google = o.googleUrl ? safeHttps(o.googleUrl) : '';
+    const nav = typeof o.navigateUrl === 'string' &&
+      (o.navigateUrl.startsWith('/route.html#') || o.navigateUrl === '/#map') ? o.navigateUrl : '';
     parts.push(`<nav class="tsp-actions" aria-label="Shop actions">
-      ${nav ? `<a class="tsp-act primary" data-place-event="direction" href="${esc(nav)}" target="_blank" rel="noopener">${ICON.nav}<span>นำทาง</span></a>` : ''}
+      ${nav ? `<a class="tsp-act primary" data-place-event="direction" href="${esc(nav)}">${ICON.nav}<span>ดูเส้นทาง</span></a>` : ''}
       <a class="tsp-act" href="#tsp-reviews">${ICON.star}<span>รีวิว</span></a>
-      ${google ? `<a class="tsp-act" href="${esc(google)}" target="_blank" rel="noopener" data-google-reviews>${ICON.google}<span>รีวิวบน Google</span></a>` : ''}
       <button class="tsp-act" type="button" data-share>${ICON.share}<span>แชร์</span></button>
     </nav>`);
 
@@ -160,7 +157,6 @@
         : `<p class="tsp-note">ยังไม่มีรีวิวบน GoAround — มาเป็นคนแรกกัน</p>`}
       <div class="tsp-review-actions">
         ${writeUrl ? `<a class="tsp-btn" href="${writeUrl}">เขียนรีวิวใน GoAround</a>` : ''}
-        ${google ? `<a class="tsp-btn ghost" href="${esc(google)}" target="_blank" rel="noopener">ดู / เขียนรีวิวบน Google</a>` : ''}
       </div>
     </section>`);
     parts.push(`<footer class="tsp-foot">หน้าร้านนี้สร้างด้วย GoAround · ข้อมูลจากเจ้าของร้าน ตรวจโดยทีมงาน</footer>`);

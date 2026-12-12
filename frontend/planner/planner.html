@@ -1068,8 +1068,8 @@
           </div>
 
           <div class="budget-footer">
-            <button class="btn-submit" style="padding:10px 18px; font-size:13px;" id="btnGoogleNav" onclick="openGoogleNav()">
-              <span>เปิดนำทางใน Google Maps ↗</span>
+            <button type="button" class="btn-submit" style="padding:10px 18px; font-size:13px;" id="btnTripMap" onclick="openTripMap()" disabled>
+              <span>ดูแผนที่ทั้งทริป</span>
             </button>
           </div>
           <div id="budgetRelief" hidden style="margin-top:14px;">
@@ -1096,7 +1096,7 @@
   <!-- Toast -->
   <div class="toast" id="toastMessage"></div>
 
-  <!-- Tommy: shared map tools (same files as the traveler app) — road routes, one cost formula, Google Maps links -->
+  <!-- Shared route, budget and map tools. -->
   <script src="/trip-engine.js"></script>
   <script src="/travel-cost.js"></script>
   <script src="/maps-links.js"></script>
@@ -1184,11 +1184,11 @@
       }
     }
 
-    // ===== Tommy: the AI plan on screen, with real road routes, one cost formula and Google Maps links =====
+    // Plan rendering uses the same road routes and cost estimates as the traveler app.
     // Uses the shared tools loaded above (same files as the traveler app):
     //   TravalRoute (road-route.js)  → road distance/time per leg from POST /api/routes (falls back to an estimate)
     //   TravalCost  (travel-cost.js) → taxi meter per leg / fuel for own car
-    //   TravalLinks (maps-links.js)  → "navigate in Google Maps" links
+    //   TravalLinks (maps-links.js)  → links to the GoAround map
     // The server's plan shape (POST /api/ai/advisor): {title, days, travelMode, dailyItinerary:[{day, places, legs,
     //   distanceKm, estimatedDriveMinutes, smeRecommendations}], budgetBreakdown:{transport, food, activities, accommodation}}
     const MODE_ICON = { driving: '🚗', taxi: '🚕', walking: '🚶', transit: '🚌' };
@@ -1225,7 +1225,9 @@
         document.getElementById('statStops').textContent = '0';
         document.getElementById('statDistance').textContent = '0';
         document.getElementById('summaryTripSub').textContent = 'ยังไม่มีจุดแวะตามเงื่อนไขที่เลือก';
-        document.getElementById('btnGoogleNav').dataset.url = '';
+        const mapButton = document.getElementById('btnTripMap');
+        mapButton.dataset.url = '';
+        mapButton.disabled = true;
         if (!plan.useSavedBudget) plan.budgetBreakdown = {};
         updatePlanBudget(plan);
         showToast((plan && plan.note) || 'ไม่พบสถานที่สำหรับปลายทางนี้ ลองเปลี่ยนปลายทางหรือจำนวนวัน');
@@ -1257,6 +1259,7 @@
           const status = ({closed:'ปิดในวันที่เลือก', outside_hours:'ไปไม่ทันช่วงเปิด', day_full:'เกินเวลาทริป', unconfirmed:date?'ควรยืนยันเวลาเปิด':'เวลาโดยประมาณ'})[slot.status];
           const isSme = place.isSme || place.category === 'cafe';
           const leg = legs[i];
+          const pinUrl = TravalLinks.placeUrl(place);
           const html = `
             <div class="stop-item">
               <div class="stop-marker">${stopCounter++}</div>
@@ -1268,7 +1271,7 @@
                   <p class="mode-hint">แวะ ${slot.duration} นาที${status ? ' · ' + esc(status) : ''}${place.checkedOn ? ' · ตรวจข้อมูล ' + esc(place.checkedOn) : ''}</p>
                 </div>
                 <div class="stop-actions">
-                  <a href="${esc(TravalLinks.placeUrl(place))}" target="_blank" rel="noopener" title="ดูรีวิวบน Google Maps" style="font-size:12px;color:var(--muted);text-decoration:none;">รีวิว ↗</a>
+                  ${pinUrl ? `<a href="${esc(pinUrl)}" style="font-size:12px;color:var(--muted);text-decoration:none;">ดูหมุดบนแผนที่</a>` : ''}
                   <button type="button" class="stop-edit" data-edit-day="${dayIdx}" data-edit-stop="${i}" aria-label="แก้จุดแวะ ${esc(place.th || place.en)}">แก้จุดแวะ</button>
                 </div>
               </div>
@@ -1303,7 +1306,7 @@
                 <span>${esc(day.title || `วันที่ ${day.day || dayIdx + 1}`)}</span>
               </div>
               <div class="day-meta">${places.length} จุดแวะ · ${kmText(Number(day.distanceKm) || 0)} · เดินทาง ~${minutesText(driveMin)}
-                ${navUrl ? ` · <a href="${esc(navUrl)}" target="_blank" rel="noopener" style="color:var(--forest);font-weight:700;">นำทางวันนี้ใน Google Maps ↗</a>` : ''}</div>
+                ${navUrl ? ` · <a href="${esc(navUrl)}" style="color:var(--forest);font-weight:700;">ดูเส้นทางวันนี้</a>` : ''}</div>
             </div>
             <div class="timeline">
               ${stopsHtml}
@@ -1313,7 +1316,7 @@
       }).join('');
 
       updatePlanBudget(plan);
-      updateGoogleNavButton(plan);
+      updateTripMapButton(plan);
     }
 
     function updatePlanBudget(plan) {
@@ -1335,26 +1338,17 @@
       document.getElementById('otherCostCard').hidden = TravalCost.budgetAmount(b.other) === null;
     }
 
-    /** Main "open in Google Maps" button: the whole trip if Google can take all stops, otherwise day 1. */
-    function updateGoogleNavButton(plan) {
-      const btn = document.getElementById('btnGoogleNav');
-      if (!btn) return;
-      const days = planDays(plan).map((day, index) => {
+    function updateTripMapButton(plan) {
+      const btn = document.getElementById('btnTripMap');
+      const stops = planDays(plan).flatMap((day, index) => {
         const schedule = scheduleForDay(plan, day, index);
         return (day.places || []).filter((place,i) => schedule[i].arrival !== null);
       });
-      const all = days.flat();
-      const fits = all.length <= TravalLinks.MAX_WAYPOINTS + 2;
-      const places = fits ? all : (days[0] || []);
-      btn.dataset.url = places.length ? TravalLinks.directionsUrl(places, planMode(plan)) : '';
-      btn.dataset.note = fits ? '' : 'ทริปนี้มีจุดแวะเกินที่ Google Maps รับได้ในครั้งเดียว — เปิดเส้นทางวันที่ 1 (ใช้ปุ่มของแต่ละวันสำหรับวันอื่น)';
+      btn.dataset.url = TravalLinks.directionsUrl(stops, planMode(plan));
+      btn.disabled = !btn.dataset.url;
     }
-    function openGoogleNav() {
-      const btn = document.getElementById('btnGoogleNav');
-      const url = btn && btn.dataset.url;
-      if (!url) { showToast('สร้างแผนการเดินทางก่อน แล้วจึงเปิดนำทางใน Google Maps'); return; }
-      if (btn.dataset.note) showToast(btn.dataset.note);
-      window.open(url, '_blank', 'noopener');
+    function openTripMap() {
+      TravalLinks.open(document.getElementById('btnTripMap').dataset.url);
     }
 
     /** Ask our server for real road routes, day by day, then redraw with them. */

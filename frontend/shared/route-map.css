@@ -1,0 +1,95 @@
+.goaround-route-overlay,.goaround-route-page {
+  --route-ink:#173b2c;
+  --route-line:#d4e2da;
+  color:#172b23;
+  background:#f6f7f1;
+  font:1rem/1.5 "Leelawadee UI",Tahoma,system-ui,sans-serif;
+  color-scheme:light;
+}
+.goaround-route-overlay {
+  position:fixed;
+  inset:0;
+  width:min(1100px,calc(100% - 40px));
+  max-width:none;
+  max-height:calc(100dvh - 40px);
+  border:0;
+  border-radius:20px;
+  padding:0;
+  margin:auto;
+  overflow:auto;
+}
+.goaround-route-overlay::backdrop {background:#091c16aa}
+.goaround-route-page {margin:0}
+.route-map-header {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));
+  background:#fff;
+  border-bottom:1px solid var(--route-line);
+}
+.route-map-brand {color:var(--route-ink);font-weight:800;text-decoration:none}
+.route-map-header h1 {flex:1;margin:0;font-size:clamp(1.1rem,2.5vw,1.5rem);line-height:1.3;overflow-wrap:anywhere;color:var(--route-ink)}
+.route-map-layout {display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,32%);align-items:start}
+.route-map-canvas {position:relative;height:clamp(300px,68dvh,700px);background:#e1ece6;isolation:isolate}
+.route-map-canvas .tmp-tiles img {max-width:none}
+.route-map-canvas .tmp-zoom {min-width:44px;min-height:44px;color:var(--route-ink)}
+.route-map-overlay {position:absolute;inset:0;pointer-events:none}
+.route-map-overlay svg {width:100%;height:100%;display:block}
+.route-map-overlay polyline {
+  stroke:#2363d0;
+  stroke-width:5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+  filter:drop-shadow(0 0 1.5px white);
+}
+.route-map-overlay .route-map-estimate {stroke-dasharray:8 6}
+.route-map-pin {
+  position:absolute;
+  display:grid;
+  place-items:center;
+  width:28px;
+  height:28px;
+  transform:translate(-50%,-50%);
+  border:2px solid #fff;
+  border-radius:50%;
+  box-shadow:0 2px 5px #15281d55;
+  background:#173e30;
+  color:#fff;
+  font-size:13px;
+  font-weight:800;
+}
+.route-map-origin {width:18px;height:18px;background:#2363d0}
+.route-map-panel {min-width:0;padding:16px;max-height:clamp(300px,68dvh,700px);overflow:auto}
+.route-map-actions {display:flex;gap:8px;flex-wrap:wrap}
+.route-map-actions select,.route-map-button {
+  min-height:44px;
+  padding:6px 12px;
+  border:1px solid var(--route-line);
+  border-radius:10px;
+  background:#fff;
+  color:var(--route-ink);
+  font:inherit;
+}
+.route-map-button {cursor:pointer;font-weight:700}
+.route-map-header .route-map-button {flex-shrink:0}
+.route-map-primary {color:#fff;background:var(--route-ink);border-color:var(--route-ink)}
+.route-guidance {position:relative;padding:10px 16px;background:#173b2c;color:#fff}
+.route-guidance-instruction {margin:0;font-size:clamp(1rem,3vw,1.35rem);font-weight:800;overflow-wrap:anywhere}
+.route-guidance-stop {margin:2px 0 0;font-size:.9rem;overflow-wrap:anywhere}
+.route-guidance-stop:empty {display:none}
+.route-guidance-actions .route-map-button {margin-top:6px;min-height:38px}
+.route-map-status {margin:12px 0;color:#3e5d4e;font-size:.9rem}
+.route-map-status:empty {display:none}
+.route-map-stops {list-style:none;margin:14px 0 0;padding:0}
+.route-map-stop {display:flex;gap:9px;align-items:center;text-align:left;width:100%;min-height:44px;padding:6px;font:inherit;color:var(--route-ink);background:transparent;border:0;border-bottom:1px solid var(--route-line);cursor:pointer;overflow-wrap:anywhere}
+.route-map-number {flex:none;min-width:25px;text-align:center;border-radius:999px;background:#e2eee7;font-size:.85rem;font-weight:700}
+.route-map-button:focus-visible,.route-map-stop:focus-visible,.route-map-actions select:focus-visible {outline:2px solid #2363d0;outline-offset:1px}
+@media (max-width:650px) {
+  .goaround-route-overlay {width:100%;height:100%;max-height:100dvh;border-radius:0}
+  .route-map-header {padding-top:max(8px,env(safe-area-inset-top))}
+  .route-map-layout {display:block}
+  .route-map-canvas {height:clamp(215px,52dvh,520px)}
+  .route-map-panel {max-height:none;overflow:visible;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+}

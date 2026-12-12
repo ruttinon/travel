@@ -166,10 +166,6 @@
         <h3>สีหลัก</h3>
         <div class="se-colors">${R.COLORS.map(x => `<button type="button" class="se-color${c.color === x.id ? ' on' : ''}" data-color="${x.id}" title="${x.th}" aria-label="${x.th}" style="background:${x.swatch}"></button>`).join('')}</div>
       </div>
-      <div class="se-card"><h3>รีวิวบน Google <small>(ไม่บังคับ)</small></h3>
-        <p class="se-small">ถ้าร้านมีหน้าใน Google Maps อยู่แล้ว ใส่ลิงก์ไว้ — หน้าร้านจะมีปุ่ม "รีวิวบน Google" ให้ลูกค้ากดไปอ่าน/เขียนรีวิว ถ้าไม่มีก็เว้นว่างได้ รีวิวใน GoAround ยังแสดงตามปกติ</p>
-        ${field('ลิงก์ Google Maps ของร้าน', 'google.url', c.google && c.google.url, {placeholder: 'https://maps.app.goo.gl/…', help: 'เปิดร้านใน Google Maps → แชร์ → คัดลอกลิงก์'})}
-      </div>
       ${c.sections.map((s, i) => {
         const meta = R.SECTION_TYPES.find(t => t.id === s.type) || {th: s.type};
         return `<div class="se-card se-sec${s.visible === false ? ' off' : ''}">
@@ -215,8 +211,7 @@
     if (!box) return;
     const {place} = cur();
     const c = state.content;
-    const google = c.google && c.google.url ? c.google.url : place.googlePlaceId ? (window.TravalLinks ? TravalLinks.placeUrl(place) : '') : '';
-    box.innerHTML = R.html({content: c, place, googleUrl: google, reviews: [], mode: 'preview', navigateUrl: 'https://www.google.com/maps', writeReviewUrl: '#'});
+    box.innerHTML = R.html({content: c, place, reviews: [], mode: 'preview', navigateUrl: '/#map', writeReviewUrl: '#'});
     box.querySelectorAll('a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
   }
 

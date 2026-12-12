@@ -82,7 +82,7 @@
     wrap.className = 'sp-modal';
     wrap.innerHTML = `<div class="sp-sheet" role="dialog" aria-label="ตัวอย่างหน้าร้าน">
       <div class="sp-head"><b>${esc(data.place.th || data.place.en)}</b><span>${data.live ? 'ฉบับที่ส่งมา (ยังไม่เผยแพร่)' : 'ฉบับแรก — รออนุมัติ'}</span><button type="button" class="sp-close" aria-label="ปิด">✕</button></div>
-      <div class="sp-screen">${R.html({content: data.page.content, place: data.place, googleUrl: data.googleUrl, reviews: [], mode: 'preview', imageUrl: adminImage, navigateUrl: 'https://www.google.com/maps'})}</div></div>`;
+      <div class="sp-screen">${R.html({content: data.page.content, place: data.place, reviews: [], mode: 'preview', imageUrl: adminImage, navigateUrl: '/#map'})}</div></div>`;
     wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('.sp-close')) wrap.remove(); });
     wrap.querySelectorAll('.sp-screen a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
     document.body.appendChild(wrap);

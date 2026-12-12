@@ -19,7 +19,7 @@
     const place = data.place || {};
     document.title = (place.th || place.en || 'ร้านค้า') + ' · GoAround';
     root.innerHTML = TravalShopRender.html({
-      content: data.page.content, place, googleUrl: data.googleUrl, reviews: rev.reviews || [], mode: 'public',
+      content: data.page.content, place, reviews: rev.reviews || [], mode: 'public',
       navigateUrl: window.TravalLinks ? TravalLinks.directionsUrl(place) : '',
       writeReviewUrl: '/#place=' + encodeURIComponent(id)
     });

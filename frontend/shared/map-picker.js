@@ -11,6 +11,7 @@
  *   });
  *   picker.set(lat, lon, zoom?)           // move the pin from code (typed numbers, GPS)
  *   picker.get()                          // {lat, lon, zoom}
+ * A read-only map can supply an overlay and onDraw({left, top, zoom}) instead of a movable pin.
  *
  * Map images: OpenStreetMap raster tiles (same as the traveler map's MAP_TILE_URL). Change TILE_URL here
  * (or pass options.tileUrl) when we move to our own/another tile server. Credit "© OpenStreetMap contributors" is shown.
@@ -51,7 +52,7 @@
 
     el.innerHTML = `
       <div class="tmp-tiles" style="position:absolute;inset:0;"></div>
-      <div class="tmp-pin" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));">📍</div>
+      ${options.readOnly ? '' : '<div class="tmp-pin" aria-hidden="true" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;font-size:30px;line-height:1;filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));">📍</div>'}
       <div style="position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:4px;">
         <button type="button" class="tmp-zoom" data-step="1" aria-label="Zoom in" style="width:30px;height:30px;border-radius:8px;border:1px solid #ccd;background:#fff;font-size:18px;font-weight:700;cursor:pointer;">+</button>
         <button type="button" class="tmp-zoom" data-step="-1" aria-label="Zoom out" style="width:30px;height:30px;border-radius:8px;border:1px solid #ccd;background:#fff;font-size:18px;font-weight:700;cursor:pointer;">−</button>
@@ -67,6 +68,7 @@
     el.style.touchAction = 'none';
     el.style.cursor = 'grab';
     const tilesEl = el.querySelector('.tmp-tiles');
+    if (options.overlay) tilesEl.after(options.overlay);
 
     function draw() {
       const w = el.clientWidth || 300, h = el.clientHeight || 180;
@@ -75,15 +77,32 @@
       const n = Math.pow(2, zoom);
       const x0 = Math.floor(left / TILE), x1 = Math.floor((left + w) / TILE);
       const y0 = Math.max(0, Math.floor(top / TILE)), y1 = Math.min(n - 1, Math.floor((top + h) / TILE));
-      let html = '';
+      const previousTiles = new Map([...tilesEl.children].map(tile=>[tile.dataset.tile,tile]));
+      const added = document.createDocumentFragment();
       for (let ty = y0; ty <= y1; ty++) {
         for (let tx = x0; tx <= x1; tx++) {
-          const wx = ((tx % n) + n) % n;
-          const src = tileUrl.replace('{z}', zoom).replace('{x}', wx).replace('{y}', ty);
-          html += `<img src="${esc(src)}" alt="" draggable="false" style="position:absolute;left:${Math.round(tx * TILE - left)}px;top:${Math.round(ty * TILE - top)}px;width:${TILE}px;height:${TILE}px;user-select:none;pointer-events:none;">`;
+          const key = zoom+'/'+tx+'/'+ty;
+          let tile = previousTiles.get(key);
+          previousTiles.delete(key);
+          if (!tile) {
+            const wx = ((tx % n) + n) % n;
+            tile = document.createElement('img');
+            tile.dataset.tile = key;
+            tile.alt = '';
+            tile.draggable = false;
+            tile.decoding = 'async';
+            tile.style.cssText = 'position:absolute;width:256px;height:256px;max-width:none;user-select:none;pointer-events:none;visibility:hidden';
+            tile.onload = ()=>{tile.style.visibility='visible';};
+            tile.src = tileUrl.replace('{z}',zoom).replace('{x}',wx).replace('{y}',ty);
+            added.append(tile);
+          }
+          tile.style.left = Math.round(tx*TILE-left)+'px';
+          tile.style.top = Math.round(ty*TILE-top)+'px';
         }
       }
-      tilesEl.innerHTML = html;
+      for (const tile of previousTiles.values()) tile.remove();
+      tilesEl.append(added);
+      options.onDraw?.({left,top,zoom});
     }
     function changed() { if (typeof options.onChange === 'function') options.onChange(round6(lat), round6(lon)); }
     function setZoom(z) { zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, z)); draw(); }
@@ -128,7 +147,7 @@
       el.style.cursor = 'grab';
       if (pinch) { if (pointers.size < 2) { pinch = null; changed(); } return; }
       if (!drag) return;
-      if (!drag.moved && e.type === 'pointerup') {
+      if (!options.readOnly && !drag.moved && e.type === 'pointerup') {
         // tap / click: move the pin to that spot
         const r = el.getBoundingClientRect();
         const c = toPx(lat, lon, zoom);
@@ -177,7 +196,8 @@
       });
     }
 
-    if (typeof ResizeObserver === 'function') new ResizeObserver(draw).observe(el);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(draw) : null;
+    observer?.observe(el);
     draw();
 
     return {
@@ -189,7 +209,8 @@
         draw();
         return true;
       },
-      get() { return { lat: round6(lat), lon: round6(lon), zoom }; }
+      get() { return { lat: round6(lat), lon: round6(lon), zoom }; },
+      disconnect() { observer?.disconnect(); }
     };
   }
 
