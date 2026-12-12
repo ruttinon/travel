@@ -202,6 +202,7 @@
       font-weight: 700;
       color: var(--forest);
     }
+    .field-wrap[hidden] { display: none; }
     .field-wrap input, .field-wrap select {
       padding: 12px 14px;
       border: 1px solid var(--line);
@@ -421,8 +422,36 @@
     .stop-actions {
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
+    .stop-edit, .stop-choice {
+      font: inherit;
+      font-size: 13px;
+      color: var(--forest);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 12px;
+      cursor: pointer;
+    }
+    #stopEditor {
+      margin: auto;
+      width: min(440px, calc(100% - 32px));
+      max-height: 85vh;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--paper);
+      color: var(--forest);
+    }
+    #stopEditor::backdrop { background: rgb(23 43 35 / 55%); }
+    .stop-editor-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    #stopChoices { display: grid; gap: 6px; margin: 12px 0; }
+    .stop-choice { display: flex; gap: 10px; justify-content: space-between; text-align: left; }
+    .stop-choice small { flex-shrink: 0; color: var(--muted); }
+    #removeStop { color: #B91C1C; }
     .drag-handle {
       cursor: grab;
       color: #A6B4A8;
@@ -503,6 +532,15 @@
       border-radius: 24px;
       padding: 30px;
     }
+    .budget-summary, .budget-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .budget-summary strong { display: block; font-size: 20px; }
+    .budget-footer { padding-top: 14px; border-top: 1px solid var(--line); }
     .budget-bars-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -526,6 +564,7 @@
       font-size: 12px;
       color: var(--muted);
     }
+    .budget-card[hidden] { display: none; }
     
     .budget-meter {
       height: 12px;
@@ -588,6 +627,7 @@
       .stop-card { flex-wrap: wrap; }
       .sme-stopover-box { flex-direction: column; align-items: flex-start; gap: 10px; }
       .budget-bars-grid { grid-template-columns: 1fr 1fr; }
+      .budget-module { padding: 20px; }
       .day-header { flex-direction: column; align-items: flex-start; gap: 6px; }
     }
     /* Tommy (UX pass 2026-11-06) */
@@ -709,6 +749,17 @@
 
           <div class="field-row">
             <div class="field-wrap">
+              <label for="travelersInput">จำนวนคนเดินทาง</label>
+              <input id="travelersInput" type="number" min="1" max="20" step="1" value="1" required inputmode="numeric">
+            </div>
+            <div class="field-wrap" id="vehiclesField">
+              <label for="vehiclesInput">จำนวนรถ</label>
+              <input id="vehiclesInput" type="number" min="1" max="1" step="1" value="1" required inputmode="numeric">
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field-wrap">
               <label for="travelStyle">สไตล์เที่ยว (Style)</label>
               <select id="travelStyle">
                 <option value="all" selected>ทุกรูปแบบ</option>
@@ -729,8 +780,10 @@
           </div>
 
           <div class="field-wrap">
-            <label for="budgetLimit">งบประมาณรวมที่ตั้งไว้ (Budget THB)</label>
-            <input type="number" id="budgetLimit" value="10000" step="500" oninput="updateBudgetCalc()">
+            <label for="budgetLimit">งบที่ตั้งไว้ทั้งทริป (<span id="budgetUnit">บาท</span>)</label>
+            <input type="number" id="budgetLimit" min="0" max="100000000" step="0.01" inputmode="decimal"
+              placeholder="เช่น 5,000" aria-describedby="budgetHelp" oninput="updateBudgetCalc()">
+            <small id="budgetHelp" class="mode-hint">ใส่งบรวมของทุกคนในทริป หรือเว้นว่างเพื่อดูเฉพาะค่าใช้จ่ายประมาณการ</small>
           </div>
 
           <button type="button" class="btn-submit" id="btnGenerateAi" onclick="generateAiPlan()" style="background:linear-gradient(135deg, #172B23, #234436);color:#fff;border-radius:12px;padding:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;margin-top:6px;">
@@ -787,14 +840,16 @@
         </div>
 
         <!-- Action Button -->
-        <button class="btn-submit" onclick="savePlan()">
+        <button type="button" class="btn-submit" id="savePlanButton" onclick="savePlan()">
           <span>บันทึกทริปนี้</span>
           <span>↗</span>
         </button>
+        <a id="tripTeamLink" class="btn-submit" style="text-decoration:none;" hidden>ชวนเพื่อนจัดทริป ↗</a>
 
         <details id="tripShare" hidden style="padding:12px 0;border-top:1px solid var(--line);">
           <summary>แชร์หรือดาวน์โหลดทริป</summary>
           <p style="margin:8px 0;">คนที่มีลิงก์จะเห็นชื่อทริป วันที่ และจุดแวะเป็นเวลา 30 วัน คุณปิดลิงก์ได้ทุกเมื่อ</p>
+          <label style="display:block;margin-bottom:8px;"><input type="checkbox" id="includeTripBudget"> แสดงงบที่บันทึกในลิงก์ใหม่</label>
           <div style="display:flex;flex-wrap:wrap;gap:8px;">
             <button type="button" id="createTripShare" class="btn-submit">สร้างลิงก์แชร์</button>
             <button type="button" id="removeTripShare" class="btn-submit" hidden>ปิดลิงก์เดิม</button>
@@ -808,6 +863,7 @@
         <div id="savedPlansBox" style="border-top:1px solid var(--line);padding-top:14px;">
           <div style="font-size:13px;font-weight:700;color:var(--forest);margin-bottom:8px;">ทริปที่บันทึกไว้ (My Trips)</div>
           <div id="savedPlansList" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted);">กำลังโหลด…</div>
+          <p class="mode-hint"><a href="/trip-team.html">ดูห้องจัดทริปของฉัน</a></p>
         </div>
 
       </aside>
@@ -962,48 +1018,52 @@
 
         <!-- ================= BUDGET BREAKDOWN TRACKER ================= -->
         <div class="budget-module">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="font-size:22px; font-weight:800; color:var(--forest);margin-bottom:12px;">งบทั้งทริป</h3>
+          <div class="budget-summary">
             <div>
-              <span class="overline">BUDGET ESTIMATOR</span>
-              <h3 style="font-size:22px; font-weight:800; color:var(--forest);">สรุปการประเมินค่าใช้จ่าย (Trip Budget)</h3>
+              <span style="font-size:12px; color:var(--muted);">งบที่ตั้งไว้</span>
+              <strong id="budgetTarget">—</strong>
             </div>
-            <div style="text-align:right;">
-              <span style="font-size:12px; color:var(--muted);">งบคงเหลือจากเป้าหมาย</span>
-              <strong style="font-size:22px; color:#15803D; display:block;" id="budgetRemaining">2,600 บาท</strong>
+            <div>
+              <span style="font-size:12px; color:var(--muted);">ค่าใช้จ่ายโดยประมาณ</span>
+              <strong id="totalCost">—</strong>
+              <span class="mode-hint" id="costPerPerson" hidden></span>
             </div>
+            <strong id="budgetRemaining" aria-live="polite"></strong>
           </div>
 
           <!-- Progress Meter -->
           <div class="budget-meter">
-            <div class="meter-fuel" id="meterFuel" style="width: 18%;" title="ค่าน้ำมัน 18%"></div>
-            <div class="meter-stay" id="meterStay" style="width: 42%;" title="ค่าที่พัก 42%"></div>
-            <div class="meter-food" id="meterFood" style="width: 28%;" title="ค่าอาหาร 28%"></div>
-            <div class="meter-activity" id="meterEntry" style="width: 12%;" title="ค่าเข้าชม 12%"></div>
+            <div class="meter-fuel" id="meterFuel" title="ค่าเดินทาง"></div>
+            <div class="meter-stay" id="meterStay" title="ค่าที่พัก"></div>
+            <div class="meter-food" id="meterFood" title="ค่าอาหาร"></div>
+            <div class="meter-activity" id="meterEntry" title="ค่าเข้าชม"></div>
           </div>
 
           <div class="budget-bars-grid">
             <div class="budget-card">
               <small>🚗 ค่าน้ำมัน/เดินทาง</small>
-              <strong id="costFuel">1,350 ฿</strong>
+              <strong id="costFuel">—</strong>
             </div>
             <div class="budget-card">
               <small>🏡 ค่าที่พัก (ต่อทริป)</small>
-              <strong id="costStay">3,200 ฿</strong>
+              <strong id="costStay">—</strong>
             </div>
             <div class="budget-card">
               <small>🍲 ค่าอาหาร & คาเฟ่ SME</small>
-              <strong id="costFood">2,100 ฿</strong>
+              <strong id="costFood">—</strong>
             </div>
             <div class="budget-card">
               <small>🎟️ ค่าเข้าชมสถานที่</small>
-              <strong id="costEntry">750 ฿</strong>
+              <strong id="costEntry">—</strong>
+            </div>
+            <div class="budget-card" id="otherCostCard" hidden>
+              <small>ค่าใช้จ่ายอื่น</small>
+              <strong id="costOther">—</strong>
             </div>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; padding-top:14px; border-top:1px solid var(--line);">
-            <span style="font-size:13px; color:var(--muted);">
-              รวมค่าใช้จ่ายโดยประมาณทั้งทริป: <strong style="color:var(--forest); font-size:16px;" id="totalCost">7,400 บาท</strong>
-            </span>
+          <div class="budget-footer">
             <button class="btn-submit" style="padding:10px 18px; font-size:13px;" id="btnGoogleNav" onclick="openGoogleNav()">
               <span>เปิดนำทางใน Google Maps ↗</span>
             </button>
@@ -1014,6 +1074,16 @@
 
     </div>
   </main>
+
+  <dialog id="stopEditor" aria-labelledby="stopEditorTitle">
+    <form method="dialog" class="stop-editor-header">
+      <h2 id="stopEditorTitle">แก้จุดแวะ</h2>
+      <button class="stop-edit" autofocus>ปิด</button>
+    </form>
+    <p class="mode-hint" id="stopEditorPlace"></p>
+    <div id="stopChoices" aria-live="polite"></div>
+    <button type="button" class="stop-edit" id="removeStop">ลบจุดแวะนี้</button>
+  </dialog>
 
   <!-- Toast -->
   <div class="toast" id="toastMessage"></div>
@@ -1075,10 +1145,10 @@
     }
 
     async function generateAiPlan() {
+      if (!budgetInput.reportValidity() || !travelersInput.reportValidity() || !vehiclesInput.reportValidity()) return;
       const destination = document.getElementById('destinationSelect').value;
       const days = parseInt(document.getElementById('daysSelect').value, 10) || 2;
-      const travelMode = document.getElementById('transportSelect').value;
-      const budget = parseFloat(document.getElementById('budgetLimit').value) || 8000;
+      const budget = readBudget();
       const style = document.getElementById('travelStyle').value;
       const pace = document.getElementById('travelPace').value;
       const btn = document.getElementById('btnGenerateAi');
@@ -1091,7 +1161,7 @@
         const res = await fetch('/api/ai/advisor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ destination, destinationName: destinationLabel(), days, budget, travelMode, style, pace, startDate: document.getElementById('departureDate').value, mustVisit: importedPlaceIds() }) // Tommy: keep places picked in the app
+          body: JSON.stringify({ destination, destinationName: destinationLabel(), days, budget, ...travelSettings(), style, pace, startDate: document.getElementById('departureDate').value, mustVisit: importedPlaceIds(), guide:new URLSearchParams(location.search).get('guide') })
         });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to generate itinerary');
@@ -1147,15 +1217,17 @@
         document.getElementById('statDistance').textContent = '0';
         document.getElementById('summaryTripSub').textContent = 'ยังไม่มีจุดแวะตามเงื่อนไขที่เลือก';
         document.getElementById('btnGoogleNav').dataset.url = '';
+        if (!plan.useSavedBudget) plan.budgetBreakdown = {};
+        updatePlanBudget(plan);
         showToast((plan && plan.note) || 'ไม่พบสถานที่สำหรับปลายทางนี้ ลองเปลี่ยนปลายทางหรือจำนวนวัน');
         return;
       }
       const mode = planMode(plan);
       const title = plan.title || 'ทริปท่องเที่ยวส่วนบุคคล';
-      document.getElementById('tripNameInput').value = title;
       document.getElementById('summaryTripTitle').textContent = title;
 
       const totalStops = days.reduce((n, d) => n + (d.places || []).length, 0);
+      const placedIds = new Set(allPlanPlaces(plan).map(place => place.id));
       const totalKm = days.reduce((n, d) => n + (Number(d.distanceKm) || 0), 0);
       const anyEstimate = days.some(d => d.routeSource !== 'road' && (d.places || []).length > 1);
       document.getElementById('statDays').textContent = plan.days || days.length;
@@ -1188,6 +1260,7 @@
                 </div>
                 <div class="stop-actions">
                   <a href="${esc(TravalLinks.placeUrl(place))}" target="_blank" rel="noopener" title="ดูรีวิวบน Google Maps" style="font-size:12px;color:var(--muted);text-decoration:none;">รีวิว ↗</a>
+                  <button type="button" class="stop-edit" data-edit-day="${dayIdx}" data-edit-stop="${i}" aria-label="แก้จุดแวะ ${esc(place.th || place.en)}">แก้จุดแวะ</button>
                 </div>
               </div>
             </div>
@@ -1199,7 +1272,7 @@
           return html;
         }).join('');
 
-        const sme = (day.smeRecommendations || []).find(r => r && r.place && !places.some(p => p.id === r.place.id));
+        const sme = (day.smeRecommendations || []).find(r => r?.place && !placedIds.has(r.place.id));
         const smeHtml = sme ? `
             <div class="sme-stopover-box">
               <div>
@@ -1234,39 +1307,22 @@
       updateGoogleNavButton(plan);
     }
 
-    /** Transport from the shared formula on the current legs; food/stay/entry from the server's plan. */
     function updatePlanBudget(plan) {
-      const mode = planMode(plan);
-      const b = plan.budgetBreakdown || {};
-      const legs = planDays(plan).flatMap(d => d.legs || []);
-      const cost = TravalCost.tripCost(legs, routeMode(mode));
-      let fuel;
-      if (mode === 'taxi' && cost.taxi) fuel = Math.round((cost.taxi.min + cost.taxi.max) / 2);
-      else if (mode === 'driving') fuel = cost.fuel;
-      else if (mode === 'walking') fuel = 0;
-      else fuel = Number(b.transport) || 0; // transit: the server's per-day estimate
-      const stay = Number(b.accommodation ?? b.stay) || 0;
-      const food = Number(b.food) || 0;
-      const entry = Number(b.activities) || 0;
-      const total = fuel + stay + food + entry;
-      plan.budgetBreakdown = { ...b, transport: fuel, totalEstimated: total };
-
-      document.getElementById('costFuel').textContent = fuel.toLocaleString() + ' ฿';
-      document.getElementById('costStay').textContent = stay.toLocaleString() + ' ฿';
-      document.getElementById('costFood').textContent = food.toLocaleString() + ' ฿';
-      document.getElementById('costEntry').textContent = entry.toLocaleString() + ' ฿';
-      document.getElementById('totalCost').textContent = total.toLocaleString() + ' บาท';
-      const limit = parseFloat(document.getElementById('budgetLimit').value) || 10000;
-      const rem = limit - total;
-      const remEl = document.getElementById('budgetRemaining');
-      remEl.textContent = rem.toLocaleString() + ' บาท';
-      remEl.style.color = rem >= 0 ? '#15803D' : '#DC2626';
-      if (total > 0) {
-        document.getElementById('meterFuel').style.width = Math.round((fuel / total) * 100) + '%';
-        document.getElementById('meterStay').style.width = Math.round((stay / total) * 100) + '%';
-        document.getElementById('meterFood').style.width = Math.round((food / total) * 100) + '%';
-        document.getElementById('meterEntry').style.width = Math.round((entry / total) * 100) + '%';
+      const b = plan.budgetBreakdown ||= {};
+      const places = allPlanPlaces(plan);
+      if (!plan.useSavedBudget && (!plan.currency || plan.currency === 'THB') && places.length) {
+        const legs = planDays(plan).flatMap(d => d.legs || []);
+        const {days, travelers, vehicles, travelMode} = plan;
+        Object.assign(b, TravalCost.estimateBudget({days, travelers, vehicles, travelMode, legs, places}));
       }
+      const {estimated} = updateBudgetCalc();
+      for (const [key, value] of [['Fuel',b.transport ?? b.fuel],['Stay',b.accommodation ?? b.stay],['Food',b.food],['Entry',b.activities],['Other',b.other]]) {
+        const amount = TravalCost.budgetAmount(value);
+        document.getElementById('cost' + key).textContent = formatBudget(amount);
+        const meter = document.getElementById('meter' + key);
+        if (meter) meter.style.width = estimated > 0 ? ((amount ?? 0) / estimated * 100) + '%' : '0%';
+      }
+      document.getElementById('otherCostCard').hidden = TravalCost.budgetAmount(b.other) === null;
     }
 
     /** Main "open in Google Maps" button: the whole trip if Google can take all stops, otherwise day 1. */
@@ -1308,14 +1364,46 @@
       if (run === planRouteRun && plan === currentPlanData) renderGeneratedPlan(plan);
     }
 
-    function showPlan(plan, savedId) {
-      currentSavedId = savedId || null; // Which saved trip is on screen (null = new plan).
+    function showPlan(plan, savedTrip) {
+      currentSavedId = savedTrip?.id || null;
+      savedBudget = savedTrip ? TravalCost.budgetSummary(savedTrip.budget, savedTrip.budgetBreakdown, savedTrip.travelers) : null;
+      plan.budgetRevision = 0;
+      shareBudget.checked = false;
       refreshTripShare();
       const sampleNote = document.getElementById('samplePlanNote'); if (sampleNote) sampleNote.remove(); // Tommy (UX pass)
       if (plan && plan.note) showToast(plan.note);
       currentPlanData = plan;
+      travelersInput.value = plan.travelers;
+      vehiclesInput.value = plan.vehicles;
+      transportSelect.value = plan.travelMode;
+      syncVehicleInput();
+      document.getElementById('tripNameInput').value = plan.title || 'ทริปท่องเที่ยวส่วนบุคคล';
+      document.getElementById('budgetUnit').textContent = budgetUnit();
       renderPlanPool(plan);
       planDays(plan).forEach(d => { d.routeSource = 'estimate'; });
+      renderGeneratedPlan(plan);
+      routePlan(plan);
+    }
+
+    function estimateDayRoute(plan, day) {
+      const route = TravalRoute.estimate(day.places, routeMode(planMode(plan)));
+      day.legs = route.legs;
+      day.distanceKm = route.distanceKm;
+      day.routeSource = 'estimate';
+    }
+
+    function invalidatePlanBudget(plan) {
+      plan.useSavedBudget = false;
+      plan.budgetRevision += 1;
+    }
+
+    function updateDayStops(plan, dayIdx, places) {
+      const day = planDays(plan)[dayIdx];
+      day.places = places;
+      if (Array.isArray(plan.groups)) plan.groups[dayIdx] = places.map(p => p.id);
+      estimateDayRoute(plan, day);
+      invalidatePlanBudget(plan);
+      renderPlanPool(plan);
       renderGeneratedPlan(plan);
       routePlan(plan);
     }
@@ -1325,25 +1413,83 @@
       const plan = currentPlanData;
       const day = planDays(plan)[dayIdx];
       if (!day) return;
-      const places = day.places || [];
-      const sme = (day.smeRecommendations || []).find(r => r && r.place && !places.some(p => p.id === r.place.id));
+      const places = [...day.places];
+      const placedIds = new Set(allPlanPlaces(plan).map(place => place.id));
+      const sme = (day.smeRecommendations || []).find(r => r?.place && !placedIds.has(r.place.id));
       if (!sme) return;
+      if (places.length >= 15 || placedIds.size >= 30) {
+        showToast('ทริปนี้มีจุดแวะเต็มแล้ว ลบจุดแวะก่อนเพิ่มร้าน');
+        return;
+      }
       const at = places.findIndex(p => p.id === sme.nearestStopId);
       places.splice(at >= 0 ? at + 1 : places.length, 0, sme.place);
-      day.places = places;
       day.smeRecommendations = (day.smeRecommendations || []).filter(r => r !== sme);
-      if (Array.isArray(plan.groups)) plan.groups[dayIdx] = places.map(p => p.id);
-      // Straight-line legs right away, road legs when the server answers.
-      day.legs = TravalRoute.estimate(places, routeMode(planMode(plan))).legs;
-      day.distanceKm = Math.round(day.legs.reduce((n, l) => n + l.distanceKm, 0) * 10) / 10;
-      day.routeSource = 'estimate';
-      renderGeneratedPlan(plan);
-      routePlan(plan);
+      updateDayStops(plan, dayIdx, places);
       showToast(`เพิ่ม "${sme.place.th || sme.place.en}" ลงในไทม์ไลน์สำเร็จ!`);
     }
 
+    const stopEditor = document.getElementById('stopEditor');
+    const stopChoices = document.getElementById('stopChoices');
+    const removeStopButton = document.getElementById('removeStop');
+    let stopEditorRun = 0;
+
+    async function editStop(dayIdx, stopIdx) {
+      const plan = currentPlanData;
+      const day = planDays(plan)[dayIdx];
+      const stop = day?.places[stopIdx];
+      if (!stop) return;
+      const run = ++stopEditorRun;
+      const placedIds = new Set(allPlanPlaces(plan).map(place => place.id));
+      document.getElementById('stopEditorPlace').textContent = stop.th || stop.en;
+      stopChoices.textContent = 'กำลังหาจุดแวะใกล้เคียง…';
+      removeStopButton.disabled = placedIds.size < 2;
+      const apply = (replacement) => {
+        if (currentPlanData !== plan || day.places[stopIdx] !== stop) return;
+        const places = [...day.places];
+        places.splice(stopIdx, 1, ...(replacement ? [replacement] : []));
+        stopEditor.close();
+        updateDayStops(plan, dayIdx, places);
+        showToast(replacement ? 'เปลี่ยนจุดแวะและอัปเดตงบแล้ว' : 'ลบจุดแวะและอัปเดตงบแล้ว');
+      };
+      removeStopButton.onclick = () => apply(null);
+      stopEditor.showModal();
+
+      const params = new URLSearchParams({lat:stop.lat,lon:stop.lon,radiusKm:planMode(plan) === 'walking' ? '2' : '20',includeOsm:'1'});
+      try {
+        const response = await fetch('/api/places/nearby?' + params);
+        if (!response.ok) throw new Error('Could not load nearby places');
+        const data = await response.json();
+        if (!stopEditor.open || run !== stopEditorRun || currentPlanData !== plan) return;
+        const date = GoAroundSchedule.addDays(plan.startDate, dayIdx);
+        const weekday = GoAroundSchedule.weekday(date);
+        const candidates = (data.places || []).filter(place => !placedIds.has(place.id) &&
+          !['fuel','stay'].includes(place.category) &&
+          (weekday === null || GoAroundSchedule.windowsFor(place.openingHours, weekday)?.length !== 0)).slice(0,8);
+        stopChoices.textContent = candidates.length ? '' : 'ยังไม่มีจุดแวะใกล้เคียงให้เปลี่ยนในวันนี้';
+        for (const place of candidates) {
+          const choice = document.createElement('button');
+          choice.type = 'button';
+          choice.className = 'stop-choice';
+          choice.textContent = place.th || place.en;
+          const distance = document.createElement('small');
+          distance.textContent = kmText(place.distanceKm);
+          choice.append(distance);
+          choice.addEventListener('click', () => apply(place));
+          stopChoices.append(choice);
+        }
+      } catch {
+        if (stopEditor.open && run === stopEditorRun) stopChoices.textContent = 'โหลดจุดแวะใกล้เคียงไม่สำเร็จ ลองเปิดใหม่อีกครั้ง';
+      }
+    }
+
+    document.getElementById('timelineDaysWrapper').addEventListener('click', event => {
+      const button = event.target.closest('[data-edit-stop]');
+      if (button) editStop(Number(button.dataset.editDay), Number(button.dataset.editStop));
+    });
+
     // ----- Tommy (2026-11-06): saved trips list + the real "places in this plan" list -----
     let currentSavedId = null;
+    let savedBudget = null;
     let placeIndexCache = null;
     async function placeIndex() {
       if (placeIndexCache) return placeIndexCache;
@@ -1367,6 +1513,8 @@
             </div>`).join('');
     }
     const tripShare = document.getElementById('tripShare');
+    const tripTeamLink = document.getElementById('tripTeamLink');
+    const shareBudget = document.getElementById('includeTripBudget');
     const shareUrl = document.getElementById('tripShareUrl');
     const shareStatus = document.getElementById('tripShareStatus');
     const shareCreate = document.getElementById('createTripShare');
@@ -1376,12 +1524,17 @@
       shareRemove.hidden = !state.active;
       shareCreate.textContent = state.active ? 'สร้างลิงก์ใหม่' : 'สร้างลิงก์แชร์';
       shareStatus.textContent = state.active
-        ? 'ลิงก์ใช้ได้ถึง ' + new Date(state.expiresAt).toLocaleDateString('th-TH')
+        ? 'ลิงก์ใช้ได้ถึง ' + new Date(state.expiresAt).toLocaleDateString('th-TH') + (state.includeBudget ? ' · แสดงงบทริป' : '')
         : '';
     }
 
-    async function shareRequest(id, method) {
-      const response = await fetch('/api/me/itineraries/' + id + '/share', {method, cache:'no-store'});
+    async function shareRequest(id, method, includeBudget) {
+      const options = {method, cache:'no-store'};
+      if (method === 'POST') {
+        options.headers = {'Content-Type':'application/json'};
+        options.body = JSON.stringify({includeBudget});
+      }
+      const response = await fetch('/api/me/itineraries/' + id + '/share', options);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'จัดการลิงก์ไม่สำเร็จ');
       return data;
@@ -1390,6 +1543,8 @@
     async function refreshTripShare() {
       const id = currentSavedId;
       tripShare.hidden = !id;
+      tripTeamLink.hidden = !id;
+      if (id) tripTeamLink.href = '/trip-team.html?' + new URLSearchParams({trip:id});
       shareUrl.hidden = true;
       shareUrl.value = '';
       shareCreate.disabled = shareRemove.disabled = !!id;
@@ -1408,10 +1563,19 @@
     async function changeTripShare(method) {
       const id = currentSavedId;
       if (!id) return;
+      const includeBudget = method === 'POST' && shareBudget.checked;
+      if (includeBudget) {
+        if (!budgetInput.reportValidity()) return;
+        const {target, estimated, perPerson} = TravalCost.budgetSummary(readBudget(), currentPlanData.budgetBreakdown, currentPlanData.travelers);
+        if (!currentPlanData.useSavedBudget || target !== savedBudget?.target || estimated !== savedBudget?.estimated || perPerson !== savedBudget?.perPerson) {
+          shareStatus.textContent = 'บันทึกงบล่าสุดก่อนสร้างลิงก์';
+          return;
+        }
+      }
       if (method === 'POST' && !shareRemove.hidden && !confirm('สร้างลิงก์ใหม่และปิดลิงก์เดิมใช่ไหม?')) return;
       shareCreate.disabled = shareRemove.disabled = true;
       try {
-        const data = await shareRequest(id,method);
+        const data = await shareRequest(id,method,includeBudget);
         if (currentSavedId !== id) return;
         renderShareState(data);
         shareUrl.hidden = !data.url;
@@ -1481,13 +1645,16 @@
         }
         const plan = {
           title: t.title, days: t.days, travelMode: t.travelMode, hoursPerDay: t.hoursPerDay, startDate: t.startDate,
+          currency: t.currency, travelers: t.travelers, vehicles: t.vehicles, useSavedBudget: true,
+          savedUpdatedAt: t.updatedAt,
           budgetBreakdown: t.budgetBreakdown || {},
           dailyItinerary: (t.groups || []).map((ids, i) => ({ day: i + 1, places: ids.map(x => visiblePlaces.get(x)).filter(Boolean), smeRecommendations: [] }))
         };
-        planDays(plan).forEach(d => { d.legs = TravalRoute.estimate(d.places, routeMode(plan.travelMode)).legs; d.distanceKm = Math.round(d.legs.reduce((n, l) => n + l.distanceKm, 0) * 10) / 10; });
+        planDays(plan).forEach(day => estimateDayRoute(plan, day));
         setMode('auto');
         document.getElementById('departureDate').value = t.startDate || '';
-        showPlan(plan, t.id);
+        budgetInput.value = t.budget ?? '';
+        showPlan(plan, t);
         showToast(`เปิดทริป "${t.title}" แล้ว`);
       } catch (e) { showToast('เปิดทริปไม่สำเร็จ: ' + e.message); }
     }
@@ -1497,6 +1664,7 @@
       if (res.ok) {
         if (currentSavedId === id) {
           currentSavedId = null;
+          savedBudget = null;
           refreshTripShare();
         }
         showToast('ลบทริปแล้ว');
@@ -1570,17 +1738,89 @@
       }
     }
 
+    const budgetInput = document.getElementById('budgetLimit');
+    const transportSelect = document.getElementById('transportSelect');
+    const travelersInput = document.getElementById('travelersInput');
+    const vehiclesInput = document.getElementById('vehiclesInput');
+    const vehiclesField = document.getElementById('vehiclesField');
+    const savePlanButton = document.getElementById('savePlanButton');
+
+    function syncVehicleInput() {
+      const driving = transportSelect.value === 'driving';
+      vehiclesInput.disabled = !driving;
+      vehiclesField.hidden = !driving;
+      if (travelersInput.validity.valid) {
+        vehiclesInput.max = travelersInput.value;
+        if (vehiclesInput.valueAsNumber > travelersInput.valueAsNumber) vehiclesInput.value = travelersInput.value;
+      }
+    }
+
+    function travelSettings() {
+      return {
+        travelMode: transportSelect.value,
+        travelers: travelersInput.valueAsNumber,
+        vehicles: vehiclesInput.disabled ? 1 : vehiclesInput.valueAsNumber
+      };
+    }
+
+    function applyTravelSettings() {
+      syncVehicleInput();
+      const plan = currentPlanData;
+      if (!plan || !travelersInput.validity.valid || !vehiclesInput.validity.valid) return;
+      const settings = travelSettings();
+      const modeChanged = plan.travelMode !== settings.travelMode;
+      if (!modeChanged && plan.travelers === settings.travelers && plan.vehicles === settings.vehicles) return;
+      Object.assign(plan, settings);
+      invalidatePlanBudget(plan);
+      if (modeChanged) {
+        planDays(plan).forEach(day => estimateDayRoute(plan, day));
+        renderGeneratedPlan(plan);
+        routePlan(plan);
+      } else {
+        updatePlanBudget(plan);
+      }
+    }
+
+    transportSelect.addEventListener('change', applyTravelSettings);
+    travelersInput.addEventListener('input', applyTravelSettings);
+    vehiclesInput.addEventListener('input', applyTravelSettings);
+
+    function readBudget() {
+      return budgetInput.validity.valid ? TravalCost.budgetAmount(budgetInput.value) : null;
+    }
+
+    function budgetUnit() {
+      const currency = currentPlanData?.currency || 'THB';
+      return currency === 'THB' ? 'บาท' : currency;
+    }
+
+    function formatBudget(amount) {
+      return amount === null ? '—' : amount.toLocaleString('th-TH', {maximumFractionDigits:2}) + ' ' + budgetUnit();
+    }
+
     function updateBudgetCalc() {
-      const limit = parseFloat(document.getElementById('budgetLimit').value) || 10000;
-      const totalCost = parseFloat(document.getElementById('totalCost').textContent.replace(/[^\d.-]/g, '')) || 7400;
-      const rem = limit - totalCost;
+      const travelers = currentPlanData?.travelers || 1;
+      const summary = TravalCost.budgetSummary(readBudget(), currentPlanData?.budgetBreakdown, travelers);
+      const {target, estimated, remaining, perPerson} = summary;
+      document.getElementById('budgetTarget').textContent = formatBudget(target);
+      document.getElementById('totalCost').textContent = formatBudget(estimated);
+      const personCost = document.getElementById('costPerPerson');
+      personCost.hidden = perPerson === null;
+      personCost.textContent = perPerson === null ? '' : 'เฉลี่ย ' + formatBudget(perPerson) + '/คน · ' + travelers + ' คน';
       const remEl = document.getElementById('budgetRemaining');
-      remEl.textContent = rem.toLocaleString() + ' บาท';
-      remEl.style.color = rem >= 0 ? '#15803D' : '#DC2626';
+      remEl.textContent = remaining === null ? ''
+        : remaining === 0 ? 'พอดีงบ' : (remaining > 0 ? 'เหลืองบ ' : 'เกินงบ ') + formatBudget(Math.abs(remaining));
+      remEl.style.color = remaining < 0 ? '#B91C1C' : '#15803D';
+      return summary;
     }
 
     async function savePlan() {
+      if (savePlanButton.disabled || !budgetInput.reportValidity() || !travelersInput.reportValidity() || !vehiclesInput.reportValidity()) return;
+      savePlanButton.disabled = true;
       const name = document.getElementById('tripNameInput').value.trim() || 'My Trip';
+      const plan = currentPlanData;
+      const savedId = currentSavedId;
+      const budget = readBudget();
       
       try {
         const meRes = await fetch('/api/auth/me');
@@ -1592,49 +1832,56 @@
           return;
         }
 
-        const days = parseInt(document.getElementById('daysSelect').value, 10) || 2;
-        const budget = parseFloat(document.getElementById('budgetLimit').value) || 8000;
-        const travelMode = document.getElementById('transportSelect').value;
-
-        // Group places from real AI timeline
-        let groups = [];
-        // Tommy: save the plan on screen (places per day, in order) — never random places.
-        if (currentPlanData) {
-          groups = planDays(currentPlanData).map(day => (day.places || []).map(p => p.id).filter(Boolean));
-        }
-        if (!groups.length || !groups.flat().length) {
+        const groups = plan ? planDays(plan).map(day => (day.places || []).map(p => p.id).filter(Boolean)) : [];
+        if (!groups.flat().length) {
           showToast('กด "คำนวณเส้นทางด้วย AI" เพื่อสร้างแผนก่อน แล้วจึงบันทึก');
           return;
         }
 
         // Tommy: a plan opened from "ทริปที่บันทึกไว้" is updated in place (PUT), a new plan is created (POST)
-        const res = await fetch(currentSavedId ? `/api/me/itineraries/${currentSavedId}` : '/api/itineraries', {
-          method: currentSavedId ? 'PUT' : 'POST',
+        const budgetRevision = plan.budgetRevision;
+        const res = await fetch(savedId ? `/api/me/itineraries/${savedId}` : '/api/itineraries', {
+          method: savedId ? 'PUT' : 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             title: name,
-            days: currentPlanData ? planDays(currentPlanData).length : days,
-            hoursPerDay: (currentPlanData && currentPlanData.hoursPerDay) || 7,
-            budget: budget,
-            currency: 'THB',
+            days: groups.length,
+            hoursPerDay: plan.hoursPerDay || 7,
+            budget,
+            expectedUpdatedAt: plan.savedUpdatedAt,
+            currency: plan.currency || 'THB',
             // Tommy: saved trips accept driving / walking / transit — a taxi plan is a driving route
-            travelMode: ({ taxi: 'driving' })[(currentPlanData && currentPlanData.travelMode) || travelMode] || (currentPlanData && currentPlanData.travelMode) || travelMode,
-            groups: groups,
-            startDate: currentPlanData?.startDate || '',
-            budgetBreakdown: currentPlanData ? currentPlanData.budgetBreakdown : undefined
+            travelMode: planMode(plan) === 'taxi' ? 'driving' : planMode(plan),
+            travelers: plan.travelers,
+            vehicles: plan.vehicles,
+            groups,
+            startDate: plan.startDate || '',
+            budgetBreakdown: plan.budgetBreakdown
           })
         });
 
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || 'Failed to save itinerary');
-        if (json.itinerary && currentSavedId !== json.itinerary.id) {
-          currentSavedId = json.itinerary.id;
-          refreshTripShare();
+        const trip = json.itinerary;
+        if (trip && currentPlanData === plan && currentSavedId === savedId) {
+          plan.savedUpdatedAt = trip.updatedAt;
+          savedBudget = TravalCost.budgetSummary(trip.budget, trip.budgetBreakdown, trip.travelers);
+          if (budgetRevision === plan.budgetRevision) {
+            plan.budgetBreakdown = trip.budgetBreakdown;
+            plan.useSavedBudget = true;
+            updatePlanBudget(plan);
+          }
+          if (savedId !== trip.id) {
+            currentSavedId = trip.id;
+            refreshTripShare();
+          }
         }
         showToast(`บันทึกทริป "${name}" แล้ว`);
         loadSavedPlans();
       } catch (err) {
         showToast('เกิดข้อผิดพลาดในการบันทึก: ' + err.message);
+      } finally {
+        savePlanButton.disabled = false;
       }
     }
 
@@ -1691,12 +1938,15 @@
         renderGeneratedPlan(currentPlanData);
       });
       if (importedPlaceIds().length && ['walking','driving','transit'].includes(query.get('mode'))) {
-        document.getElementById('transportSelect').value = query.get('mode');
+        transportSelect.value = query.get('mode');
         document.getElementById('daysSelect').value = '1';
       }
+      syncVehicleInput();
       checkAuthSession();
       checkImportedPlaces();
       loadSavedPlans(); // Tommy: show this account's saved trips
+      const tripId = query.get('trip');
+      if (tripId && /^[a-f0-9-]{36}$/.test(tripId)) openSavedPlan(tripId);
     });
 
   </script>

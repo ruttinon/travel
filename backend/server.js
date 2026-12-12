@@ -9,6 +9,7 @@ const {createAdminMfa} = require('./admin-mfa.js');
 const {createSupportCases} = require('./support-cases.js');
 const {createReservations} = require('./reservations.js');
 const {createPromotions} = require('./promotions.js');
+const {createTripTeams} = require('./trip-teams.js');
 const {withMediaLock} = require('../media-lock.js');
 const rolePreview = require('./role-preview.js');
 const previewEnabled = process.env.UNFOLD_PREVIEW_ROLES==='1';
@@ -127,6 +128,9 @@ const PAGE_FILES={
   'booking.js':'frontend/shop/booking.js',
   'shared-trip.html':'frontend/planner/shared-trip.html',
   'shared-trip.js':'frontend/planner/shared-trip.js',
+  'trip-team.html':'frontend/planner/trip-team.html',
+  'trip-team.js':'frontend/planner/trip-team.js',
+  'trip-team.css':'frontend/planner/trip-team.css',
   'forgot-password.js':'frontend/auth/forgot-password.js',
   'forgot-password.html':'frontend/auth/forgot-password.html'
 };
@@ -391,11 +395,14 @@ db.exec(`
 `);
 addColumn('user_itineraries','budget_breakdown_json',"TEXT NOT NULL DEFAULT '{}'");
 addColumn('user_itineraries','start_date',"TEXT NOT NULL DEFAULT ''");
+addColumn('user_itineraries','travelers','INTEGER NOT NULL DEFAULT 1 CHECK(travelers BETWEEN 1 AND 20)');
+addColumn('user_itineraries','vehicles','INTEGER NOT NULL DEFAULT 1 CHECK(vehicles BETWEEN 1 AND travelers)');
 db.exec(`CREATE TABLE IF NOT EXISTS itinerary_shares (
   itinerary_id TEXT PRIMARY KEY REFERENCES user_itineraries(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
   expires_at INTEGER NOT NULL
 )`);
+addColumn('itinerary_shares','include_budget','INTEGER NOT NULL DEFAULT 0');
 
 // v2.7: Custom User Collection Folders (categorize places by province or theme)
 db.exec(`
@@ -742,7 +749,7 @@ function userSession(req){const token=userToken(req);if(!token)return null;retur
 function userPublic(user){return user?{id:user.id,name:user.name,email:user.email,phone:user.phone||'',provider:user.provider||'local',avatarUrl:user.avatar_url||'',emailVerified:!!user.email_verified,status:user.status||'active'}:null;}
 function requireUser(req){const user=userSession(req);if(!user)fail(401,'Sign in to continue');if(user.status==='suspended')fail(403,'Your account has been suspended. Please contact Admin.');return user;}
 function issueUserSession(req,res,id){const token=crypto.randomBytes(32).toString('hex');db.prepare('INSERT INTO user_sessions(token_hash,user_id,expires_at) VALUES(?,?,?)').run(hashToken(token),id,Math.floor(Date.now()/1000)+USER_SESS_AGE);res.setHeader('Set-Cookie',userCookie(token,req));}
-function normalizeItinerary(b){
+function normalizeItinerary(b,previous){
  if(!b||typeof b!=='object'||Array.isArray(b))fail(400,'Invalid trip');
  const title=validString(b.title,100,'Trip name',{required:true}),days=Number(b.days),hoursPerDay=Number(b.hoursPerDay);
  if(!Number.isInteger(days)||days<1||days>7)fail(400,'Days must be 1 to 7');
@@ -750,6 +757,10 @@ function normalizeItinerary(b){
  const currency=validString(b.currency||'THB',3,'Currency'),travelMode=validString(b.travelMode||'driving',12,'Travel mode');
  if(!CURRENCIES.has(currency))fail(400,'Invalid currency');
  if(!['driving','walking','transit'].includes(travelMode))fail(400,'Invalid travel mode');
+  const travelers=Number(b.travelers??previous?.travelers??1);
+  if(!Number.isInteger(travelers)||travelers<1||travelers>20)fail(400,'Travelers must be 1 to 20');
+  const vehicles=travelMode==='driving'?Number(b.vehicles??Math.min(previous?.vehicles??1,travelers)):1;
+  if(!Number.isInteger(vehicles)||vehicles<1||vehicles>travelers)fail(400,'Vehicles must be between 1 and the number of travelers');
  const budget=b.budget===''||b.budget==null?null:Number(b.budget);
  if(budget!==null&&(!Number.isFinite(budget)||budget<0||budget>100_000_000))fail(400,'Invalid budget');
  if(!Array.isArray(b.groups)||b.groups.length!==days)fail(400,'One group required per day');
@@ -767,14 +778,15 @@ function normalizeItinerary(b){
  const budgetBreakdown={};
  if(b.budgetBreakdown&&typeof b.budgetBreakdown==='object'&&!Array.isArray(b.budgetBreakdown)){
    for(const [k,v] of Object.entries(b.budgetBreakdown)){
-     if(['transport','fuel','food','stay','activities','other'].includes(k)&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=100_000_000){
-       budgetBreakdown[k]=Number(v);
+      const amount=TravalCost.budgetAmount(v);
+      if(['transport','fuel','food','accommodation','stay','activities','other'].includes(k)&&amount!==null&&amount<=100_000_000){
+        budgetBreakdown[k]=amount;
      }
    }
  }
  const startDate=visitSchedule.dateISO(b.startDate);
  if(b.startDate&&!startDate)fail(400,'Invalid departure date');
- return {title,days,hoursPerDay,currency,travelMode,budget,groups,budgetBreakdown,startDate};
+  return {title,days,hoursPerDay,currency,travelMode,travelers,vehicles,budget,groups,budgetBreakdown,startDate};
 }
 function itineraryPublic(row,includeOsmPlaces=false){
  const groups=JSON.parse(row.days_json).map(g=>g.filter(id=>{
@@ -783,12 +795,58 @@ function itineraryPublic(row,includeOsmPlaces=false){
  }));
  const osmIds=includeOsmPlaces?groups.flat().filter(id=>osmPlaces.ID_PATTERN.test(id)):[];
  const details=osmIds.length?{osmPlaces:osmPlaces.getByIds(DATA,osmIds)||[]}:{};
- const budgetBreakdown=(()=>{try{return JSON.parse(row.budget_breakdown_json||'{}')}catch{return {}}})();
+ const budgetBreakdown=itineraryBudget(row);
  return {id:row.id,title:row.title,days:row.days,hoursPerDay:row.hours_per_day,
-  budget:row.budget,currency:row.currency,travelMode:row.travel_mode,
+   budget:row.budget,currency:row.currency,travelMode:row.travel_mode,travelers:row.travelers,vehicles:row.vehicles,
   budgetBreakdown,startDate:row.start_date||'',
   groups,...details,createdAt:row.created_at,updatedAt:row.updated_at};
 }
+
+function itineraryBudget(row) {
+  try { return JSON.parse(row.budget_breakdown_json || '{}') || {}; }
+  catch { return {}; }
+}
+function itineraryUpdatedAt(row) {
+  return new Date(Math.max(Date.now(), (Date.parse(row.updated_at) || 0)+1)).toISOString();
+}
+function findTripPlaces(ids) {
+  const osmIds=ids.filter(id=>osmPlaces.ID_PATTERN.test(id));
+  const result=new Map((osmIds.length ? osmPlaces.getByIds(DATA,osmIds) || [] : []).map(place=>[place.id,place]));
+  for(const id of ids){
+    if(osmPlaces.ID_PATTERN.test(id))continue;
+    const row=getRow.get(id);
+    if(row?.status==='published')result.set(id,rowToPlace(row));
+  }
+  return result;
+}
+function saveItineraryGroups(row,groups,budget) {
+  db.prepare('UPDATE user_itineraries SET days_json=?,budget_breakdown_json=?,updated_at=? WHERE id=? AND user_id=?')
+    .run(JSON.stringify(groups),JSON.stringify(budget),itineraryUpdatedAt(row),row.id,row.user_id);
+}
+function appendItineraryStop(row,placeId,dayIndex,recalculate=false) {
+  const groups=JSON.parse(row.days_json);
+  if(!Number.isInteger(dayIndex)||dayIndex<0||dayIndex>=groups.length)fail(400,'เลือกวันในทริปนี้');
+  if(groups.flat().includes(placeId))fail(409,'จุดนี้อยู่ในทริปแล้ว');
+  if(groups[dayIndex].length>=15)fail(400,'แต่ละวันมีจุดแวะได้สูงสุด 15 แห่ง');
+  if(groups.flat().length>=30)fail(400,'ทริปนี้ใส่จุดแวะได้สูงสุด 30 แห่ง');
+  groups[dayIndex].push(placeId);
+  const places=findTripPlaces(groups.flat());
+  if(!places.has(placeId))fail(404,'หาสถานที่นี้ไม่เจอ');
+  const b=itineraryBudget(row);
+  if(recalculate&&row.currency==='THB'){
+    const days=groups.map(group=>group.map(id=>places.get(id)).filter(Boolean));
+    const legs=days.flatMap(day=>TravalRoute.estimate(day,row.travel_mode).legs);
+    Object.assign(b,TravalCost.estimateBudget({days:row.days,travelers:row.travelers,vehicles:row.vehicles,
+      travelMode:row.travel_mode,legs,places:days.flat()}));
+  }
+  saveItineraryGroups(row,groups,b);
+}
+const tripTeams=createTripTeams(db,{
+  fail,findPlaces:findTripPlaces,readBudget:itineraryBudget,saveGroups:saveItineraryGroups,
+  tripSummary:row=>({...TravalCost.budgetSummary(row.budget,itineraryBudget(row),row.travelers),
+    currency:row.currency,travelers:row.travelers}),
+  addStop:(row,placeId,dayIndex)=>appendItineraryStop(row,placeId,dayIndex,true)
+});
 // Tommy: OpenStreetMap places (osm-n123 …) in a user's Saved / Trip lists. They are not in the places table, so they
 // live in their own table; positions share one numbering with user_collections so the list order is kept.
 db.exec(`CREATE TABLE IF NOT EXISTS user_osm_collections (
@@ -1067,14 +1125,23 @@ function seedChiangMaiGuides(){
   db.exec('BEGIN');
   try{
     for(const place of guidePlaces.values()){
-      if(getRow.get(place.id))continue;
+      const existing=getRow.get(place.id);
+      if(existing){
+        if(place.checkedOn&&existing.checked_on===chiangMai.checkedOn&&existing.created_at===existing.updated_at){
+          db.prepare(`UPDATE places SET price_from=COALESCE(price_from,?), source_url=?,checked_on=?,
+            opening_hours_json=CASE WHEN ? THEN ? ELSE opening_hours_json END WHERE slug=?`)
+            .run(place.priceFrom??null,place.source,place.checkedOn,Number(!!place.temporarilyClosed),
+              JSON.stringify(place.openingHours||{}),place.id);
+        }
+        continue;
+      }
       const record=normalize({
         ...place, locTh:'เมืองเชียงใหม่', locEn:'Chiang Mai', region:'north',
         visit:place.visitMinutes+' minutes', status:'published'
       },{allowMissingCover:true});
       record.provinceCode='TH-50';
       record.sourceUrl=place.source||'';
-      record.checkedOn=place.source?chiangMai.checkedOn:'';
+      record.checkedOn=place.source?(place.checkedOn||chiangMai.checkedOn):'';
       saveNew(record,place.id);
     }
     db.exec('COMMIT');
@@ -1110,7 +1177,8 @@ function publicGuide(guide,date){
   const stops=places.map((row,i)=>{
     const source=guidePlaces.get(guide.stops[i]);
     const place=rowToPlace(row);
-    return {...place,source:place.sourceUrl||source.source,visitMinutes:visitSchedule.visitDuration(place)};
+    const admissionNote=place.priceFrom=== (source.priceFrom??null) ? source.admissionNote : undefined;
+    return {...place,source:place.sourceUrl||source.source,admissionNote,visitMinutes:visitSchedule.visitDuration(place)};
   });
   const legs=guide.legMinutes.map(travelMinutes=>({travelMinutes}));
   const schedule=visitSchedule.scheduleStops(stops,legs,{date,start:guide.start,breakAfter:guide.breakAfter});
@@ -1168,9 +1236,12 @@ function generateAiTripPlan(params){
   const travelMode=['driving','walking','transit','taxi'].includes(params.travelMode)?params.travelMode:'driving';
   const pace=params.pace||'moderate';
   const hoursPerDay=pace==='relaxed'?5:pace==='packed'?9:7;
-  const travelers=Math.max(1,Math.min(20,Number(params.travelers)||1));
-  const budget=Number(params.budget)>0?Number(params.budget):null;
-  const interests=Array.isArray(params.interests)?params.interests.map(i=>String(i).toLowerCase()):[];
+  const travelers=Math.max(1,Math.min(20,Math.trunc(Number(params.travelers))||1));
+  const vehicles=travelMode==='driving'?Math.max(1,Math.min(travelers,Math.trunc(Number(params.vehicles))||1)):1;
+   const budget=TravalCost.budgetAmount(params.budget);
+  const style=typeof params.style==='string'?params.style.toLowerCase():'';
+  const interests=Array.isArray(params.interests)?params.interests.map(i=>String(i).toLowerCase()):
+    style==='cafe'?['cafe']:CATEGORIES.has(style)?[style]:[];
   const mustVisit=Array.isArray(params.mustVisit)?[...new Set(params.mustVisit.filter(id=>typeof id==='string'))].slice(0,30):[];
   const includeSme=params.includeSme!==false;
   const query=String(params.query||'').trim();
@@ -1246,16 +1317,18 @@ function generateAiTripPlan(params){
     for(const id of mustVisit){const row=allPub.find(p=>p.slug===id);if(row&&!pool.includes(row))pool=[...pool,row];}
   }
   const tripWeekdays=Array.from({length:days},(_,i)=>visitSchedule.weekday(visitSchedule.addDays(startDate,i)));
-  const byDate=startDate?pool.filter(row=>{
+  const byDate=pool.filter(row=>{
     if(mustVisit.includes(row.slug))return true;
     const hours=planPlace(row).openingHours;
-    return tripWeekdays.some(day=>visitSchedule.windowsFor(hours,day)?.length!==0);
-  }):pool;
+    const weekdays=startDate?tripWeekdays:[0,1,2,3,4,5,6];
+    return weekdays.some(day=>visitSchedule.windowsFor(hours,day)?.length!==0);
+  });
   if(byDate.length!==pool.length)poolNote=(poolNote?poolNote+' · ':'')+'ข้ามสถานที่ที่ปิดทุกวันในช่วงที่เลือก';
   const scored=byDate.map(p=>{
     let score=0;
     if(mustVisit.includes(p.slug))score+=1000;
-    if(interests.includes(p.category))score+=15;
+    if(interests.includes(p.category)||(interests.includes('cafe')&&
+      (p.mapPoint?.kind==='cafe'||/cafe|café|coffee|คาเฟ่|กาแฟ/i.test([p.name_th,p.name_en,p.sme_type].join(' ')))))score+=24;
     if(includeSme&&p.is_sme)score+=8;
     if(p.featured)score+=5;
     if(p.spotlight_badge)score+=6;
@@ -1269,10 +1342,13 @@ function generateAiTripPlan(params){
   const targetPerDay=pace==='relaxed'?3:pace==='packed'?5:4;
   // Tommy: places the user picked (mustVisit) are always kept, even past the per-day target
   const totalTarget=Math.min(30,days*15,scored.length,Math.max(days*targetPerDay,mustVisit.filter(id=>pool.some(p=>p.slug===id)).length));
-  const selectedPlaces=scored.slice(0,totalTarget).map(x=>x.place);
+  const guide=days===1&&(province?.id==='TH-50'||destination==='chiang mai')?guides.get(params.guide):null;
+  const guideStops=guide?.stops.map(id=>pool.find(place=>place.slug===id));
+  const keepGuide=guideStops?.every(Boolean)&&mustVisit.length===guide.stops.length&&mustVisit.every(id=>guide.stops.includes(id));
+  const selectedPlaces=keepGuide?guideStops:scored.slice(0,totalTarget).map(x=>x.place);
 
-  const arranged=[];
-  const remaining=[...selectedPlaces];
+  const arranged=keepGuide?[...selectedPlaces]:[];
+  const remaining=keepGuide?[]:[...selectedPlaces];
   while(remaining.length){
     if(!arranged.length){arranged.push(remaining.shift());continue;}
     const last=arranged[arranged.length-1];
@@ -1347,39 +1423,17 @@ function generateAiTripPlan(params){
     });
   });
 
-  // Tommy: one formula for the whole app — frontend/shared/travel-cost.js (taxi meter per leg, fuel for own car)
-  let transportEst=0;
-  const legCost=TravalCost.tripCost(allLegs,travelMode==='taxi'?'driving':travelMode);
-  if(travelMode==='taxi'){
-    transportEst=Math.round((legCost.taxi.min+legCost.taxi.max)/2);
-  }else if(travelMode==='driving'){
-    transportEst=legCost.fuel;
-  }else if(travelMode==='transit'){
-    transportEst=Math.round(days*180*travelers);
-  }else{
-    transportEst=0;
-  }
-  const foodEst=Math.round(days*3*150*travelers);
-  let activitiesEst=0;
-  arranged.forEach(p=>{activitiesEst+=(p.price_from!=null?p.price_from:80)*travelers;});
-  activitiesEst=Math.round(activitiesEst);
-  const stayEst=days>1?(days-1)*1200*Math.ceil(travelers/2):0;
-  const totalEstimated=transportEst+foodEst+activitiesEst+stayEst;
-
-  const budgetBreakdown={
-    transport:transportEst,
-    food:foodEst,
-    activities:activitiesEst,
-    accommodation:stayEst,
-    totalEstimated
-  };
+  const budgetBreakdown=TravalCost.estimateBudget({days,travelers,vehicles,travelMode,legs:allLegs,
+    places:dailyItinerary.flatMap(day=>day.places)});
+  const {estimated:totalEstimated}=TravalCost.budgetSummary(budget,budgetBreakdown,travelers);
+  budgetBreakdown.totalEstimated=totalEstimated;
 
   // Tommy: show the destination's name as the page shows it (e.g. 'เชียงใหม่'), not the internal id 'chiang mai'
   const destinationName=typeof params.destinationName==='string'?params.destinationName.trim().slice(0,40):'';
   const titleDest=province?.th||destinationName||(destination&&destination!=='all'?destination:(arranged[0]?.location_th||'กรุงเทพและปริมณฑล'));
   const tripTitle=`ทริปเที่ยว${titleDest} ${days} วัน (${pace==='relaxed'?'สไตล์ชิลๆ':pace==='packed'?'จัดเต็มทุกจุด':'ครบเครื่อง'})`;
   const interestText=interests.length?`เน้น${interests.join(', ')}`:'' ;
-  const aiSummary=`จัดแผนการเดินทาง ${days} วัน ${interestText} รวมระยะทางประมาณ ${Math.round(totalKm*10)/10} กม. จัดกลุ่มสถานที่ใกล้กันในแต่ละวันเพื่อประหยัดเวลาเดินทาง พร้อมแนะนำร้าน Local SME ${allSuggestedSme.length} แห่งระหว่างเส้นทาง ค่าใช้จ่ายประมาณการรวม ${totalEstimated.toLocaleString()} บาท${budget?(budget>=totalEstimated?` (อยู่ในงบประมาณ ${budget.toLocaleString()} บาทที่ตั้งไว้)`:` (เกินจากงบที่ตั้งไว้ แนะนำปรับเปลี่ยนที่พักหรือลดมื้อพิเศษ)`):''}`;
+   const aiSummary=`จัดแผนการเดินทาง ${days} วัน ${interestText} รวมระยะทางประมาณ ${Math.round(totalKm*10)/10} กม. จัดกลุ่มสถานที่ใกล้กันในแต่ละวันเพื่อประหยัดเวลาเดินทาง พร้อมแนะนำร้าน Local SME ${allSuggestedSme.length} แห่งระหว่างเส้นทาง ค่าใช้จ่ายประมาณการรวม ${totalEstimated.toLocaleString()} บาท${budget!==null?(budget>=totalEstimated?` (อยู่ในงบประมาณ ${budget.toLocaleString()} บาทที่ตั้งไว้)`:` (เกินจากงบที่ตั้งไว้ แนะนำปรับเปลี่ยนที่พักหรือลดมื้อพิเศษ)`):''}`;
 
   return {
     type:'auto_trip_plan',
@@ -1390,12 +1444,14 @@ function generateAiTripPlan(params){
     travelMode,
     hoursPerDay,
     travelers,
+    vehicles,
+     budget,
     totalDistanceKm:Math.round(totalKm*10)/10,
     dailyItinerary,
     groups:dailyGroups.map(g=>g.map(p=>p.slug)),
     suggestedSmeStops:allSuggestedSme,
     budgetBreakdown,
-    budgetStatus:budget?(budget>=totalEstimated?'within_budget':'exceeds_budget'):'not_specified',
+     budgetStatus:budget===null?'not_specified':budget>=totalEstimated?'within_budget':'exceeds_budget',
     aiSummary,
     note:[poolNote,arranged.some(place=>place.mapPoint)?'แผนจาก OpenStreetMap ควรเช็กเวลาเปิดและสภาพเส้นทางก่อนเดินทาง':''].filter(Boolean).join(' · ')
   };
@@ -2024,10 +2080,52 @@ async function api(req,res,u){
     return reply(res,200,{ok:true,message:'Account successfully deleted'});
   }
 
+  if(route==='/api/trip-teams'&&method==='GET'){
+    return reply(res,200,{trips:tripTeams.list(requireUser(req).id)});
+  }
+  if(route==='/api/trip-teams/join'&&method==='POST'){
+    checkOrigin(req);
+    const user=requireUser(req);
+    const body=await jsonBody(req);
+    return reply(res,200,{tripId:tripTeams.join(body?.token,user.id)});
+  }
+  const teamRoute=/^\/api\/trip-teams\/([a-f0-9-]{36})(?:\/(invite|proposal|vote|accept|compare|apply-plan|members\/([a-f0-9-]{36})))?$/.exec(route);
+  if(teamRoute){
+    const user=requireUser(req);
+    const [,id,action,memberId]=teamRoute;
+    if(!action&&method==='GET')return reply(res,200,{board:tripTeams.board(id,user.id)});
+    if(action==='compare'&&method==='GET')return reply(res,200,{plans:tripTeams.compare(id,user.id)});
+    checkOrigin(req);
+    if(action==='apply-plan'&&method==='POST'){
+      const body=await jsonBody(req);
+      tripTeams.applyPlan(id,user.id,body?.key,body?.version);
+      return reply(res,200,{board:tripTeams.board(id,user.id)});
+    }
+    if(action==='invite'&&method==='POST')return reply(res,201,tripTeams.createInvite(id,user.id));
+    if(action==='invite'&&method==='DELETE'){
+      tripTeams.revokeInvite(id,user.id);
+      return reply(res,200,{ok:true});
+    }
+    if(memberId&&method==='DELETE'){
+      tripTeams.removeMember(id,user.id,memberId);
+      return reply(res,200,{ok:true});
+    }
+    if((action==='proposal'&&method==='POST')||(action==='vote'&&method==='PUT')||(action==='accept'&&method==='POST')){
+      const body=await jsonBody(req);
+      const placeId=validString(body?.placeId,65,'Place ID',{required:true});
+      if(!/^[a-z0-9-]{1,65}$/.test(placeId))fail(400,'Invalid place');
+      if(action==='proposal')tripTeams.putProposal(id,user.id,placeId);
+      if(action==='vote')tripTeams.vote(id,user.id,placeId,body.wanted);
+      if(action==='accept')tripTeams.accept(id,user.id,placeId,body.dayIndex);
+      return reply(res,200,{board:tripTeams.board(id,user.id)});
+    }
+    fail(405,'Method not allowed');
+  }
+
   const sharedTrip=/^\/api\/trips\/shared\/([A-Za-z0-9_-]{43})$/.exec(route);
   if(sharedTrip&&method==='GET'){
     const row=db.prepare(`
-      SELECT i.* FROM itinerary_shares s
+      SELECT i.*,s.include_budget FROM itinerary_shares s
       JOIN user_itineraries i ON i.id=s.itinerary_id
       JOIN users u ON u.id=i.user_id
       WHERE s.token_hash=? AND s.expires_at>? AND u.status='active'
@@ -2039,7 +2137,12 @@ async function api(req,res,u){
       const place=osmPlaces.ID_PATTERN.test(id)?osm.get(id):rowToPlace(getRow.get(id));
       return place?[{id,th:place.th,en:place.en,locTh:place.locTh,locEn:place.locEn}]:[];
     }));
-    return reply(res,200,{trip:{title:trip.title,startDate:trip.startDate,travelMode:trip.travelMode,days}},
+    const shared={title:trip.title,startDate:trip.startDate,travelMode:trip.travelMode,days};
+    if(row.include_budget){
+      const summary=TravalCost.budgetSummary(trip.budget,trip.budgetBreakdown,trip.travelers);
+      if(summary.target!==null||summary.estimated!==null)shared.budgetSummary={...summary,currency:trip.currency,travelers:trip.travelers};
+    }
+    return reply(res,200,{trip:shared},
       {'X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer'});
   }
   const itineraryShare=/^\/api\/me\/itineraries\/([a-f0-9-]{36})\/share$/.exec(route);
@@ -2049,19 +2152,23 @@ async function api(req,res,u){
     if(!db.prepare('SELECT 1 FROM user_itineraries WHERE id=? AND user_id=?').get(id,user.id))fail(404,'Trip not found');
     const now=Math.floor(Date.now()/1000);
     if(method==='GET'){
-      const row=db.prepare('SELECT expires_at FROM itinerary_shares WHERE itinerary_id=? AND expires_at>?').get(id,now);
-      return reply(res,200,{active:!!row,expiresAt:row?new Date(row.expires_at*1000).toISOString():null});
+      const row=db.prepare('SELECT expires_at,include_budget FROM itinerary_shares WHERE itinerary_id=? AND expires_at>?').get(id,now);
+      return reply(res,200,{active:!!row,expiresAt:row?new Date(row.expires_at*1000).toISOString():null,includeBudget:!!row?.include_budget});
     }
     checkOrigin(req);
     if(method==='DELETE'){
       db.prepare('DELETE FROM itinerary_shares WHERE itinerary_id=?').run(id);
       return reply(res,200,{active:false,expiresAt:null});
     }
+    const body=String(req.headers['content-type']||'').startsWith('application/json')?await jsonBody(req):null;
+    const includeBudget=body?.includeBudget===true;
+    if(!db.prepare('SELECT 1 FROM user_itineraries WHERE id=? AND user_id=?').get(id,user.id))fail(404,'Trip not found');
     const token=crypto.randomBytes(32).toString('base64url');
     const expiresAt=now+30*24*60*60;
-    db.prepare(`INSERT INTO itinerary_shares(itinerary_id,token_hash,expires_at) VALUES(?,?,?)
-      ON CONFLICT(itinerary_id) DO UPDATE SET token_hash=excluded.token_hash,expires_at=excluded.expires_at`).run(id,hashToken(token),expiresAt);
-    return reply(res,201,{active:true,url:'/shared-trip.html#'+token,expiresAt:new Date(expiresAt*1000).toISOString()});
+    db.prepare(`INSERT INTO itinerary_shares(itinerary_id,token_hash,expires_at,include_budget) VALUES(?,?,?,?)
+      ON CONFLICT(itinerary_id) DO UPDATE SET token_hash=excluded.token_hash,expires_at=excluded.expires_at,include_budget=excluded.include_budget`)
+      .run(id,hashToken(token),expiresAt,Number(includeBudget));
+    return reply(res,201,{active:true,url:'/shared-trip.html#'+token,expiresAt:new Date(expiresAt*1000).toISOString(),includeBudget});
   }
 
   // Private trip plans are owned by the authenticated traveller, not the business account.
@@ -2075,30 +2182,19 @@ async function api(req,res,u){
     const count=db.prepare('SELECT count(*) AS n FROM user_itineraries WHERE user_id=?').get(user.id).n;
     if(count>=40)fail(429,'Maximum 40 trip plans per account');
     const id=crypto.randomUUID(),now=new Date().toISOString();
-    db.prepare('INSERT INTO user_itineraries(id,user_id,title,days,hours_per_day,currency,budget,travel_mode,days_json,created_at,updated_at,budget_breakdown_json,start_date) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
-     .run(id,user.id,p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),now,now,JSON.stringify(p.budgetBreakdown||{}),p.startDate);
+    db.prepare('INSERT INTO user_itineraries(id,user_id,title,days,hours_per_day,currency,budget,travel_mode,days_json,created_at,updated_at,budget_breakdown_json,start_date,travelers,vehicles) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+     .run(id,user.id,p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),now,now,JSON.stringify(p.budgetBreakdown||{}),p.startDate,p.travelers,p.vehicles);
     return reply(res,201,{itinerary:itineraryPublic(db.prepare('SELECT * FROM user_itineraries WHERE id=?').get(id))});
   }
   const addStopMatch=/^\/api\/(?:me\/)?itineraries\/([a-f0-9-]{36})\/add-stop$/.exec(route);
   if(addStopMatch&&method==='POST'){
     checkOrigin(req);const user=requireUser(req);
+    const b=await jsonBody(req);
     const row=db.prepare('SELECT * FROM user_itineraries WHERE id=? AND user_id=?').get(addStopMatch[1],user.id);
     if(!row)fail(404,'Trip not found');
-    const b=await jsonBody(req);
     const dayIndex=Number(b?.dayIndex);
     const placeSlug=validString(b?.placeSlug||b?.placeId,65,'Place ID',{required:true});
-    if(osmPlaces.ID_PATTERN.test(placeSlug)){
-      if(!(osmPlaces.getByIds(DATA,[placeSlug])||[]).length)fail(404,'OpenStreetMap stop unavailable');
-    }else publishedPlace(placeSlug);
-    const groups=JSON.parse(row.days_json);
-    if(!Number.isInteger(dayIndex)||dayIndex<0||dayIndex>=groups.length)fail(400,'Invalid dayIndex');
-    if(groups.flat().includes(placeSlug))fail(409,'Place already in this trip');
-    if(groups[dayIndex].length>=15)fail(400,'Day has maximum 15 stops');
-    if(groups.flat().length>=30)fail(400,'Trip has maximum 30 unique stops');
-    groups[dayIndex].push(placeSlug);
-    const now=new Date().toISOString();
-    db.prepare('UPDATE user_itineraries SET days_json=?,updated_at=? WHERE id=? AND user_id=?')
-      .run(JSON.stringify(groups),now,row.id,user.id);
+    appendItineraryStop(row,placeSlug,dayIndex);
     return reply(res,200,{itinerary:itineraryPublic(db.prepare('SELECT * FROM user_itineraries WHERE id=?').get(row.id))});
   }
   const tripMatch=/^\/api\/(?:me\/)?itineraries\/([a-f0-9-]{36})$/.exec(route);
@@ -2108,9 +2204,14 @@ async function api(req,res,u){
     if(!row)fail(404,'Trip not found');
     if(method==='GET')return reply(res,200,{itinerary:itineraryPublic(row,true)});
     if(method==='PUT'){
-      checkOrigin(req);const p=normalizeItinerary(await jsonBody(req));
-      db.prepare('UPDATE user_itineraries SET title=?,days=?,hours_per_day=?,currency=?,budget=?,travel_mode=?,days_json=?,budget_breakdown_json=?,start_date=?,updated_at=? WHERE id=? AND user_id=?')
-       .run(p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),JSON.stringify(p.budgetBreakdown||{}),p.startDate,new Date().toISOString(),row.id,user.id);
+      checkOrigin(req);
+      const body=await jsonBody(req);
+      const latest=db.prepare('SELECT * FROM user_itineraries WHERE id=? AND user_id=?').get(row.id,user.id);
+      if(!latest)fail(404,'Trip not found');
+      if(body?.expectedUpdatedAt&&body.expectedUpdatedAt!==latest.updated_at)fail(409,'ทริปมีการอัปเดตแล้ว เปิดแผนล่าสุดก่อนบันทึกอีกครั้ง');
+      const p=normalizeItinerary(body,latest);
+      db.prepare('UPDATE user_itineraries SET title=?,days=?,hours_per_day=?,currency=?,budget=?,travel_mode=?,days_json=?,budget_breakdown_json=?,start_date=?,travelers=?,vehicles=?,updated_at=? WHERE id=? AND user_id=?')
+       .run(p.title,p.days,p.hoursPerDay,p.currency,p.budget,p.travelMode,JSON.stringify(p.groups),JSON.stringify(p.budgetBreakdown||{}),p.startDate,p.travelers,p.vehicles,itineraryUpdatedAt(latest),row.id,user.id);
       return reply(res,200,{itinerary:itineraryPublic(db.prepare('SELECT * FROM user_itineraries WHERE id=?').get(row.id))});
     }
     if(method==='DELETE'){

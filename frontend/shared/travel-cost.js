@@ -79,5 +79,37 @@
     return {taxi: {min, max}, fuel, currency: 'THB'};
   }
 
-  return {TAXI_METER, FUEL_DEFAULTS, DEFAULT_TRAFFIC_FACTOR, taxiFare, taxiFareRange, fuelCost, tripCost};
+  function budgetAmount(value) {
+    if ((typeof value !== 'number' && typeof value !== 'string') || String(value).trim() === '' || !finite(value)) return null;
+    const cents = Math.round(Number(value) * 100);
+    return Number.isSafeInteger(cents) ? cents / 100 : null;
+  }
+
+  function estimateBudget({ days, travelers, vehicles, travelMode, legs, places }) {
+    const trip = tripCost(legs, travelMode);
+    let transport = trip.fuel ?? 0;
+    if (travelMode === 'driving') transport *= vehicles;
+    if (travelMode === 'transit') transport = days * 180 * travelers;
+    if (travelMode === 'taxi') transport = Math.round((trip.taxi.min + trip.taxi.max) / 2);
+    const entryPerPerson = places.reduce((sum, place) => {
+      if (['food', 'cafe', 'stay', 'shop', 'fuel'].includes(place.category)) return sum;
+      const price = !place.currency || place.currency === 'THB' ? budgetAmount(place.priceFrom) : null;
+      return sum + (price ?? 80);
+    }, 0);
+    const food = days * 450 * travelers;
+    const accommodation = Math.max(0, days - 1) * 1200 * Math.ceil(travelers / 2);
+    return {transport, food, accommodation, activities: Math.round(entryPerPerson * travelers)};
+  }
+
+  function budgetSummary(limit, breakdown = {}, travelers = 1) {
+    const target = budgetAmount(limit);
+    const costs = [breakdown.transport ?? breakdown.fuel, breakdown.accommodation ?? breakdown.stay,
+      breakdown.food, breakdown.activities, breakdown.other].map(budgetAmount).filter(value => value !== null);
+    const estimated = costs.length ? budgetAmount(costs.reduce((sum, value) => sum + value, 0)) : null;
+    const remaining = target === null || estimated === null ? null : Math.round((target - estimated) * 100) / 100;
+    const perPerson = estimated === null ? null : budgetAmount(estimated / travelers);
+    return {target, estimated, remaining, perPerson};
+  }
+
+  return {TAXI_METER, FUEL_DEFAULTS, DEFAULT_TRAFFIC_FACTOR, taxiFare, taxiFareRange, fuelCost, tripCost, estimateBudget, budgetAmount, budgetSummary};
 });

@@ -1362,6 +1362,9 @@ function landing(){
     <p class="mini-overline">${html(t('homeEyebrow'))}</p>
     <h1>${html(t('homeTitle')).replace('\n','<br>')}</h1>
     <p class="landing-subline">${html(t('homeDesc'))}</p>
+    <a href="/trips/chiang-mai-old-city" class="landing-cta landing-trip-cta">
+      <span>${state.lang==='th'?'ลองจัดทริปเชียงใหม่':'Try a Chiang Mai trip'}</span>${ico('route',20)}
+    </a>
     <button data-action="navigate" data-page="discover" class="landing-cta">
       <span>${html(t('homeExplore'))}</span>${ico('arrow',20)}
     </button>
@@ -1889,6 +1892,9 @@ function discover(){
         <span>${state.lang==='th'?'YOUR JOURNEY. LOCAL THAI HERITAGE.':'YOUR PLACES. THEIR NEXT DISCOVERY.'}</span>
         <h2>${state.lang==='th'?'สถานที่และร้านค้าชุมชนที่คู่ควรแก่การค้นพบ.':'Great places deserve<br/>to be found.'}</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="v26-sage-btn" href="/trips/chiang-mai-old-city" style="text-decoration:none;">
+            ${state.lang==='th'?'ลองจัดทริปเชียงใหม่ ↗':'Try a Chiang Mai trip ↗'}
+          </a>
           <button type="button" class="v26-sage-btn" data-action="open-ai">
             ${state.lang==='th'?'ให้ AI แนะนำทริป ↗':'Ask AI Advisor ↗'}
           </button>

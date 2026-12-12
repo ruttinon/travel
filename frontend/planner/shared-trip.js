@@ -16,6 +16,20 @@ function renderTrip(trip) {
   const mode = {driving:'รถยนต์',walking:'เดินเท้า',transit:'รถสาธารณะ',taxi:'แท็กซี่'}[trip.travelMode];
   const summary = [trip.days.length + ' วัน', trip.startDate, mode].filter(Boolean).join(' · ');
   root.append(element('p', summary));
+  if (trip.budgetSummary) {
+    const {target, estimated, remaining, currency, perPerson, travelers} = trip.budgetSummary;
+    const format = amount => amount.toLocaleString('th-TH', {maximumFractionDigits:2}) + ' ' + (currency === 'THB' ? 'บาท' : currency);
+    const section = element('section', '', 'card');
+    section.append(element('h2', 'งบทั้งทริป'));
+    if (target !== null) section.append(element('p', 'งบที่ตั้งไว้ ' + format(target)));
+    if (estimated !== null) section.append(element('p', 'ค่าใช้จ่ายโดยประมาณ ' + format(estimated)));
+    if (perPerson != null) section.append(element('p', 'เฉลี่ย ' + format(perPerson) + '/คน · ' + travelers + ' คน'));
+    if (remaining !== null) {
+      const status = remaining === 0 ? 'พอดีงบ' : (remaining > 0 ? 'เหลืองบ ' : 'เกินงบ ') + format(Math.abs(remaining));
+      section.append(element('strong', status));
+    }
+    root.append(section);
+  }
   trip.days.forEach((places, index) => {
     const section = element('section', '', 'card');
     section.append(element('h2', 'วันที่ ' + (index + 1)));

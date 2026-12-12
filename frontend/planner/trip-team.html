@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>ห้องจัดทริป · GoAround</title>
+  <link rel="stylesheet" href="/trip-guides.css">
+  <link rel="stylesheet" href="/trip-team.css">
+  <script defer src="/trip-team.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="/">GoAround</a>
+    <nav aria-label="เมนูทริป">
+      <a href="/planner.html">วางทริป</a>
+      <a href="/trip-team.html">ห้องจัดทริป</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    <div id="teamEntry" class="hero" aria-live="polite">
+      <h1>ห้องจัดทริป</h1>
+      <p>กำลังเปิดห้อง…</p>
+    </div>
+    <section id="teamRoom" hidden>
+      <div class="team-heading">
+        <h1 id="teamTitle" tabindex="-1"></h1>
+        <p id="teamOwner"></p>
+        <div class="team-totals" id="teamBudget" hidden>
+          <div><span>งบที่ตั้งไว้</span><strong id="teamTarget"></strong></div>
+          <div><span>ค่าใช้จ่ายประมาณ</span><strong id="teamEstimate"></strong></div>
+          <div><span>เฉลี่ยต่อคน</span><strong id="teamPerPerson"></strong></div>
+        </div>
+        <div class="actions">
+          <a id="teamPlanner" class="btn" hidden>เปิดในหน้าจัดทริป</a>
+          <button type="button" id="refreshTeam" class="btn">อัปเดตห้อง</button>
+        </div>
+      </div>
+      <p id="teamStatus" role="status" class="team-status"></p>
+      <details class="card team-members" open>
+        <summary id="memberSummary">สมาชิก</summary>
+        <ul class="team-list" id="memberList"></ul>
+        <div id="teamInvite" hidden>
+          <p class="meta">เพื่อนที่เข้าร่วมห้องจะเห็นแผน งบ และผลโหวต ลิงก์มีอายุ 7 วัน</p>
+          <div class="actions">
+            <button type="button" id="makeInvite" class="btn primary">สร้างลิงก์ชวนเพื่อน</button>
+            <button type="button" id="closeInvite" class="btn" hidden>ปิดลิงก์เดิม</button>
+          </div>
+          <p class="meta" id="inviteExpiry"></p>
+          <div id="inviteLink" class="team-entry-row" hidden>
+            <input id="inviteValue" aria-label="ลิงก์ชวนเพื่อน" readonly>
+            <button type="button" id="copyInvite" class="btn">คัดลอกลิงก์</button>
+          </div>
+        </div>
+        <button type="button" id="leaveTeam" class="btn" hidden>ออกจากห้อง</button>
+      </details>
+      <section class="card team-members">
+        <h2>จัดแผนจากผลโหวต</h2>
+        <p class="meta">ลองเพิ่มได้สูงสุด 3 จุดที่เพื่อนโหวต แล้วเทียบระยะทางและงบต่อคน</p>
+        <button type="button" id="compareTeam" class="btn primary">เทียบแผนของกลุ่ม</button>
+        <div id="teamComparison" class="cards" aria-live="polite"></div>
+      </section>
+      <div class="team-columns">
+        <section>
+          <h2>จุดแวะในแผน</h2>
+          <div id="teamDays" class="team-stack"></div>
+        </section>
+        <section>
+          <h2>เพื่อนอยากไปไหน</h2>
+          <p class="meta">เสนอจุดแวะแล้วกด <strong>อยากไป</strong> เพื่อช่วยกันเลือก</p>
+          <form id="teamSearch" class="team-entry-row">
+            <input name="query" type="search" minlength="2" maxlength="80" placeholder="ค้นหาร้านหรือที่เที่ยว" aria-label="ค้นหาร้านหรือที่เที่ยว" required>
+            <button class="btn primary">ค้นหา</button>
+          </form>
+          <button type="button" class="btn" id="nearTeam">ดูที่เที่ยวใกล้แผน</button>
+          <div id="teamResults" aria-live="polite" class="team-stack"></div>
+          <h3>ข้อเสนอของกลุ่ม</h3>
+          <div id="teamOptions" class="team-stack"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -41,12 +41,15 @@ function stopHtml(place, slot, g, index) {
   const placeUrl = window.TravalLinks.placeUrl(place);
   const hours = schedule.windowsFor(place.openingHours, schedule.weekday(g.date));
   const openText = hours?.length ? 'เวลาเปิด ' + hours.map(([from,to]) => schedule.clock(from) + '–' + schedule.clock(to)).join(', ') : '';
+  const costText = place.admissionNote || (place.priceFrom === null ? 'ค่าเข้าชมยังไม่ยืนยัน' :
+    'ค่าเข้าชมเริ่ม ' + Number(place.priceFrom).toLocaleString('th-TH') + ' บาท');
   const source = /^https:\/\//.test(place.source || '') ?
     '<a href="' + esc(place.source) + '" target="_blank" rel="noopener noreferrer">ข้อมูลสถานที่</a>' : '';
   return '<li class="stop"><div class="time">' + (slot.arrival === null || !g.available ? '—' : schedule.clock(slot.arrival)) +
     '<small>แวะ ' + esc(slot.duration) + ' นาที</small></div><div><h2>' + esc(place.th) +
     '</h2><small lang="en">' + esc(place.en) + '</small><p>' + esc(place.storyTh) + '</p>' +
     (openText ? '<p class="meta">' + esc(openText) + '</p>' : '') +
+    '<p class="meta">' + esc(costText) + '</p>' +
     (status ? '<p class="meta">' + esc(status) + '</p>' : '') +
     (index === 0 ? '' : '<p class="meta">เผื่อเดินทางจากจุดก่อนหน้า ' + esc(g.legMinutes[index - 1]) + ' นาที</p>') +
     '<p class="actions"><a href="' + esc(placeUrl) + '" target="_blank" rel="noopener noreferrer">เปิดจุดบนแผนที่</a>' + source + '</p></div></li>';
@@ -56,8 +59,8 @@ function renderGuide(g) {
   document.title = g.th + ' · GoAround';
   const map = window.TravalLinks.directionsUrl(g.stops, g.mode);
   const recommendedDate = nextDate(g, g.date);
-  const params = new URLSearchParams({places: g.stops.map(p => p.id).join(','), date: g.date, mode: g.mode, province: 'TH-50'});
-  const actions = '<a class="btn" href="/planner.html?' + esc(params) + '">นำจุดแวะไปจัดทริป</a>' +
+  const params = new URLSearchParams({guide:g.id,places: g.stops.map(p => p.id).join(','), date: g.date, mode: g.mode, province: 'TH-50'});
+  const actions = '<a class="btn primary" href="/planner.html?' + esc(params) + '">ใช้แผนนี้กับทริปของฉัน</a>' +
     '<button type="button" class="btn" id="share-guide">แชร์ลิงก์</button>';
   root.innerHTML = '<div class="hero"><a href="/trips">← ทริปเชียงใหม่</a><h1>' + esc(g.th) + '</h1><p lang="en">' +
     esc(g.en) + '</p><p>' + esc(g.description) + '</p><p class="meta">' + esc(g.dayLabel) + ' · ' + esc(modeLabels[g.mode]) +
@@ -88,5 +91,11 @@ function renderGuide(g) {
 const path = guideId ? '/api/guides/' + encodeURIComponent(guideId) + '?date=' +
   encodeURIComponent(schedule.dateISO(initialDate) || today) : '/api/guides';
 get(path).then(data => guideId ? renderGuide(data.guide) : renderList(data.guides))
-  .catch(error => { root.textContent = error.message; })
+  .catch(error => {
+    root.textContent = error.message + ' ';
+    const fallback = document.createElement('a');
+    fallback.href = '/planner.html?province=TH-50';
+    fallback.textContent = 'ไปหน้าจัดทริปเชียงใหม่';
+    root.append(fallback);
+  })
   .finally(() => root.setAttribute('aria-busy', 'false'));

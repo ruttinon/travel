@@ -68,6 +68,9 @@
       "storyTh": "ทำความรู้จักเมืองเชียงใหม่จากนิทรรศการในอาคารศาลากลางเดิม",
       "storyEn": "Explore Chiang Mai’s history in the former provincial hall.",
       "source": "https://cmocity.com/chiang-mai-art-cultural-centre/",
+      "priceFrom": 20,
+      "admissionNote": "ค่าเข้าชมผู้ใหญ่ 20–90 บาท เด็ก 10–40 บาท ตามประเภทบัตร",
+      "checkedOn": "2026-12-12",
       "openingHours": {
         "0": [
           [
@@ -113,44 +116,24 @@
       "visitMinutes": 50,
       "storyTh": "เดินไปอาคารด้านหลังหอกลางเวียงเพื่อดูนิทรรศการการสร้างเมือง",
       "storyEn": "Continue behind the cultural centre to learn about the city’s origins.",
-      "source": "https://cmocity.com/th/chiang-mai-history-centre/",
+      "source": "https://cmocity.com/chiang-mai-history-centre/",
+      "checkedOn": "2026-12-12",
+      "temporarilyClosed": true,
       "openingHours": {
-        "0": [
-          [
-            "08:30",
-            "16:30"
-          ]
-        ],
+        "0": [],
         "1": [],
         "2": [],
-        "3": [
-          [
-            "08:30",
-            "16:30"
-          ]
-        ],
-        "4": [
-          [
-            "08:30",
-            "16:30"
-          ]
-        ],
-        "5": [
-          [
-            "08:30",
-            "16:30"
-          ]
-        ],
-        "6": [
-          [
-            "08:30",
-            "16:30"
-          ]
-        ]
+        "3": [],
+        "4": [],
+        "5": [],
+        "6": []
       }
     },
     {
       "id": "cm-guide-lanna-folklife",
+      "priceFrom": 20,
+      "admissionNote": "ค่าเข้าชมผู้ใหญ่ 20–90 บาท เด็ก 10–40 บาท ตามประเภทบัตร",
+      "checkedOn": "2026-12-12",
       "th": "หอพื้นถิ่นล้านนา",
       "en": "Lanna Folklife Centre",
       "lat": 18.79018,
@@ -331,6 +314,8 @@
     },
     {
       "id": "cm-guide-doi-suthep",
+      "admissionNote": "ค่าเข้าชมผู้ใหญ่ต่างชาติ 30 บาท ตามข้อมูล ททท.",
+      "checkedOn": "2026-12-12",
       "th": "วัดพระธาตุดอยสุเทพ",
       "en": "Wat Phra That Doi Suthep",
       "lat": 18.804889,
@@ -405,17 +390,12 @@
       "stops": [
         "cm-guide-phra-singh",
         "cm-guide-city-arts",
-        "cm-guide-history-centre",
         "cm-guide-lanna-folklife"
       ],
       "legMinutes": [
         15,
-        5,
         5
-      ],
-      "breakAfter": {
-        "2": 60
-      }
+      ]
     },
     {
       "id": "chiang-mai-market-trail",
