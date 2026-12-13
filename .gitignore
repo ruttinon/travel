@@ -3,3 +3,6 @@ data/
 backups/
 node_modules/
 *.log
+preview-data/
+.env
+.env.*.local

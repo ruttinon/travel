@@ -11,7 +11,7 @@
 จากเอกสารข้อกำหนด `Traval_Requirements_Business_Updated.txt` และ Action Plan สรุปภาพรวมและสถาปัตยกรรมทางเทคนิคของแพลตฟอร์ม Traval ดังนี้:
 
 1. **Local-First & Light Footprint Architecture:**
-   - ใช้ Node.js Native Runtime (>= 22.14 LTS) โดยไม่ต้องพึ่งพา 3rd-party npm packages ภายนอก ทำให้ระบบทำงานได้รวดเร็ว เบา และปลอดภัย
+   - ใช้ Node.js Native Runtime (>= 22.14 LTS) และใช้ไลบรารี `qrcode-generator` สร้าง QR พร้อมเพย์บนเซิร์ฟเวอร์
    - ฐานข้อมูลใช้ SQLite (`node:sqlite`) ในโหมด `WAL (Write-Ahead Logging)` พร้อม `foreign_keys=ON` และ Snapshot Backup ด้วย `VACUUM INTO`
    - จัดเก็บข้อมูลจริงแยกต่างหากที่ `%LOCALAPPDATA%\unfold-travel\data\`
 2. **SME First & Local Discovery Core:**

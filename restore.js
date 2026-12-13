@@ -19,6 +19,9 @@ function run(){
  if(DATA.startsWith(sourceRoot+path.sep))fail('Backup folder may not contain live data directory');
  const report=verifyBackup(sourceRoot);
  console.log('[VERIFY PASS] SHA256 + SQLite integrity + foreign keys:',report.files,'files');
+ if(report.manifest.format===1&&fs.existsSync(path.join(sourceRoot,'safety-media'))){
+   console.log('[LEGACY BACKUP] Safety evidence images are copied without a hash check on manifest format 1.');
+ }
  if(activeServer())fail('Unfold server is still running. Stop START-WINDOWS.cmd before restoring.');
  if(!apply){console.log('[DRY RUN] Live data has NOT changed. To apply: node restore.js "'+sourceRoot+'" --apply');return;}
  const stamp=new Date().toISOString().replaceAll(':','-').replace(/\..+Z$/,'Z');

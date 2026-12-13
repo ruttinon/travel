@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ติดต่อทีม GoAround</title>
+  <link rel="stylesheet" href="/trip-guides.css">
+  <style>
+    main section {margin-bottom:16px}
+    form {display:grid;gap:12px}
+    form label {display:grid;gap:4px}
+    form[hidden],form label[hidden] {display:none}
+    input,select,textarea {padding:8px;border:1px solid #bdcbbf;border-radius:8px;font:inherit;max-width:100%}
+    .case-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .case-message {white-space:pre-wrap;overflow-wrap:anywhere}
+  </style>
+  <script defer src="/support.js"></script>
+</head>
+<body>
+  <header class="mast"><a class="brand" href="/">GoAround</a><a id="support-back" href="/profile.html">โปรไฟล์</a></header>
+  <main class="wrap">
+    <h1 id="support-title">ติดต่อทีม GoAround</h1>
+    <p id="support-status" role="status"></p>
+    <section class="card" id="new-case" hidden>
+      <h2>ส่งเรื่องใหม่</h2>
+      <form id="case-create-form">
+        <label>ประเภทเรื่อง
+          <select name="category">
+            <option value="place">แจ้งข้อมูลสถานที่ไม่ถูกต้อง</option>
+            <option value="review">ร้องเรียนหรืออุทธรณ์รีวิว</option>
+            <option value="business">ปัญหาร้านค้าหรืออุทธรณ์ผลตรวจ</option>
+            <option value="other">บัญชีและเรื่องอื่น ๆ</option>
+          </select>
+        </label>
+        <label>หัวข้อ<input name="title" required maxlength="100"></label>
+        <label>รายละเอียด<textarea name="message" required maxlength="2000" rows="4"></textarea></label>
+        <div><button class="btn" type="submit">ส่งให้ทีมงาน</button></div>
+      </form>
+    </section>
+    <section class="card" id="case-library" hidden>
+      <h2 id="case-library-title">เรื่องที่ส่งไว้</h2>
+      <label>สถานะ
+        <select id="case-filter">
+          <option value="all">ทุกสถานะ</option>
+          <option value="open">รอทีมตอบ</option>
+          <option value="waiting">รอผู้ส่งตอบ</option>
+          <option value="closed">ปิดเรื่องแล้ว</option>
+        </select>
+      </label>
+      <div id="case-list"></div>
+      <div id="case-pages" class="case-actions"></div>
+    </section>
+    <section class="card" id="case-detail" hidden>
+      <h2 id="case-title" tabindex="-1"></h2>
+      <p id="case-status"></p>
+      <div id="case-messages"></div>
+      <form id="case-reply-form">
+        <label id="case-status-control" hidden>ตั้งสถานะ
+          <select name="status">
+            <option value="waiting">รอผู้ส่งตอบ</option>
+            <option value="open">เปิดรอตรวจต่อ</option>
+            <option value="closed">ปิดเรื่อง</option>
+          </select>
+        </label>
+        <label>ตอบกลับ<textarea name="message" maxlength="2000" rows="3"></textarea></label>
+        <div><button class="btn" type="submit">บันทึก</button></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

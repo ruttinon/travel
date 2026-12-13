@@ -1,4 +1,7 @@
 @echo off
+setlocal
+cd /d "%~dp0"
+if not defined UNFOLD_DATA_DIR set "UNFOLD_DATA_DIR=%~dp0data"
 chcp 65001 >nul
 title Unfold Traval - Reset Admin Password
 cls

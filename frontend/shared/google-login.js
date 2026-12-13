@@ -1,89 +1,111 @@
-/* Tommy: Sign in with Google — login page side (owner: Tommy)
- *
- * When the server has a Google Client ID (GET /api/auth/google/config), this swaps the page's Google
- * button for Google's official one. Google shows its own sign-in window, gives us a signed token,
- * and we send only that token to POST /api/auth/social — the server checks it with Google
- * (backend/google-auth.js) and takes the email/name from it.
- * No Client ID (local development) → nothing changes: the team's demo box stays.
- * Free: Google Identity Services has no usage charge.
- */
-(function () {
+/* Shared account provider controls for the login and registration pages. */
+(() => {
   'use strict';
-  var GIS_SRC = 'https://accounts.google.com/gsi/client';
+  const googleButton = document.getElementById('btn-google');
+  const facebookButton = document.getElementById('btn-facebook');
+  if (!googleButton && !facebookButton) return;
 
-  function showError(message) {
-    var box = document.getElementById('auth-error-msg');
-    if (!box) { window.alert(message); return; }
-    box.textContent = message;
-    box.style.display = 'block';
-  }
+  const params = new URLSearchParams(location.search);
+  const next = params.get('next') || '';
+  const source = document.getElementById('registerForm') ? 'register' : 'login';
+  const facebookResult = params.get('facebook');
+  const providerStatus = document.querySelector('[data-provider-status]');
+  let config;
 
-  function loadGoogleScript() {
-    return new Promise(function (resolve, reject) {
-      if (window.google && window.google.accounts && window.google.accounts.id) return resolve();
-      var s = document.createElement('script');
-      s.src = GIS_SRC;
-      s.async = true;
-      s.onload = function () { resolve(); };
-      s.onerror = function () { reject(new Error('Could not load Google sign-in')); };
-      document.head.appendChild(s);
+  window.travalNext = () => next.length<=512 && /^\/(?![\/\\])[\w\-./#?=&%]*$/.test(next) ? next : '/profile.html';
+
+  if (next && window.travalNext()===next) {
+    document.querySelectorAll('[data-auth-route]').forEach(link => {
+      link.href += '?'+new URLSearchParams({next});
     });
   }
 
-  async function onCredential(response) {
+  function notice(message) {
+    providerStatus.textContent = message;
+    providerStatus.hidden = false;
+  }
+
+  const facebookMessages = {
+    cancelled:'ยกเลิกการเข้าสู่ระบบด้วย Facebook แล้ว',
+    expired:'การเข้าสู่ระบบด้วย Facebook หมดเวลา กรุณาลองใหม่',
+    email:'กรุณาอนุญาตให้ Facebook แชร์อีเมล หรือสมัครด้วยอีเมลโดยตรง',
+    existing:'อีเมลนี้มีบัญชี GoAround แล้ว กรุณาใช้วิธีที่เคยเข้าสู่ระบบ',
+    unavailable:'บัญชีนี้เข้าใช้งานไม่ได้ กรุณาติดต่อทีม GoAround',
+    failed:'เข้าสู่ระบบด้วย Facebook ไม่สำเร็จ กรุณาลองใหม่'
+  };
+  if (Object.hasOwn(facebookMessages,facebookResult)) notice(facebookMessages[facebookResult]);
+
+  facebookButton?.addEventListener('click',() => {
+    if (!config?.facebookEnabled) {
+      notice('Facebook ยังไม่ได้เปิดใช้งานในชุดนี้ คุณเข้าสู่ระบบด้วยอีเมลได้');
+      return;
+    }
+    const flow = new URLSearchParams({source,next:window.travalNext()});
+    if (facebookResult==='email') flow.set('retry','email');
+    location.assign('/api/auth/facebook/start?'+flow);
+  });
+
+  googleButton?.addEventListener('click',() => {
+    const message = config?.googleClientId ?
+      'เชื่อมต่อ Google ไม่สำเร็จ กรุณารีเฟรชแล้วลองใหม่' :
+      'Google ยังไม่ได้เปิดใช้งานในชุดนี้ คุณเข้าสู่ระบบด้วยอีเมลได้';
+    notice(message);
+  });
+
+  function loadGoogle() {
+    return new Promise((resolve,reject) => {
+      if (window.google?.accounts?.id) return resolve();
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function onGoogleCredential({credential}) {
     try {
-      var res = await fetch('/api/auth/social', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ provider: 'google', credential: response && response.credential })
+      const response = await fetch('/api/auth/social',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({provider:'google',credential})
       });
-      var json = await res.json().catch(function () { return {}; });
-      if (!res.ok) throw new Error(json.error || 'Google sign-in failed');
-      window.location.href = 'profile.html';
-    } catch (err) {
-      showError(err.message);
+      if (response.status===409) throw new Error(facebookMessages.existing);
+      if (!response.ok) throw new Error('เข้าสู่ระบบด้วย Google ไม่สำเร็จ กรุณาลองใหม่');
+      location.assign(window.travalNext());
+    } catch (error) {
+      notice(error.message);
     }
   }
 
   async function start() {
-    var button = document.getElementById('btn-google');
-    if (!button) return;
-    var cfg;
+    let slot;
     try {
-      var r = await fetch('/api/auth/google/config', { cache: 'no-store', credentials: 'same-origin' });
-      cfg = await r.json();
-    } catch (e) { return; } // server unreachable: leave the page as it is
-    if (!cfg || !cfg.clientId) return; // demo mode (local only) — keep the team's button
-
-    try { await loadGoogleScript(); }
-    catch (e) {
-      button.onclick = function () { showError('Google sign-in could not load. Check your internet connection and refresh.'); };
-      return;
+      const response = await fetch('/api/auth/config',{cache:'no-store'});
+      if (!response.ok) return;
+      config = await response.json();
+      document.querySelectorAll('[data-demo-login]').forEach(element => {
+        element.hidden = !config.demoLogins;
+        element.style.display = config.demoLogins ? 'flex' : 'none';
+      });
+      if (!googleButton || !config.googleClientId) return;
+      await loadGoogle();
+      slot = document.createElement('div');
+      slot.className = 'google-signin-slot';
+      const width = Math.max(200,Math.min(400,Math.round(googleButton.offsetWidth)));
+      googleButton.insertAdjacentElement('afterend',slot);
+      window.google.accounts.id.initialize({
+        client_id:config.googleClientId,callback:onGoogleCredential,ux_mode:'popup',
+        context:source==='register'?'signup':'signin',cancel_on_tap_outside:true
+      });
+      window.google.accounts.id.renderButton(slot,{
+        type:'standard',theme:'outline',size:'large',text:source==='register'?'signup_with':'signin_with',
+        shape:'rectangular',logo_alignment:'left',width
+      });
+      googleButton.hidden = true;
+    } catch {
+      slot?.remove();
     }
-    var width = Math.round(Math.max(200, Math.min(400, button.offsetWidth || 240)));
-    var slot = document.createElement('div');
-    slot.id = 'google-signin-slot';
-    slot.style.display = 'flex';
-    slot.style.justifyContent = 'center';
-    slot.style.alignItems = 'center';
-    button.hidden = true;
-    button.style.display = 'none';
-    button.insertAdjacentElement('afterend', slot);
-
-    google.accounts.id.initialize({
-      client_id: cfg.clientId,
-      callback: onCredential,
-      ux_mode: 'popup',
-      context: 'signin',
-      cancel_on_tap_outside: true
-    });
-    google.accounts.id.renderButton(slot, {
-      type: 'standard', theme: 'outline', size: 'large', text: 'continue_with',
-      shape: 'pill', logo_alignment: 'left', width: width
-    });
   }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  start();
 })();

@@ -1,0 +1,17 @@
+[Unit]
+Description=GoAround health monitoring and verified backups
+Wants=network-online.target
+After=network-online.target goaround.service
+
+[Service]
+User=goaround
+WorkingDirectory=/srv/goaround
+EnvironmentFile=/etc/goaround/runtime.env
+EnvironmentFile=/etc/goaround/ops.env
+ExecStart=/usr/bin/node /srv/goaround/scripts/ops.js watch
+Restart=on-failure
+RestartSec=10s
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

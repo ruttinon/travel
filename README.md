@@ -1,3 +1,9 @@
+> **ทดลองเข้าใช้ตามบทบาท** เปิด `START-ROLE-PREVIEW-WINDOWS.cmd` ดู [บัญชีทีม การตั้งค่า และสำรองอัตโนมัติ](docs/README-ROLES.md)
+
+> **ชุดเบต้าเชียงใหม่** ดู [วิธีเปิดทริปและตั้งค่าเว็บทดสอบ](docs/README-BETA.md)
+
+> สำหรับ GoAround ฉบับรวม ดู [วิธีเปิดและทดสอบชุดรวม](README-MERGED.md)
+
 # unfold v2.7 — Functional Readiness
 
 Local first-party travel discovery web app with Node.js 22.16+/24+, SQLite, Admin Studio, Business Portal/Owner, Traveler accounts/reviews and trip planning.

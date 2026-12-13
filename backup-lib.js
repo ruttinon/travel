@@ -14,7 +14,10 @@ function walk(root,sub=''){
    return [p.split(path.sep).join('/')];
  }).sort();
 }
-function contentsFor(root){const names=['unfold.sqlite',...walk(root,'uploads'),...walk(root,'review-media')].filter((v,i,a)=>a.indexOf(v)===i).sort();
+function contentsFor(root,format=2){
+ const folders=['uploads','review-media'];
+ if(format>=2)folders.push('safety-media');
+ const names=['unfold.sqlite',...folders.flatMap(folder=>walk(root,folder))].sort();
  return names.map(file=>{
    const absolute=path.resolve(root,file);const stat=fs.statSync(absolute);
    if(!stat.isFile()||stat.isSymbolicLink())throw new Error('Invalid backup file: '+file);
@@ -34,8 +37,8 @@ function verifyBackup(folder){
  const root=path.resolve(folder),file=path.join(root,'manifest.json');
  if(!fs.existsSync(file))throw new Error('Missing manifest.json. This tool needs a v2.7 verified backup (older backups need manual migration).');
  const manifest=JSON.parse(fs.readFileSync(file,'utf8'));
- if(manifest.format!==1||!Array.isArray(manifest.files))throw new Error('Unsupported backup manifest format');
- const actual=contentsFor(root);
+ if(![1,2].includes(manifest.format)||!Array.isArray(manifest.files))throw new Error('Unsupported backup manifest format');
+ const actual=contentsFor(root,manifest.format);
  if(JSON.stringify(manifest.files)!==JSON.stringify(actual))throw new Error('Backup failed hash / size / file inventory verification');
  if(!manifest.files.some(f=>f.file==='unfold.sqlite'))throw new Error('Database missing from backup');
  integrity(path.join(root,'unfold.sqlite'));

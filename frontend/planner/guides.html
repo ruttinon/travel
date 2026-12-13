@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#172b23">
+  <meta name="description" content="เลือกแผนเที่ยวตามงบและวิธีเดินทาง แล้วนำไปจัดทริปของคุณบน GoAround">
+  <title>คลังทริป · GoAround</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/trip-guides.css">
+  <script src="/visit-schedule.js" defer></script>
+  <script src="/maps-links.js" defer></script>
+  <script src="/trip-guides.js" defer></script>
+</head>
+<body>
+  <header class="mast library-mast">
+    <a class="brand" href="/"><img src="/assets/icon-192.png" width="32" height="32" alt="">GoAround</a>
+    <nav aria-label="เมนูหลัก"><a href="/#discover">สำรวจ</a><a href="/planner.html" class="btn">สร้างทริป</a></nav>
+  </header>
+  <main class="wrap library-wrap">
+    <nav class="library-tabs" aria-label="ทริป">
+      <a id="library-tab" href="/trips">คลังทริป</a>
+      <a id="my-trips-tab" href="/trips?view=mine">ทริปของฉัน</a>
+    </nav>
+    <div id="guide" aria-busy="true"><p role="status">กำลังโหลดทริป…</p></div>
+  </main>
+  <footer class="foot library-foot"><a href="/privacy.html">ความเป็นส่วนตัว</a><a href="/terms.html#terms">เงื่อนไขการทดลองใช้</a></footer>
+</body>
+</html>

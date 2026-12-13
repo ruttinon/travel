@@ -10,9 +10,9 @@ Geofabrik download, then import the result with `node scripts/osm/import_osm_pla
 The raw .pbf (~330 MB) stays out of Git (keep it in _osm-data/); the output (~3 MB) is committed so teammates
 can import without Python or the big download.
 
-Keeps only NAMED places a traveller would look for (attractions, temples, museums,
-parks, waterfalls, beaches, viewpoints, markets, cafés, restaurants, places to stay),
-and gives each its province + Traval region from the province boundaries in the file.
+Keeps named attractions, places to eat or stay, and retail shops. It also keeps
+mapped fuel stations without a name. Province and region come from the Thai
+administrative boundaries in the extract.
 
 Data © OpenStreetMap contributors, ODbL 1.0 — show the credit wherever these places appear.
 """
@@ -32,15 +32,17 @@ def region_for(code):
     if 80 <= n <= 96: return 'south'
     return 'central'  # 10–19, 26, 60–62, 64–67, 72–75
 
-# (kind, team category) for the first matching tag. Team categories: nature, food, stay, culture.
+# (kind, category) for the first matching tag.
 RULES = [
+    ('amenity', {'fuel': ('fuel', 'fuel')}),
     ('tourism', {'museum': ('museum', 'culture'), 'gallery': ('gallery', 'culture'), 'viewpoint': ('viewpoint', 'nature'),
                  'theme_park': ('theme_park', 'culture'), 'zoo': ('zoo', 'nature'), 'aquarium': ('aquarium', 'nature'),
                  'hotel': ('hotel', 'stay'), 'guest_house': ('guest_house', 'stay'), 'hostel': ('hostel', 'stay'),
                  'resort': ('resort', 'stay'), 'motel': ('motel', 'stay'), 'chalet': ('chalet', 'stay'),
                  'camp_site': ('camp_site', 'stay'), 'attraction': ('attraction', 'culture')}),
     ('amenity', {'place_of_worship': ('worship', 'culture'), 'marketplace': ('market', 'food'),
-                 'restaurant': ('restaurant', 'food'), 'cafe': ('cafe', 'food'), 'food_court': ('food_court', 'food')}),
+                 'restaurant': ('restaurant', 'food'), 'cafe': ('cafe', 'food'), 'food_court': ('food_court', 'food'),
+                 'fast_food': ('fast_food', 'food'), 'ice_cream': ('ice_cream', 'food')}),
     ('historic', {'monument': ('monument', 'culture'), 'memorial': ('memorial', 'culture'), 'ruins': ('ruins', 'culture'),
                   'archaeological_site': ('archaeological_site', 'culture'), 'castle': ('palace', 'culture'),
                   'temple': ('temple', 'culture'), 'fort': ('fort', 'culture')}),
@@ -61,6 +63,9 @@ def classify(tags):
             if kind == 'worship':
                 kind = 'temple' if tags.get('religion') == 'buddhist' else 'worship'
             return kind, category
+    shop = tags.get('shop')
+    if shop and shop not in {'no', 'vacant', 'closed', 'disused', 'abandoned', 'empty'}:
+        return shop if shop in {'convenience', 'supermarket', 'mall', 'department_store'} else 'shop', 'shop'
     return None
 
 def names(tags):
@@ -69,6 +74,21 @@ def names(tags):
     en = tags.get('name:en', '').strip() or (name if name and not THAI.search(name) else '')
     if not (th or en): return None
     return en or th, th or en
+
+def place_names(tags, category):
+    direct = names(tags)
+    if direct or category not in {'fuel', 'shop'}:
+        return direct
+    for prefix in ('brand', 'operator'):
+        candidate = names({key.replace(prefix, 'name', 1): tags.get(key, '')
+                           for key in (prefix, prefix + ':th', prefix + ':en')})
+        if candidate:
+            return candidate
+    if category == 'fuel':
+        ref = tags.get('ref', '').strip()
+        suffix = f' · {ref}' if ref else ''
+        return 'Fuel station' + suffix, 'ปั๊มน้ำมัน' + suffix
+    return None
 
 def extras(tags):
     out = {}
@@ -86,7 +106,7 @@ class Collector(osmium.SimpleHandler):
     def add(self, oid, tags, lat, lon):
         c = classify(tags)
         if not c: return
-        n = names(tags)
+        n = place_names(tags, c[1])
         if not n: return
         p = {'id': oid, 'en': n[0], 'th': n[1], 'kind': c[0], 'category': c[1], 'lat': round(lat, 6), 'lon': round(lon, 6)}
         p.update(extras(tags))
@@ -99,7 +119,8 @@ class Collector(osmium.SimpleHandler):
     def area(self, a):
         tags = dict(a.tags)
         is_province = tags.get('boundary') == 'administrative' and tags.get('admin_level') == '4'
-        if not is_province and not (classify(tags) and names(tags)):
+        category = classify(tags)
+        if not is_province and not (category and place_names(tags, category[1])):
             return  # skip buildings, roads, land use… before the costly geometry step
         try:
             geom = shapely_wkb.loads(bytes.fromhex(self.wkb.create_multipolygon(a)))
@@ -126,7 +147,7 @@ def main(src, dst):
     counts = {}
     with gzip.open(dst, 'wt', encoding='utf-8') as out:
         for p in h.places:
-            key = (p['en'].lower(), round(p['lat'], 4), round(p['lon'], 4))
+            key = (p['category'], p['en'].lower(), round(p['lat'], 4), round(p['lon'], 4))
             if key in seen: continue  # same place mapped twice (node + area)
             seen.add(key)
             pt = Point(p['lon'], p['lat'])

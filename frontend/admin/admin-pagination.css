@@ -1,0 +1,35 @@
+
+.admin-queue-tools,
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+.admin-queue-tools label {
+  display: grid;
+  gap: 5px;
+  color: #294737;
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-queue-tools input,
+.admin-queue-tools select,
+.admin-pagination button {
+  max-width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #CDD9CE;
+  border-radius: 10px;
+  color: #17382B;
+  background: #FFF;
+  font: inherit;
+}
+.admin-pagination {
+  color: #365046;
+  font-size: 13px;
+}
+.admin-pagination button:not(:disabled) { cursor: pointer; }
+.admin-pagination button:disabled { opacity: .5; }
+.admin-queue-warning { color: #8A3E22; font-weight: 650; }

@@ -24,8 +24,10 @@ function run(){
    try{for(const url of JSON.parse(p.gallery_json))if(url)images.push({owner:p.slug,url})}catch{missing.push('Invalid gallery JSON: '+p.slug)}
   }
   if(table(db,'reviews')!==null)for(const r of db.prepare('SELECT id,photo FROM reviews WHERE photo<>\'\'').all())images.push({owner:r.id,url:r.photo});
-  for(const img of images){const folder=img.url.startsWith('/review-media/')?'review-media':'uploads',basename=path.basename(img.url);
-   if(!/^\/(?:review-media|uploads)\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/.test(img.url)||!fs.existsSync(path.join(DATA,folder,basename)))missing.push(img.owner+' references missing media '+img.url);
+  if(table(db,'travel_safety_reports')!==null)for(const report of db.prepare("SELECT id,photo FROM travel_safety_reports WHERE photo<>''").all())images.push({owner:report.id,url:report.photo});
+  for(const img of images){
+   const match=/^\/(review-media|safety-media|uploads)\/([a-f0-9-]{36}\.(?:png|jpg|webp))$/.exec(img.url);
+   if(!match||!fs.existsSync(path.join(DATA,match[1],match[2])))missing.push(img.owner+' references missing media '+img.url);
   }
   check('Referenced images',missing.length?'FAIL':'PASS',missing.length?missing.slice(0,10):images.length+' references checked');
   check('Email delivery','WARN',process.env.UNFOLD_RESEND_API_KEY&&process.env.UNFOLD_EMAIL_FROM&&process.env.UNFOLD_PUBLIC_URL?'Provider environment variables supplied; delivery not tested':'Real email delivery not configured / not verified');

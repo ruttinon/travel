@@ -1,13 +1,15 @@
 @echo off
 chcp 65001 >nul
+setlocal
 cd /d "%~dp0"
+if not defined UNFOLD_DATA_DIR set "UNFOLD_DATA_DIR=%~dp0data"
 title Traval - import OpenStreetMap places
 rem Tommy: one-click import of the OpenStreetMap place list (see docs/tommy-2026-10-25.md, section 8).
 echo ======================================================================
 echo   Traval - import OpenStreetMap places for all of Thailand
 echo ======================================================================
 echo.
-where node.exe >/dev/null 2>nul
+where node.exe >nul 2>nul
 if errorlevel 1 (
     echo [ERROR] Node.js is not installed.
     echo Install the LTS version from https://nodejs.org/ then run this file again.

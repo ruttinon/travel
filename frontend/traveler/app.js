@@ -29,6 +29,10 @@ const svg={
  mountain:'<path d="m2 20 8.5-15 4 7 2.5-4L22 20H2Z"/><path d="m8 10 2.5 2 2-2"/>',
  tree:'<path d="m12 3-7 9h4l-5 6h16l-5-6h4l-7-9ZM12 18v3"/>',
  coffee:'<path d="M4 8h12v7a6 6 0 0 1-12 0V8Zm12 2h2a3 3 0 1 1 0 6h-2M3 21h16"/>',
+ utensils:'<path d="M4 3v5a3 3 0 0 0 6 0V3M7 3v17m11-17c-2 2-3 5-3 9h4m0-9v17"/>',
+ landmark:'<path d="m3 9 9-5 9 5M5 9h14M6 10v8m6-8v8m6-8v8M4 18h16M3 21h18"/>',
+ bag:'<path d="M5 7h14l1.5 13h-17L5 7Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>',
+ pump:'<rect x="4" y="3" width="11" height="17" rx="2"/><path d="M7 7h5v4H7zM2 21h15m-2-8h2a2 2 0 0 1 2 2v2a1 1 0 0 0 2 0v-6l-3-4"/>',
  bed:'<path d="M3 20V5m0 11h18M21 20v-8M3 12h6a3 3 0 0 1 3 3v1M12 12h7a2 2 0 0 1 2 2v2"/>',
  camera:'<path d="M4 7h4l2-3h4l2 3h4v13H4V7Z"/><circle cx="12" cy="13" r="3"/>',
  globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
@@ -67,13 +71,13 @@ function calcDistance(lat1, lon1, lat2, lon2) {
 
 const I18N={
  en:{
-   welcome:'Discover differently',enter:'Explore',skip:'Skip intro',discover:'Explore',map:'Map',saved:'Saved',trip:'My trips',profile:'Profile',menu:'Menu',
+   welcome:'Discover differently',enter:'Explore',skip:'Skip intro',discover:'Explore',map:'Map',saved:'Saved',trip:'My trips',tripShort:'Trips',profile:'Profile',menu:'Menu',
    homeEyebrow:'LOCAL FIRST DISCOVERY',homeTitle:'Go beyond\nthe ordinary.',homeDesc:'For the places worth finding and local SMEs worth supporting.',homeExplore:'Explore places',homeHint:'Support local communities.',
    exploreEyebrow:'LOCAL SME & GEMS',exploreTitle:'Somewhere new.',exploreIntro:'Discover authentic community heritage and local SMEs.',popular:'Popular places',nearby:'More to wander',showAll:'See all places',
-   search:'Search places, stores, or provinces',searchShort:'Search',all:'All',sme:'★ Local SME',nature:'Nature',food:'Food',stay:'Stays',culture:'Culture',
+   search:'Search places, stores, or provinces',searchShort:'Search',all:'All',sme:'★ Local SME',nature:'Nature',food:'Food',stay:'Hotels & stays',culture:'Culture',shop:'Shops',fuel:'Fuel stations',
    return:'Back',view:'View place',save:'Save',unsave:'Saved',route:'Directions',addTrip:'Add to trip',removeTrip:'In trip',visit:'Duration',area:'Area',exploreType:'Type',about:'The place',gallery:'Gallery',
    review:'Your private note',notePlaceholder:'What did you discover?',saveNote:'Save note',photoNotice:'Community preview imagery · verify conditions before travel.',dataNotice:'Check opening conditions before visiting.',
-   openInMaps:'Open Google Maps',planned:'Trip stops',emptySaved:'Your next favourite place is waiting.',emptyTrip:'No stops yet.',nothing:'No places found',different:'Try another keyword or category.',
+   planned:'Trip stops',emptySaved:'Your next favourite place is waiting.',emptyTrip:'No stops yet.',nothing:'No places found',different:'Try another keyword or category.',
    myCollections:'Your collection',collections:'Save your favorites at your own pace.',allSaved:'All places',planTrip:'My trips',clearTrip:'Clear trip',planRoute:'Open trip route',profileSub:'Make GoAround yours.',
    language:'Language',suggest:'Suggest a hidden gem',suggestTitle:'Know somewhere special?',name:'Name',location:'Area / Province',category:'Category',notes:'Notes (optional)',submit:'Save suggestion',
    draftNotice:'Saved as a private draft on this device.',drafts:'Your suggestions',export:'Export my data',reset:'Reset local data',done:'Saved on this device',removed:'Removed',removedTrip:'Removed from trip',
@@ -85,13 +89,13 @@ const I18N={
    followPaused:'Follow Me paused (dragged map)',localStory:'Local Story',openNow:'Open',closedNow:'Closed',call:'Call'
  },
  th:{
-   welcome:'ค้นพบเสน่ห์ชุมชน สนับสนุนร้านค้าท้องถิ่น',enter:'เริ่มสำรวจ',skip:'ข้าม',discover:'สำรวจ',map:'แผนที่',saved:'บันทึก',trip:'ทริปของฉัน',profile:'โปรไฟล์',menu:'เมนู',
+   welcome:'ค้นพบเสน่ห์ชุมชน สนับสนุนร้านค้าท้องถิ่น',enter:'เริ่มสำรวจ',skip:'ข้าม',discover:'สำรวจ',map:'แผนที่',saved:'บันทึก',trip:'ทริปของฉัน',tripShort:'ทริป',profile:'โปรไฟล์',menu:'เมนู',
    homeEyebrow:'LOCAL FIRST DISCOVERY',homeTitle:'ออกไปเจอ\nอะไรใหม่ ๆ',homeDesc:'ค้นพบสถานที่และร้านค้าชุมชน SME ที่ควรค่าแก่การเดินทาง',homeExplore:'ค้นหาสถานที่',homeHint:'ร่วมกระจายรายได้สู่ชุมชน',
    exploreEyebrow:'เสน่ห์ท้องถิ่นรอคุณอยู่',exploreTitle:'ที่ใหม่ ๆ รอคุณอยู่',exploreIntro:'ค้นพบสถานที่และร้านค้าจากมุมมองคนท้องถิ่นแท้จริง',popular:'สถานที่น่าสนใจ',nearby:'ไปต่อที่ไหนดี',showAll:'ดูทั้งหมด',
-   search:'ค้นหาสถานที่, ชื่อร้าน หรือจังหวัด',searchShort:'ค้นหา',all:'ทั้งหมด',sme:'★ ร้านค้าชุมชน SME',nature:'ธรรมชาติ',food:'ของกิน',stay:'ที่พัก',culture:'วัฒนธรรม',
+   search:'ค้นหาสถานที่, ชื่อร้าน หรือจังหวัด',searchShort:'ค้นหา',all:'ทั้งหมด',sme:'★ ร้านค้าชุมชน SME',nature:'ธรรมชาติ',food:'ของกิน',stay:'โรงแรมและที่พัก',culture:'วัฒนธรรม',shop:'ร้านค้า',fuel:'ปั๊มน้ำมัน',
    return:'ย้อนกลับ',view:'ดูสถานที่',save:'บันทึก',unsave:'บันทึกแล้ว',route:'นำทาง',addTrip:'เพิ่มเข้าทริป',removeTrip:'อยู่ในทริปแล้ว',visit:'ระยะเวลา',area:'พื้นที่',exploreType:'ประเภท',about:'เกี่ยวกับ',gallery:'รูปภาพ',
    review:'โน้ตส่วนตัว',notePlaceholder:'คุณค้นพบอะไรที่นี่?',saveNote:'บันทึกโน้ต',photoNotice:'ภาพประกอบวิถีชุมชน · ควรตรวจสอบก่อนเดินทางจริง',dataNotice:'ตรวจสอบเวลาเปิดและข้อมูลก่อนเดินทาง',
-   openInMaps:'เปิด Google Maps',planned:'จุดแวะ',emptySaved:'ยังไม่มีสถานที่ที่บันทึก',emptyTrip:'ยังไม่มีจุดแวะ ลองไปสำรวจดูก่อน',nothing:'ไม่พบสถานที่',different:'ลองค้นหาคำอื่นหรือเปลี่ยนหมวด',
+   planned:'จุดแวะ',emptySaved:'ยังไม่มีสถานที่ที่บันทึก',emptyTrip:'ยังไม่มีจุดแวะ ลองไปสำรวจดูก่อน',nothing:'ไม่พบสถานที่',different:'ลองค้นหาคำอื่นหรือเปลี่ยนหมวด',
    myCollections:'สถานที่ของฉัน',collections:'เก็บสถานที่และร้านโปรดไว้ไปทีหลัง',allSaved:'ทั้งหมด',planTrip:'ทริปของฉัน',clearTrip:'ล้างทริป',planRoute:'เปิดเส้นทางทริป',profileSub:'ปรับแต่ง GoAround ในแบบของคุณ',
    language:'ภาษา',suggest:'แนะนำสถานที่ลับ',suggestTitle:'รู้จักสถานที่ดี ๆ ไหม?',name:'ชื่อสถานที่',location:'พื้นที่ / จังหวัด',category:'ประเภท',notes:'หมายเหตุ (ไม่บังคับ)',submit:'บันทึกร่าง',
    draftNotice:'เก็บเป็นร่างส่วนตัวบนเครื่องนี้',drafts:'ร่างสถานที่',export:'ส่งออกข้อมูล',reset:'ล้างข้อมูลในเครื่อง',done:'บันทึกไว้ในเครื่องแล้ว',removed:'นำออกแล้ว',removedTrip:'นำออกจากทริปแล้ว',
@@ -104,7 +108,7 @@ const I18N={
  }
 };
 
-const CATEGORIES=['all','sme','nature','food','stay','culture'];
+const CATEGORIES=['all','sme','nature','food','stay','culture','shop','fuel'];
 
 const SAMPLE_PLACES=[
   // ==========================================
@@ -910,6 +914,8 @@ const SAMPLE_PLACES=[
 
 let PLACES=[...SAMPLE_PLACES];
 let LIVE_DATA=false,API_ONLINE=false;
+let SHOP_PAGES=new Set();
+const shopPageUrl=p=>p&&SHOP_PAGES.has(p.id)?'/shop/'+encodeURIComponent(p.id):'';
 const REMOTE_CACHE={};
 // Tommy: OpenStreetMap places the user opened or added to a trip. Kept out of PLACES so Discover/Home stay curated.
 const OSM_PICKED_KEY='traval-osm-places',OSM_PICKED=new Map();
@@ -917,42 +923,6 @@ const OSM_PICKED_KEY='traval-osm-places',OSM_PICKED=new Map();
 // published places as osm-<digits>; those live in the team's places table and must keep syncing to the server.
 const isDeviceOsmId=id=>/^osm-[nwr]\d+$/.test(String(id));
 
-// Moo: Verified Tourist Safety Alerts & Community Risk Prevention Data
-const DEFAULT_SAFETY_ALERTS = [
-  {
-    id: 'safe-1',
-    category: 'overcharging',
-    title: 'แท็กซี่ปฏิเสธมิเตอร์บริเวณสถานีขนส่ง/สนามบิน (Taxi Refused Meter)',
-    description: 'มีแท็กซี่และรถรับจ้างบางคันเรียกราคาเหมาจ่าย 400-600 บาท แทนการเปิดมิเตอร์ตามกฎหมาย',
-    tip: 'แนะนำให้เดินไปที่จุดกดบัตรคิวแท็กซี่ทางการ หรือเรียกผ่านแอปพลิเคชันที่มีการควบคุมราคาอย่างโปร่งใส',
-    locationName: 'สถานีขนส่งหมอชิต 2 / สนามบินดอนเมือง',
-    lat: 13.813, lon: 100.551,
-    status: 'verified',
-    date: '2026-11-01'
-  },
-  {
-    id: 'safe-2',
-    category: 'scam',
-    title: 'หลอกว่าวัด/พระบรมมหาราชวังปิด แล้วพาไปร้านจิวเวลรี่ (Gem / Tailor Scam)',
-    description: 'มีคนแปลกหน้าเข้ามาทักว่าสถานที่ท่องเที่ยวปิดทำความสะอาด แล้วแนะนำให้นั่งตุ๊กตุ๊กราคาพิเศษพาไปร้านสูทหรืออัญมณี',
-    tip: 'อย่าหลงเชื่อคนที่เข้ามาทักทายหน้าประตู ให้เดินเข้าไปตรวจสอบที่ทางเข้าทางการของสถานที่โดยตรง',
-    locationName: 'บริเวณรอบพระบรมมหาราชวัง / ท่าเตียน',
-    lat: 13.751, lon: 100.492,
-    status: 'verified',
-    date: '2026-11-03'
-  },
-  {
-    id: 'safe-3',
-    category: 'unsafe',
-    title: 'ระวังทรัพย์สินในแหล่งรวมคนพลุกพล่าน (Crowded Night Market Pickpocket Alert)',
-    description: 'ตลาดกลางคืนและจุดต่อรถที่มีคนแน่นขนัด อาจมีมิจฉาชีพกรีดกระเป๋าหรือล้วงกระเป๋าหลัง',
-    tip: 'สะพายกระเป๋าเป้ไว้ด้านหน้า และเก็บของมีค่าไว้ในกระเป๋าด้านในที่รูดซิปมิดชิด',
-    locationName: 'ตลาดนัดจตุจักร / ซอยคาวบอย',
-    lat: 13.799, lon: 100.550,
-    status: 'verified',
-    date: '2026-11-05'
-  }
-];
 
 const DEFAULT_REVIEWS = {
   'sme-mae-kampong-coffee': [
@@ -967,7 +937,7 @@ const DEFAULT_REVIEWS = {
 };
 
 try{for(const p of JSON.parse(localStorage.getItem(OSM_PICKED_KEY)||'[]'))if(p&&p.id)OSM_PICKED.set(p.id,p)}catch{}
-const getPlace=id=>PLACES.find(p=>p.id===id)||OSM_PICKED.get(id);
+const getPlace=id=>PLACES.find(p=>p.id===id)||OSM_PICKED.get(id)||state.nearbyList.find(p=>p.id===id);
 
 const KEY='unfold-v2-user';
 function readStore(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return{}}}
@@ -975,24 +945,27 @@ const stored=readStore();
 const ONBOARD_KEY='traval-moo-onboard-v3';
 
 const state={
- page:'welcome',previous:'discover',lang:stored.lang==='th'?'th':'en',category:'all',query:'',
+ discoverProvince:'',
+ page:'welcome',previous:'discover',lang:stored.lang==='th'||stored.lang==='en'?stored.lang:(/^th/i.test(navigator.language||'')?'th':'en')/* Tommy: first visit follows the phone's language */,category:'all',query:'',
  theme:(localStorage.getItem('traval-theme')==='dark'?'dark':'light'),
  searchOpen:false,menuOpen:false,showAll:false,region:'all',
- saved:Array.isArray(stored.saved)?stored.saved.filter(x=>getPlace(x)):['sme-mae-kampong-coffee','sme-talad-noi-noodle'],
- trip:Array.isArray(stored.trip)?stored.trip.filter(x=>getPlace(x)):[],
+ // Tommy (2026-11-06): keep every saved id until the server's places have loaded (filtering here, against the 8
+ // built-in samples only, threw away places a guest saved from the server on every reload); start empty, not with 2 demo places.
+ saved:Array.isArray(stored.saved)?stored.saved.filter(x=>typeof x==='string'):[],
+ trip:Array.isArray(stored.trip)?stored.trip.filter(x=>typeof x==='string'):[],
  notes:stored.notes&&typeof stored.notes==='object'?stored.notes:{},
  suggestions:Array.isArray(stored.suggestions)?stored.suggestions:[],
  boxes:Array.isArray(stored.boxes)?stored.boxes:[],
- detail:null,mapCenter:{lat:18.868,lon:99.35,z:10},mapSelected:'sme-mae-kampong-coffee',mapDisabled:false,
+ detail:null,mapProvince:'',provinces:[],mapCenter:{lat:18.868,lon:99.35,z:10},mapSelected:'sme-mae-kampong-coffee',mapDisabled:false,
  account:null,authMode:'login',reviewCache:{},myReviews:[],reviewPhoto:'',accountBusy:false,
  resetToken:'',accountMessage:'',nearbyActive:false,nearbyBusy:false,nearbyList:[],
- nearbyPoint:null,nearbyRadius:1,nearbyMaxPrice:'',nearbyCurrency:'THB',travelMode:'driving',osm:{key:'',places:[],total:0,truncated:false},tripRoute:null,filtersOpen:false,
+ nearbyPoint:null,devicePoint:null,nearbyRadius:1,nearbyMaxPrice:'',nearbyCurrency:'THB',travelMode:'driving',osm:{key:'',places:[],total:0,truncated:false},tripRoute:null,filtersOpen:false,
  localOnly:false,followMe:false,heading:null,accuracyM:0,geoStatus:'idle',pickOnMap:false,
  collectionFilter:'all',collectionQuery:'',selectMode:false,selectedIds:[],minRating:0,
  bottomSheetState:'closed',bottomSheetPlaceId:null,mapPannedAway:false,galleryIndex:0,
  onboarding:!localStorage.getItem(ONBOARD_KEY),
  spotlightPlaces:[],placesError:'',
- safetyReports:[...DEFAULT_SAFETY_ALERTS],showSafetyModal:false,safetyTab:'alerts',
+ safetyReports:[],showSafetyModal:false,safetyTab:'alerts',
  showOnboardingModal:false,reviewFilter:'all',reviewLikes:{},reviewRatingInput:5,
  openNowFilter:false,hasPromoFilter:false,collectionCategory:'all',showAiModal:false,aiPreset:'sme',aiQuery:''
 };
@@ -1013,8 +986,8 @@ Object.assign(I18N.en,{
  batchAddSuccess:'Added all selected places to My Trips!',multiAddTrip:'Add to My Trips',verifiedStatus:'Verified',pendingStatus:'Pending Review',guideBtn:'User Guide',
 
  accountTitle:'Your account',createAccount:'Create an account',signIn:'Sign in',signUp:'Sign up',signOut:'Sign out',displayName:'Your name',email:'Email address',password:'Password',accountIntro:'Save favourites across devices.',accountReady:'Synced to your account',guestIntro:'Explore as a guest, or sign in to sync.',publicReviews:'Traveller reviews',writeReview:'Share your experience',reviewBody:'Your review',photoUpload:'Add photo',submitReview:'Submit review',reviewPending:'Awaiting moderation',reviewRejected:'Not published',reviewApproved:'Published',noReviews:'No public reviews yet.',removeReview:'Delete review',authNeeded:'Sign in to review real places.',accountSuccess:'Account ready',accountError:'Unable to complete request',rating:'Rating',guestSaved:'Guest lists stay on this device',reviewCheck:'Reviews are published after approval.',
- nearMe:'Around Me',nearActive:'Around Me',locating:'Locating…',stopNear:'Show all',radius:'Radius',budget:'Budget',anyBudget:'Any price',noLocal:'No published places nearby.',locationDenied:'Location unavailable. Please allow GPS.',localOnly:'Local Only',distKm:'km away',startingFrom:'From',modeDrive:'Drive',modeWalk:'Walk',modeTransit:'Transit',verifyEmail:'Verify email',emailUnverified:'Email not verified',emailVerified:'Email verified',sendVerify:'Send verification link',forgotPassword:'Forgot password?',resetPassword:'Reset password',sendReset:'Send reset link',backToLogin:'Back to sign in',emailCheck:'Check email link.',resetReady:'Password changed.',changeName:'Edit display name',saveName:'Update name',profileUpdated:'Profile updated',sendLink:'Send link',filters:'Filters',
- hoursUnknown:'Hours unknown',sponsored:'Sponsored',smeShort:'Local SME',hiddenGem:'Hidden Gem',newLocal:'New local shop',localPick:'Local Pick',recommended:'Recommended',byProvince:'By province',localDirectory:'Local shops',exploreNearby:'Explore nearby',openMaps:'Open in Google Maps',openAi:'AI Advisor',startLoc:'Start location',stopLoc:'Stop location',geoIdle:'Location off — your position is never shared with others.',geoOn:'Location on this device only',pickProvince:'Choose a province',pickMap:'Drop a pin on the map',noPlacesHere:'No places in this area',searchingArea:'Searching this area…',verifiedData:'Listing verified',pendingData:'Details may need an update',notQuality:'This status is about data freshness, not a quality rating.',onboardTitle:'Discover local Thailand',onboardBody:'Search nearby, save Hidden Gems, and support Local SMEs. You can skip this anytime.',dismiss:'Got it',minRating:'Min rating',createBox:'New collection',sendTrip:'Add selected to trip',openNineTrips:'Open My Trips',selectPlaces:'Select',share:'Share',address:'Address',gps:'GPS',priceBand:'Price',specialties:'Specialties',teamLogin:'Full login page',teamRegister:'Register'
+ nearMe:'Around Me',nearActive:'Around Me',locating:'Locating…',stopNear:'Show all',radius:'Radius',budget:'Budget',anyBudget:'Any price',noLocal:'No places match this area and filters.',locationDenied:'Location unavailable. Please allow GPS.',localOnly:'Local Only',distKm:'km away',startingFrom:'From',modeDrive:'Drive',modeWalk:'Walk',modeTransit:'Transit',verifyEmail:'Verify email',emailUnverified:'Email not verified',emailVerified:'Email verified',sendVerify:'Send verification link',forgotPassword:'Forgot password?',resetPassword:'Reset password',sendReset:'Send reset link',backToLogin:'Back to sign in',emailCheck:'Check email link.',resetReady:'Password changed.',changeName:'Edit display name',saveName:'Update name',profileUpdated:'Profile updated',sendLink:'Send link',filters:'Filters',
+ hoursUnknown:'Hours unknown',sponsored:'Sponsored',smeShort:'Local SME',hiddenGem:'Hidden Gem',newLocal:'New local shop',localPick:'Local Pick',recommended:'Recommended',byProvince:'By province',localDirectory:'Local shops',exploreNearby:'Explore nearby',openAi:'AI Advisor',startLoc:'Start location',stopLoc:'Stop location',geoIdle:'Search near your location or choose a province on the map.',geoOn:'Using your location to find nearby places',pickProvince:'Choose a province',pickMap:'Drop a pin on the map',noPlacesHere:'No places in this area',searchingArea:'Searching this area…',verifiedData:'Listing verified',pendingData:'Details may need an update',notQuality:'This status is about data freshness, not a quality rating.',onboardTitle:'Discover local Thailand',onboardBody:'Search nearby, save Hidden Gems, and support Local SMEs. You can skip this anytime.',dismiss:'Got it',minRating:'Min rating',createBox:'New collection',sendTrip:'Add selected to trip',openNineTrips:'Open My Trips',selectPlaces:'Select',share:'Share',address:'Address',gps:'GPS',priceBand:'Price',specialties:'Specialties',teamLogin:'Full login page',teamRegister:'Register'
 });
 Object.assign(I18N.th,{
 
@@ -1030,15 +1003,15 @@ Object.assign(I18N.th,{
  batchAddSuccess:'เพิ่มสถานที่ที่เลือกลงใน My Trips เรียบร้อยแล้ว!',multiAddTrip:'เพิ่มลง My Trips',verifiedStatus:'ตรวจสอบแล้ว',pendingStatus:'รอตรวจสอบ',guideBtn:'แนะนำการใช้งาน',
 
  accountTitle:'บัญชีของคุณ',createAccount:'สร้างบัญชี',signIn:'เข้าสู่ระบบ',signUp:'สมัครสมาชิก',signOut:'ออกจากระบบ',displayName:'ชื่อที่แสดง',email:'อีเมล',password:'รหัสผ่าน',accountIntro:'บันทึกสถานที่และทริปข้ามอุปกรณ์',accountReady:'ซิงก์เข้าบัญชีแล้ว',guestIntro:'ใช้แบบผู้เยี่ยมชมหรือเข้าสู่ระบบเพื่อซิงก์ข้อมูล',publicReviews:'รีวิวจากผู้เดินทาง',writeReview:'แบ่งปันประสบการณ์',reviewBody:'รีวิวของคุณ',photoUpload:'เพิ่มรูปภาพ',submitReview:'ส่งรีวิว',reviewPending:'รอตรวจสอบ',reviewRejected:'ยังไม่ได้เผยแพร่',reviewApproved:'เผยแพร่แล้ว',noReviews:'ยังไม่มีรีวิวที่เผยแพร่',removeReview:'ลบรีวิวของฉัน',authNeeded:'เข้าสู่ระบบก่อนรีวิวสถานที่จริง',accountSuccess:'บัญชีพร้อมใช้งาน',accountError:'ทำรายการไม่สำเร็จ',rating:'คะแนน',guestSaved:'ข้อมูลผู้เยี่ยมชมเก็บในเครื่องนี้',reviewCheck:'รีวิวจะเผยแพร่หลังผู้ดูแลตรวจสอบ',
- nearMe:'รอบตัวฉัน (Around Me)',nearActive:'สำรวจรอบตัว',locating:'กำลังระบุพิกัด…',stopNear:'ดูทั้งหมด',radius:'รัศมี',budget:'งบประมาณ',anyBudget:'ทุกราคา',noLocal:'ยังไม่มีสถานที่จริงที่เผยแพร่ใกล้ตำแหน่งนี้',locationDenied:'ไม่สามารถรับตำแหน่งได้ โปรดอนุญาต GPS ในเบราว์เซอร์',localOnly:'เฉพาะร้านชุมชน',distKm:'กม.',startingFrom:'เริ่มต้น',modeDrive:'รถยนต์',modeWalk:'เดิน',modeTransit:'ขนส่งสาธารณะ',verifyEmail:'ยืนยันอีเมล',emailUnverified:'ยังไม่ได้ยืนยันอีเมล',emailVerified:'ยืนยันอีเมลแล้ว',sendVerify:'ส่งลิงก์ยืนยันอีเมล',forgotPassword:'ลืมรหัสผ่าน?',resetPassword:'ตั้งรหัสผ่านใหม่',sendReset:'ส่งลิงก์ตั้งรหัสผ่าน',backToLogin:'กลับไปเข้าสู่ระบบ',emailCheck:'ตรวจอีเมล หรือดูหน้าต่างเซิร์ฟเวอร์',resetReady:'เปลี่ยนรหัสผ่านสำเร็จ',changeName:'แก้ชื่อที่แสดง',saveName:'บันทึกชื่อ',profileUpdated:'อัปเดตโปรไฟล์แล้ว',sendLink:'ส่งลิงก์',filters:'ตัวกรอง',
- hoursUnknown:'ไม่ทราบเวลาเปิด–ปิด',sponsored:'โฆษณา / Sponsored',smeShort:'ร้านชุมชน',hiddenGem:'Hidden Gem',newLocal:'ร้านใหม่',localPick:'Local Pick',recommended:'แนะนำสำหรับคุณ',byProvince:'ตามจังหวัด',localDirectory:'ไดเรกทอรีร้านท้องถิ่น',exploreNearby:'สำรวจรอบจุดนี้',openMaps:'เปิดใน Google Maps',openAi:'ที่ปรึกษา AI',startLoc:'เริ่มตำแหน่ง',stopLoc:'หยุดตำแหน่ง',geoIdle:'ปิดตำแหน่งอยู่ — พิกัดของคุณไม่ถูกส่งให้คนอื่น',geoOn:'ใช้ตำแหน่งบนเครื่องนี้เท่านั้น',pickProvince:'เลือกจังหวัด',pickMap:'ปักหมุดบนแผนที่เอง',noPlacesHere:'ไม่พบสถานที่บริเวณนี้',searchingArea:'กำลังค้นหาบริเวณนี้…',verifiedData:'ข้อมูลร้านได้รับการยืนยัน',pendingData:'ข้อมูลอาจรออัปเดต',notQuality:'สถานะนี้บอกความสดของข้อมูล ไม่ใช่การรับรองคุณภาพ',onboardTitle:'เริ่มค้นหาประเทศไทยในมุมคนท้องถิ่น',onboardBody:'ค้นหารอบตัว บันทึก Hidden Gems และสนับสนุนร้าน SME ได้เลย ปิดหน้าต่างนี้ได้ทุกเมื่อ',dismiss:'เข้าใจแล้ว',minRating:'คะแนนขั้นต่ำ',createBox:'สร้างคอลเลกชัน',sendTrip:'ส่งรายการที่เลือกเข้าทริป',openNineTrips:'เปิด My Trips',selectPlaces:'เลือกหลายรายการ',share:'แชร์',address:'ที่อยู่',gps:'พิกัด',priceBand:'ช่วงราคา',specialties:'ไฮไลต์',teamLogin:'หน้าเข้าสู่ระบบเต็ม',teamRegister:'สมัครสมาชิก'
+ nearMe:'รอบตัวฉัน (Around Me)',nearActive:'สำรวจรอบตัว',locating:'กำลังระบุพิกัด…',stopNear:'ดูทั้งหมด',radius:'รัศมี',budget:'งบประมาณ',anyBudget:'ทุกราคา',noLocal:'ไม่พบสถานที่ตามพื้นที่และตัวกรองที่เลือก',locationDenied:'ไม่สามารถรับตำแหน่งได้ โปรดอนุญาต GPS ในเบราว์เซอร์',localOnly:'เฉพาะร้านชุมชน',distKm:'กม.',startingFrom:'เริ่มต้น',modeDrive:'รถยนต์',modeWalk:'เดิน',modeTransit:'ขนส่งสาธารณะ',verifyEmail:'ยืนยันอีเมล',emailUnverified:'ยังไม่ได้ยืนยันอีเมล',emailVerified:'ยืนยันอีเมลแล้ว',sendVerify:'ส่งลิงก์ยืนยันอีเมล',forgotPassword:'ลืมรหัสผ่าน?',resetPassword:'ตั้งรหัสผ่านใหม่',sendReset:'ส่งลิงก์ตั้งรหัสผ่าน',backToLogin:'กลับไปเข้าสู่ระบบ',emailCheck:'ตรวจอีเมล หรือดูหน้าต่างเซิร์ฟเวอร์',resetReady:'เปลี่ยนรหัสผ่านสำเร็จ',changeName:'แก้ชื่อที่แสดง',saveName:'บันทึกชื่อ',profileUpdated:'อัปเดตโปรไฟล์แล้ว',sendLink:'ส่งลิงก์',filters:'ตัวกรอง',
+ hoursUnknown:'ไม่ทราบเวลาเปิด–ปิด',sponsored:'โฆษณา / Sponsored',smeShort:'ร้านชุมชน',hiddenGem:'Hidden Gem',newLocal:'ร้านใหม่',localPick:'Local Pick',recommended:'แนะนำสำหรับคุณ',byProvince:'ตามจังหวัด',localDirectory:'ไดเรกทอรีร้านท้องถิ่น',exploreNearby:'สำรวจรอบจุดนี้',openAi:'ที่ปรึกษา AI',startLoc:'เริ่มตำแหน่ง',stopLoc:'หยุดตำแหน่ง',geoIdle:'ค้นหารอบตัวหรือเลือกจังหวัดบนแผนที่ได้',geoOn:'ใช้พิกัดเพื่อค้นหาสถานที่ใกล้คุณ',pickProvince:'เลือกจังหวัด',pickMap:'ปักหมุดบนแผนที่เอง',noPlacesHere:'ไม่พบสถานที่บริเวณนี้',searchingArea:'กำลังค้นหาบริเวณนี้…',verifiedData:'ข้อมูลร้านได้รับการยืนยัน',pendingData:'ข้อมูลอาจรออัปเดต',notQuality:'สถานะนี้บอกความสดของข้อมูล ไม่ใช่การรับรองคุณภาพ',onboardTitle:'เริ่มค้นหาประเทศไทยในมุมคนท้องถิ่น',onboardBody:'ค้นหารอบตัว บันทึก Hidden Gems และสนับสนุนร้าน SME ได้เลย ปิดหน้าต่างนี้ได้ทุกเมื่อ',dismiss:'เข้าใจแล้ว',minRating:'คะแนนขั้นต่ำ',createBox:'สร้างคอลเลกชัน',sendTrip:'ส่งรายการที่เลือกเข้าทริป',openNineTrips:'เปิด My Trips',selectPlaces:'เลือกหลายรายการ',share:'แชร์',address:'ที่อยู่',gps:'พิกัด',priceBand:'ช่วงราคา',specialties:'ไฮไลต์',teamLogin:'หน้าเข้าสู่ระบบเต็ม',teamRegister:'สมัครสมาชิก'
 });
 
 const t=k=>I18N[state.lang]?.[k]||k;
 const name=p=>state.lang==='th'?(p.th||p.en):p.en;
 const loc=p=>state.lang==='th'?(p.locTh||p.locEn):p.locEn;
 const story=p=>state.lang==='th'?(p.storyTh||p.storyEn):p.storyEn;
-const photo=p=>typeof p==='string' && p.startsWith('/uploads/')?p:`assets/${p||'hero-forest.webp'}`;
+const photo=p=>placeImage(p)||`/assets/${p||'hero-forest.webp'}`;
 
 function resolvedTheme(){
  return state.theme==='dark'?'dark':'light';
@@ -1097,8 +1070,24 @@ async function userApi(route,method='GET',data){
 async function loadAccountCollections(){
  if(!state.account)return;
  const [collections,reviews]=await Promise.all([userApi('/api/me/collections'),userApi('/api/me/reviews')]);
- // Tommy: add back this account's OpenStreetMap places from this device, in their saved order
+ // Tommy: the server now keeps OpenStreetMap places in lists too (with their details, for any device).
+ for(const p of collections.osmPlaces||[])registerOsmPlace(p);
+ // Only the first time this account loads on this device (after this update): OSM places that were saved
+ // on this device alone are merged in and uploaded once. After that the server always wins, so a place
+ // removed on another device does not come back from this device's old copy.
+ const firstSync=!osmSynced();
  state.saved=mergeOsmLists(collections.saved,'saved');state.trip=mergeOsmLists(collections.trip,'trip');state.myReviews=reviews.reviews;
+ let upload=firstSync&&[...state.saved,...state.trip].some(isDeviceOsmId);
+ if(firstSync)markOsmSynced();
+ // Tommy (2026-11-06): places added as a guest on this device join the account at sign-in (before: the guest's lists
+ // were replaced by the account's and lost). Only places the server knows are added; the guest copy is then cleared.
+ await placesReady;
+ const serverKnows=id=>isDeviceOsmId(id)?!!getPlace(id):PLACES.some(p=>p.id===id&&p.live);
+ const addSaved=guestSaved.filter(id=>serverKnows(id)&&!state.saved.includes(id));
+ const addTrip=guestTrip.filter(id=>serverKnows(id)&&!state.trip.includes(id));
+ if(addSaved.length||addTrip.length){state.saved=[...state.saved,...addSaved];state.trip=[...state.trip,...addTrip];upload=true;}
+ if(guestSaved.length||guestTrip.length){guestSaved.length=0;guestTrip.length=0;store();}
+ if(upload)persistCollections();
  render({keepScroll:true});
 }
 
@@ -1110,31 +1099,66 @@ async function refreshSession(){
   }catch(err){console.info('Account service unavailable:',err.message)}
 }
 
+// Tommy (2026-11-06): the server's openingHours is an object ({} when unknown); it showed as "[object Object]"
+function hoursText(h){
+ if(!h)return '';
+ if(typeof h==='string')return h;
+ if(typeof h==='object'){
+   const th=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'];
+   const en=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+   return Object.entries(h).filter(([,v])=>v&&(!Array.isArray(v)||v.length)).map(([k,v])=>{
+     if(!/^[0-6]$/.test(k)||!Array.isArray(v))return k+' '+v;
+     return (state.lang==='th'?th:en)[Number(k)]+' '+v.map(pair=>pair.join('–')).join(', ');
+   }).join(' · ');
+ }
+ return '';
+}
+let RUNNING_CAMPAIGNS=[];
+let PAID_PROMOTIONS=[];
+let MANAGED_OSM_IDS=new Set();
+
 async function initRealData(){
   try{
-    const [placesRes,spotRes,safetyRes]=await Promise.allSettled([
+    const [placesRes,spotRes,safetyRes,shopRes,campaignRes,paidRes]=await Promise.allSettled([
       userApi('/api/places'),
       userApi('/api/places/spotlight'),
-      userApi('/api/safety/reports')
+      userApi('/api/safety/reports'),
+      userApi('/api/shop-pages'),
+      userApi('/api/campaigns'),
+      userApi('/api/promotions/featured')
     ]);
+    if(campaignRes.status==='fulfilled'&&Array.isArray(campaignRes.value.campaigns)){
+      RUNNING_CAMPAIGNS=campaignRes.value.campaigns;
+    }
+    if(paidRes.status==='fulfilled'&&Array.isArray(paidRes.value.featured))PAID_PROMOTIONS=paidRes.value.featured;
+    if(shopRes.status==='fulfilled'&&Array.isArray(shopRes.value.pages))SHOP_PAGES=new Set(shopRes.value.pages.map(x=>x.id));
     if(placesRes.status==='fulfilled'&&Array.isArray(placesRes.value.places)&&placesRes.value.places.length){
       const realPlaces=placesRes.value.places.map(p=>({
         id:p.id,en:p.en,th:p.th||p.en,locEn:p.locEn,locTh:p.locTh||p.locEn,
         category:p.category,region:p.region,lat:p.lat,lon:p.lon,
         visit:p.visit||'1-2h',priceFrom:p.priceFrom,currency:p.currency||'THB',
-        storyEn:p.storyEn||'',storyTh:p.storyTh||'',photo:p.photo||'assets/hero-forest.webp',
+        storyEn:p.storyEn||'',storyTh:p.storyTh||'',photo:p.photo||'',photoCredit:p.photoCredit,
         gallery:p.gallery||[],isSme:Boolean(p.isSme),smeType:p.smeType||'',
         smeBadge:p.spotlightBadge||p.smeBadge||(p.isSme?'Local SME Spotlight':''),
-        featured:Boolean(p.featured),openHours:p.openHours||p.openingHours||'',isOpen:p.isOpen,
+        featured:Boolean(p.featured),openHours:hoursText(p.openHours||p.openingHours),isOpen:p.isOpen, // Tommy: server sends opening hours as an object
         hoursStatus:p.hoursStatus||(p.isOpen===true?'open':p.isOpen===false?'closed':'unknown'),
         isSponsored:Boolean(p.isSponsored),province:p.province,provinceTh:p.provinceTh,provinceEn:p.provinceEn,
-        phone:p.contactPhone||'',specialtiesTh:p.localStoryTh?[p.localStoryTh.slice(0,30)]:undefined,
-        rating:p.rating,reviewsCount:p.reviewsCount,
-        googlePlaceId:p.googlePlaceId||'' // Tommy: keep for Google Maps links (allowed to store forever)
+        phone:p.contactPhone||'',line:p.contactLine||'',website:p.contactWebsite||'',checkedOn:p.checkedOn||'',specialtiesTh:p.localStoryTh?[p.localStoryTh.slice(0,30)]:undefined,
+        rating:p.rating,reviewsCount:p.reviewsCount,sourceUrl:p.sourceUrl||'',
+        live:true // Tommy: came from the server (can be saved to an account, reviewed, planned)
       }));
-      const ids=new Set(realPlaces.map(x=>x.id));
-      PLACES=[...realPlaces,...SAMPLE_PLACES.filter(s=>!ids.has(s.id))];
+      // Tommy (2026-11-06): server places only. Before, the 8 built-in samples were added too, so places showed twice
+      // under different ids (mae-kampong / mae-kampong-village) and some that don't exist on the server could not be
+      // reviewed or planned. The samples are still used when the server can't be reached.
+      PLACES=realPlaces;
+      MANAGED_OSM_IDS=new Set(realPlaces.filter(p=>isDeviceOsmId(p.id)).map(p=>p.id));
       LIVE_DATA=true;API_ONLINE=true;
+      if(!state.account){
+        const known=id=>isDeviceOsmId(id)?!!getPlace(id):PLACES.some(p=>p.id===id);
+        state.saved=state.saved.filter(known);state.trip=state.trip.filter(known);
+        guestSaved.splice(0,guestSaved.length,...guestSaved.filter(known));guestTrip.splice(0,guestTrip.length,...guestTrip.filter(known));
+        store();
+      }
     }
     if(spotRes.status==='fulfilled'){
       const spotList = spotRes.value.places || spotRes.value.spotlight;
@@ -1150,8 +1174,7 @@ async function initRealData(){
         locationName:r.locationName||r.location_name||'Thailand',
         status:'verified'
       }));
-      const existingIds=new Set(liveReports.map(r=>r.id));
-      state.safetyReports=[...liveReports,...DEFAULT_SAFETY_ALERTS.filter(d=>!existingIds.has(d.id))];
+      state.safetyReports=liveReports;
     }
     render({keepScroll:true});
   }catch(e){state.placesError=e.message;console.info('initRealData fallback:',e.message)}
@@ -1160,8 +1183,9 @@ async function initRealData(){
 let persistOrder=Promise.resolve();
 function persistCollections(){
  if(!state.account||!LIVE_DATA){store();return}
- saveOsmLists(); // Tommy: remember this account's OpenStreetMap places (and their order) on this device
- const payload={saved:state.saved.filter(id=>!isDeviceOsmId(id)),trip:state.trip.filter(id=>!isDeviceOsmId(id))}; // Tommy: the server stores team places only
+ saveOsmLists(); // Tommy: also keep a copy on this device (works offline / before the first sync)
+ // Tommy: the server stores team places and OpenStreetMap places (backend: user_osm_collections); drop only ids we can't show
+ const payload={saved:state.saved.filter(id=>!isDeviceOsmId(id)||getPlace(id)),trip:state.trip.filter(id=>!isDeviceOsmId(id)||getPlace(id))};
  persistOrder=persistOrder.catch(()=>{}).then(async()=>{
   try{await userApi('/api/me/collections','PUT',payload)}catch(e){toast(e.message);try{await loadAccountCollections()}catch{}}
  });
@@ -1224,7 +1248,7 @@ function header(){
     `).join('')}
   </nav>
   <div class="head-actions">
-    <button class="language-btn" data-action="language" aria-label="Change language">${state.lang==='en'?'TH':'EN'}</button>
+    <button class="language-btn" data-action="language" aria-label="${state.lang==='en'?'เปลี่ยนเป็นภาษาไทย':'Switch to English'}" title="${state.lang==='en'?'เปลี่ยนเป็นภาษาไทย':'Switch to English'}">${ico('globe',15)} ${state.lang==='en'?'ไทย':'EN'}</button>
     <div class="theme-segmented-pill" role="radiogroup" aria-label="Theme switcher">
       <button type="button" class="theme-seg-btn ${resolvedTheme()==='light'?'active':''}" data-action="set-theme" data-theme="light" aria-label="${state.lang==='th'?'โหมดสว่าง':'Light mode'}" title="${state.lang==='th'?'โหมดสว่าง':'Light mode'}">
         ${ico('sun',15)}<span>${state.lang==='th'?'สว่าง':'Light'}</span>
@@ -1234,19 +1258,19 @@ function header(){
       </button>
     </div>
     ${actionBtn('open-ai',ico('spark',20),'header-icon ai-icon-btn','aria-label="AI Travel Advisor" title="' + html(t('openAi')) + '"')}
-    ${actionBtn('open-safety',ico('shield',20),'header-icon safety-icon-btn','aria-label="Safety alerts" title="' + html(t('safetyTitle')) + '"')}
+    ${window.GoAroundPreferences.enabled('safety')?actionBtn('open-safety',ico('shield',20),'header-icon safety-icon-btn','aria-label="Safety alerts" title="' + html(t('safetyTitle')) + '"'):''}
     ${actionBtn('search-open',ico('search',20),'header-icon','aria-label="Search"')}
     ${actionBtn('menu-open',ico('menu',23),'header-icon menu-trigger','aria-label="Open menu"')}
   </div>
  </header>`;
 }
 
-const NAV=[['discover','discover','compass'],['map','map','map'],['saved','saved','heart'],['trip','trip','route'],['profile','profile','user']];
+const NAV=[['discover','discover','compass'],['map','map','map'],['saved','saved','heart'],['trip','tripShort','route'],['profile','profile','user']]; // Tommy: short word for the phone menu
 
 function bottomNav(){
  return `<nav class="bottom-nav" aria-label="Primary">
   ${NAV.map(([page,label,icon])=>`
-    <button type="button" data-action="navigate" data-page="${page}" class="${state.page===page?'selected':''}" aria-label="${html(t(label))}" ${state.page===page?'aria-current="page"':''}>
+    <button type="button" data-action="${page==='trip'?'open-trip-library':'navigate'}" data-page="${page}" class="${state.page===page?'selected':''}" aria-label="${html(t(label))}" ${state.page===page?'aria-current="page"':''}>
       ${ico(icon,22)}
       <span>${html(t(label))}</span>
       ${page==='saved'&&state.saved.length?`<span class="badge-counter count-dot">${state.saved.length}</span>`:''}
@@ -1257,9 +1281,9 @@ function bottomNav(){
 
 
 const LANDING_SLIDES = [
-  { img: 'assets/1.png', alt: 'Travel Experience 1' },
-  { img: 'assets/2.png', alt: 'Travel Experience 2' },
-  { img: 'assets/3.png', alt: 'Travel Experience 3' }
+  { img: 'assets/1.jpg', alt: 'Travel Experience 1' },
+  { img: 'assets/2.jpg', alt: 'Travel Experience 2' },
+  { img: 'assets/3.jpg', alt: 'Travel Experience 3' }
 ];
 let landingSlideIndex = 0;
 let landingTimer = null;
@@ -1313,7 +1337,7 @@ function landing(){
   <div class="landing-header">
     ${brand()}
     <div class="landing-header-right">
-      <button class="landing-language" data-action="language">${state.lang==='en'?'TH':'EN'}</button>
+      <button class="landing-language" data-action="language" aria-label="${state.lang==='en'?'เปลี่ยนเป็นภาษาไทย':'Switch to English'}">${ico('globe',15)} ${state.lang==='en'?'ไทย':'EN'}</button>
       <div class="theme-segmented-pill landing-theme-pill" role="radiogroup" aria-label="Theme switcher">
         <button type="button" class="theme-seg-btn ${resolvedTheme()==='light'?'active':''}" data-action="set-theme" data-theme="light" aria-label="${state.lang==='th'?'โหมดสว่าง':'Light mode'}" title="${state.lang==='th'?'โหมดสว่าง':'Light mode'}">
           ${ico('sun',15)}<span>${state.lang==='th'?'สว่าง':'Light'}</span>
@@ -1329,6 +1353,9 @@ function landing(){
     <p class="mini-overline">${html(t('homeEyebrow'))}</p>
     <h1>${html(t('homeTitle')).replace('\n','<br>')}</h1>
     <p class="landing-subline">${html(t('homeDesc'))}</p>
+    <a href="/trips" class="landing-cta landing-trip-cta">
+      <span>${state.lang==='th'?'เปิดคลังทริป':'Browse trip library'}</span>${ico('route',20)}
+    </a>
     <button data-action="navigate" data-page="discover" class="landing-cta">
       <span>${html(t('homeExplore'))}</span>${ico('arrow',20)}
     </button>
@@ -1342,15 +1369,158 @@ function landing(){
  </div>`;
 }
 
-function categoryButtons(){
- return `<div class="category-list" role="group" aria-label="Category">
+const MAP_REGIONS={north:'regionNorth',central:'regionCentral',south:'regionSouth',northeast:'regionNortheast',east:'regionEast',west:'regionWest'};
+const PLACE_SYMBOLS={all:'map',sme:'star',nature:'tree',food:'utensils',stay:'bed',culture:'landmark',shop:'bag',fuel:'pump'};
+const MAP_SHORT_LABELS={th:{sme:'ร้านชุมชน',stay:'ที่พัก'},en:{sme:'Local SME',stay:'Stays'}};
+const placeKind=place=>typeof place==='string'?place:place.isSme?'sme':place.category;
+const placeSymbol=(place,size)=>ico(PLACE_SYMBOLS[placeKind(place)]||'pin',size);
+
+
+function placeImage(path){
+ const value=String(path||'');
+ if(/^\/uploads\/[a-f0-9-]{36}\.(?:png|jpg|webp)$/i.test(value))return value;
+ if(/^\/?assets\/(?:places\/)?[a-z0-9_.-]+\.(?:png|jpe?g|webp)$/i.test(value))return '/'+value.replace(/^\//,'');
+ return '';
+}
+
+function placeMedia(p,kind,{alt='',lazy=true}={}){
+ const image=p.source==='osm'&&!p.photoCredit?'':placeImage(p.photo);
+ const placeholder=kind==='detail-media'&&!image;
+ return `<span class="place-media ${kind}" data-kind="${html(placeKind(p))}">
+   <span class="place-media-symbol" aria-hidden="true">${placeSymbol(p,kind==='detail-media'?54:20)}</span>
+   ${image?`<img src="${html(image)}" alt="${html(alt)}" ${lazy?'loading="lazy"':''} onerror="this.remove()"/>`:''}
+   ${placeholder?`<span class="place-media-caption">${state.lang==='th'?'ยังไม่มีรูปสถานที่':'No photo yet'}</span>`:''}
+ </span>`;
+}
+
+function placePhotoCredit(p){
+ const credit=p.photoCredit;
+ if(!credit||!placeImage(p.photo))return '';
+ return `<small class="place-photo-credit">${state.lang==='th'?'ภาพ':'Photo'}
+   <a href="${html(credit.source)}" target="_blank" rel="noopener" title="${html(credit.title)}">${html(credit.author)}</a> ·
+   <a href="${html(credit.licenseUrl)}" target="_blank" rel="noopener">${html(credit.license)}</a> ·
+   ${state.lang==='th'?'ย่อขนาดและแปลงไฟล์':'Resized and converted'}</small>`;
+}
+
+function mapResult(place,action){
+ const selected=state.mapSelected===place.id;
+ return `<button class="map-result map-directory-result ${action==='catalog-place'?'catalog-result':''} ${selected?'active':''}" data-action="${action}" data-id="${html(place.id)}" aria-pressed="${selected}">
+    ${placeMedia(place,'map-result-media')}
+    <span class="map-result-copy"><b>${html(name(place))}</b><small>${html(t(place.category))} · ${html(loc(place))}</small></span>
+    ${ico('arrow',16)}
+  </button>`;
+}
+
+function directoryMarker(place,x,y,action){
+ const selected=state.mapSelected===place.id;
+ const label=name(place)+' · '+t(placeKind(place));
+ return `<button class="directory-marker ${selected?'selected':''}" data-kind="${html(placeKind(place))}" data-action="${action}" data-id="${html(place.id)}" aria-label="${html(label)}" aria-pressed="${selected}" title="${html(label)}" style="left:${x}px;top:${y}px">
+    <span class="directory-marker-face">${placeSymbol(place,17)}</span>
+  </button>`;
+}
+
+function categoryButtons(asLegend=false){
+ return `<div class="category-list ${asLegend?'map-legend':''}" role="group" aria-label="${html(t('category'))}">
   ${CATEGORIES.map(cat=>`
-    <button class="category-pill ${state.category===cat?'active':''} ${cat==='sme'?'category-sme-pill':''}" data-action="category" data-category="${cat}" aria-pressed="${state.category===cat}">
-      ${cat==='all'?'':ico(({sme:'star',nature:'tree',food:'coffee',stay:'bed',culture:'camera'})[cat],16)}
-      <span>${html(t(cat))}</span>
+    <button class="category-pill ${state.category===cat?'active':''} ${cat==='sme'?'category-sme-pill':''}" data-action="category" data-category="${cat}" data-kind="${cat}" aria-label="${html(t(cat))}" aria-pressed="${state.category===cat}">
+      ${cat==='all'&&!asLegend?'':`<span class="category-symbol">${placeSymbol(cat,16)}</span>`}
+      <span class="category-full-label">${html(t(cat))}</span>
+      ${asLegend?`<span class="category-short-label" aria-hidden="true">${html(MAP_SHORT_LABELS[state.lang]?.[cat]||t(cat))}</span>`:''}
     </button>
   `).join('')}
  </div>`;
+}
+
+function campaignImage(value){
+  const text=String(value||'').trim();
+  if(/^\/?(?:assets\/[a-z0-9_.-]+|uploads\/[a-f0-9-]{36})\.(?:png|jpe?g|webp)$/i.test(text)){
+    return '/'+text.replace(/^\//,'');
+  }
+  if(/^[a-z0-9_.-]+\.(?:png|jpe?g|webp)$/i.test(text))return '/assets/'+text;
+  return GoAroundPlace.webUrl(text);
+}
+
+function campaignTarget(campaign){
+  if(campaign.targetPlaceSlug)return '/#place='+encodeURIComponent(campaign.targetPlaceSlug);
+  const url=String(campaign.targetUrl||'').trim();
+  if(/^\/(?![\/\\])[^\\\s]*$/.test(url))return url;
+  return GoAroundPlace.webUrl(url);
+}
+
+function featuredCampaigns(){
+  if(!RUNNING_CAMPAIGNS.length||state.query||state.nearbyActive||(state.category&&state.category!=='all'))return '';
+  const thai=state.lang==='th';
+  return `<section class="campaigns-rail" aria-labelledby="campaigns-heading">
+    <h2 id="campaigns-heading">${thai?'ร้านและกิจกรรมแนะนำ':'Featured shops and events'}</h2>
+    <div class="campaign-cards">
+      ${RUNNING_CAMPAIGNS.slice(0,6).map(campaign=>{
+        const image=campaignImage(campaign.bannerUrl);
+        const target=campaignTarget(campaign);
+        const tag=target?'a':'div';
+        const link=target?` href="${html(target)}"${target.startsWith('/')?'':' target="_blank" rel="noopener noreferrer"'}`:'';
+        return `<${tag} class="campaign-card" data-campaign-id="${html(campaign.id)}"${link}>
+          ${image?`<img src="${html(image)}" alt="" loading="lazy">`:''}
+          <div class="campaign-content">
+            ${campaign.badge?`<span class="campaign-label">${html(campaign.badge)}</span>`:''}
+            <h3>${html(campaign.title)}</h3>
+            ${campaign.subtitle?`<p>${html(campaign.subtitle)}</p>`:''}
+          </div>
+        </${tag}>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
+
+function featuredPaidPromotions(){
+  if(!PAID_PROMOTIONS.length||state.query||state.nearbyActive||(state.category&&state.category!=='all'))return '';
+  const label=state.lang==='th'?'โฆษณา':'Sponsored';
+  return `<section class="campaigns-rail" aria-labelledby="paid-promotions-heading">
+    <h2 id="paid-promotions-heading">${label}</h2>
+    <div class="campaign-cards">
+      ${PAID_PROMOTIONS.map(ad=>{
+        const image=campaignImage(ad.image);
+        return `<a class="campaign-card" href="/#place=${encodeURIComponent(ad.placeId)}">
+          ${image?`<img src="${html(image)}" alt="" loading="lazy">`:''}
+          <div class="campaign-content">
+            <span class="campaign-label">${label}</span>
+            <h3>${html(ad.headline)}</h3>
+            ${ad.message?`<p>${html(ad.message)}</p>`:''}
+          </div>
+        </a>`;
+      }).join('')}
+    </div>
+  </section>`;
+}
+
+function mapSearchLink(){
+  const query=state.query.trim();
+  if(!query)return '';
+  const params=new URLSearchParams({q:query});
+  return `<p class="discover-map-search"><a href="/?${html(params)}#map">${state.lang==='th'?'ค้นหาบนแผนที่':'Search on the map'}</a></p>`;
+}
+
+function contactActions(place,compact=false){
+  const labels={phone:t('call'),line:'LINE',website:state.lang==='th'?'เว็บไซต์':'Website'};
+  const icons={phone:'phone',website:'globe'};
+  return GoAroundPlace.contactLinks(place).map(link=>{
+    const icon=icons[link.type]?ico(icons[link.type],17):'';
+    const label=html(labels[link.type]);
+    const target=link.type==='phone'?'':' target="_blank" rel="noopener noreferrer"';
+    const style=compact?'btn-icon-circle btn-icon-link':'action-outline place-contact-link';
+    return '<a class="'+style+'" data-event-place="'+html(place.id)+'" data-place-event="'+link.type+
+      '" href="'+html(link.href)+'"'+target+' aria-label="'+label+'">'+
+      (compact?(icon||'<span>'+label+'</span>'):icon+' <span>'+label+'</span>')+'</a>';
+  }).join('');
+}
+
+function placePrice(place,{prefix=false}={}){
+  const thai=state.lang==='th';
+  if(place.priceFrom==null)return thai?'ยังไม่ระบุราคา':'Price not listed';
+  if(place.priceFrom===0)return thai?'ฟรี':'Free';
+  const currency=/^[A-Z]{3}$/.test(place.currency||'')?place.currency:'THB';
+  const amount=new Intl.NumberFormat(thai?'th-TH':'en',{style:'currency',currency,maximumFractionDigits:2}).format(place.priceFrom);
+  return (prefix?(thai?'เริ่มต้น ':'From '):'')+amount;
 }
 
 function filteredPlaces(){
@@ -1361,6 +1531,7 @@ function filteredPlaces(){
    if(state.category==='sme' && !p.isSme) return false;
    if(state.category!=='all' && state.category!=='sme' && p.category!==state.category) return false;
    if(state.region!=='all' && p.region!==state.region) return false;
+   if(state.page==='discover' && !state.nearbyActive && state.discoverProvince && p.province!==state.discoverProvince) return false;
    if(state.nearbyMaxPrice!=='' && p.priceFrom!=null && p.priceFrom>Number(state.nearbyMaxPrice)) return false;
    if(state.minRating && Number(p.rating||0)<state.minRating) return false;
    if(state.openNowFilter && hoursStatus(p)!=='open') return false;
@@ -1383,10 +1554,10 @@ function placeCard(p,compact=false){
  const dist = state.nearbyPoint && p.lat && p.lon ? calcDistance(state.nearbyPoint.lat, state.nearbyPoint.lon, p.lat, p.lon) : p.distanceKm;
  const planned=state.trip.includes(p.id);
  const secMeta = `${loc(p)}${dist!=null?` · ${String(dist)} ${t('distKm')}`:''}${p.rating?` · ★ ${p.rating}${p.reviewsCount?` (${p.reviewsCount})`:''}`:''}`;
- const topBadge = sponsored(p) ? t('sponsored') : p.isSme ? (p.smeBadge || '★ Local SME') : 'Published';
+ const topBadge = p.source==='osm'?'OpenStreetMap':sponsored(p) ? t('sponsored') : p.isSme ? (p.smeBadge || '★ Local SME') : 'Published';
  return `<article class="place-card v26-owner-tile item ${compact?'compact':''}" data-place="${p.id}" data-title="${html(name(p))}" data-secondary="${html(secMeta)}" data-text="${html(story(p))}">
   <div class="place-picture v26-tile-image">
-    <img src="${photo(p.photo)}" alt="${html(p.en||p.th||'')}" loading="lazy" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+    ${placeMedia(p,'place-cover')}
     <button class="place-card-link" data-action="flip-item" data-id="${p.id}" aria-label="${html(t('view'))}: ${html(name(p))}"></button>
     <div class="v26-tile-status">
       <span class="v26-tag ${sponsored(p)?'sponsored':p.isSme?'sme':'published'}">${html(topBadge)}</span>
@@ -1394,12 +1565,13 @@ function placeCard(p,compact=false){
     ${heartButton(p)}
   </div>
   <div class="v26-tile-content">
+    ${placePhotoCredit(p)}
     <strong class="v26-tile-title" data-action="place" data-id="${p.id}">${html(name(p))}</strong>
     <p class="v26-tile-loc">+ ${html(loc(p))}${dist!=null?` · ${html(String(dist))} ${html(t('distKm'))}`:''}${p.rating?` · ★ ${p.rating}`:''}</p>
     ${compact?'':`
     <div class="v26-tile-meta">
       <span>${html(catLabel(p))} · <em class="hours-${hoursStatus(p)}" style="font-style:normal;">${html(hoursLabel(p))}</em></span>
-      <span>${p.priceFrom!=null?`${state.lang==='th'?'เริ่มต้น':'From'} ${Number(p.priceFrom).toLocaleString()} THB`:(state.lang==='th'?'เข้าชมฟรี':'Free entry')}</span>
+      <span>${html(placePrice(p,{prefix:true}))}</span>
     </div>
     <button type="button" class="v26-propose-btn" data-action="place" data-id="${p.id}">
       ${state.lang==='th'?'ดูรายละเอียดสถานที่ →':'Explore place details →'}
@@ -1415,9 +1587,9 @@ function placeCard(p,compact=false){
 
 function smeSpotlightCard(p){
  const dist = state.nearbyPoint && p.lat && p.lon ? calcDistance(state.nearbyPoint.lat, state.nearbyPoint.lon, p.lat, p.lon) : null;
- return `<div class="sme-spotlight-card">
+ return `<div class="sme-spotlight-card" data-place-impression="${html(p.id)}">
   <div class="smc-img-wrap">
-    <img src="${photo(p.photo)}" alt="${html(name(p))}" style="width:100%;height:100%;object-fit:cover;"/>
+    ${placeMedia(p,'place-cover')}
     <span class="smc-badge">
       ★ ${html(p.smeBadge||'Local SME Spotlight')}
     </span>
@@ -1430,7 +1602,7 @@ function smeSpotlightCard(p){
       "${html(story(p))}"
     </div>
     <div class="smc-footer">
-      <span class="smc-price-label">${html(t('startingFrom'))} <strong>฿${p.priceFrom?p.priceFrom.toLocaleString():'0'}</strong></span>
+      <span class="smc-price-label">${html(placePrice(p,{prefix:true}))}</span>
       <button class="smc-btn" data-action="place" data-id="${p.id}">
         ${html(t('view'))} →
       </button>
@@ -1443,21 +1615,21 @@ function nearbyControls(){
  const radii = [0.3, 0.5, 1, 3, 5];
  const n = state.nearbyActive ? filteredPlaces().length : 0;
  const status = state.nearbyBusy ? t('locating')
-   : state.geoStatus==='denied' ? t('locationDenied')
    : state.nearbyActive ? (n ? (state.lang==='th' ? `พบ ${n} แห่ง` : `${n} place${n===1?'':'s'}`) : t('noLocal'))
-   : t('geoIdle');
+   : !locationAllowed() ? locationDisabledMessage()
+   : state.geoStatus==='denied' ? t('locationDenied') : state.page==='map'?'':t('geoIdle');
  return `<div class="around-me-panel nearby-tools">
   <div class="nearby-top-row">
     <button type="button" class="nearby-toggle ${state.nearbyActive?'on':''}" data-action="${state.nearbyActive?'nearby-stop':'nearby-start'}" ${state.nearbyBusy?'disabled':''} aria-pressed="${state.nearbyActive}">
       <span class="nearby-indicator-dot ${state.nearbyActive?'nearby-dot-active':'nearby-dot-idle'}"></span>
-      ${html(t(state.nearbyBusy?'locating':state.nearbyActive?'stopNear':'nearMe'))}
+      ${html(!state.nearbyBusy&&!state.nearbyActive&&state.page==='map'?(state.lang==='th'?'ใกล้ฉัน':'Nearby'):t(state.nearbyBusy?'locating':state.nearbyActive?'stopNear':'nearMe'))}
     </button>
     <button type="button" class="nearby-filter-toggle ${state.filtersOpen?'active':''}" data-action="filter-toggle" aria-expanded="${state.filtersOpen}">${ico('sliders',16)} <span>${html(t('filters'))}</span></button>
     <label class="filter-chip-checkbox sme-chip-checkbox">
       <input type="checkbox" id="check-local-only" ${state.localOnly?'checked':''} style="accent-color:var(--gold-pin,#E5A836);"/>
       <span>${html(t('localOnly'))}</span>
     </label>
-    <span class="nearby-status-inline">${html(status)}</span>
+    ${status?`<span class="nearby-status-inline" role="status">${html(status)}</span>`:''}
   </div>
   <div class="nearby-filter-fields ${state.filtersOpen?'expanded':''}">
     <div class="nearby-filter-row">
@@ -1499,32 +1671,182 @@ function nearbyControls(){
       </div>
     </div>
   </div>
-  ${state.geoStatus==='denied'?`
+  ${!state.nearbyActive&&(state.geoStatus==='denied'||!locationAllowed())?`
     <div class="geo-banner denied">
-      <span class="geo-denied-label">📍 ${html(t('pickProvince'))}:</span>
-      <div class="filter-chip-row" style="margin:0;padding:0;">
-        <button type="button" class="filter-chip" data-action="set-manual-point" data-lat="18.7883" data-lon="98.9853" data-name="Chiang Mai">${state.lang==='th'?'เชียงใหม่':'Chiang Mai'}</button>
-        <button type="button" class="filter-chip" data-action="set-manual-point" data-lat="13.7563" data-lon="100.5018" data-name="Bangkok">${state.lang==='th'?'กรุงเทพฯ':'Bangkok'}</button>
-        <button type="button" class="filter-chip" data-action="set-manual-point" data-lat="19.1764" data-lon="100.9152" data-name="Nan">${state.lang==='th'?'น่าน':'Nan'}</button>
-        <button type="button" class="filter-chip" data-action="set-manual-point" data-lat="8.9165" data-lon="98.5320" data-name="Surat Thani">${state.lang==='th'?'สุราษฎร์ฯ':'Surat Thani'}</button>
-      </div>
+      <span class="geo-denied-label">${html(t('pickProvince'))}</span>
+      <button type="button" class="filter-chip" data-action="choose-map-province">${state.lang==='th'?'ดูทุกจังหวัดบนแผนที่':'See all provinces on the map'}</button>
     </div>
   `:''}
  </div>`;
 }
 
-function startNearby(){
+function clearNearbySearch(){
+ locationAttempt++;nearbySeq++;
+ state.nearbyPoint=null;state.nearbyList=[];state.nearbyActive=false;state.nearbyBusy=false;
+}
+
+function searchFrom(point,source){
+ state.nearbyPoint={lat:point.lat,lon:point.lon,source};
+ state.nearbyList=[];state.nearbyActive=true;
+ if(source==='selected')state.followMe=false;
+ fetchNearby();
+}
+
+function refreshNearbyFilters(){
+ if(state.nearbyActive)fetchNearby();
+ else render({keepScroll:true});
+}
+
+async function fetchNearby(){
+ if(!state.nearbyPoint||(state.nearbyPoint.source==='device'&&!locationAllowed()))return;
+ const seq=++nearbySeq;
+ const {lat,lon}=state.nearbyPoint;
+ const query=new URLSearchParams({lat,lon,radiusKm:state.nearbyRadius,currency:state.nearbyCurrency,includeOsm:'1'});
+ if(state.category!=='all'&&state.category!=='sme')query.set('category',state.category);
+ if(state.localOnly||state.category==='sme')query.set('localOnly','1');
+ if(state.nearbyMaxPrice!=='')query.set('maxPrice',state.nearbyMaxPrice);
+ state.nearbyBusy=true;
+ render({keepScroll:true});
+ try{
+   const result=await userApi('/api/places/nearby?'+query);
+   if(seq!==nearbySeq)return;
+   state.nearbyList=(result.places||[]).flatMap(place=>{
+     const known=place.source==='osm'?osmPlaceModel(place):getPlace(place.id);
+     return known?[{...known,distanceKm:place.distanceKm}]:[];
+   });
+ }catch(error){
+   if(seq===nearbySeq){
+     state.nearbyActive=false;state.nearbyPoint=null;state.nearbyList=[];
+     toast(error.message);
+   }
+ }finally{
+   if(seq===nearbySeq){
+     state.nearbyBusy=false;
+     render({keepScroll:true});
+   }
+ }
+}
+
+function startNearby({search=true}={}){
+ if(!locationAllowed()){toast(locationDisabledMessage());return}
  if(!navigator.geolocation){state.geoStatus='denied';toast(t('locationDenied'));render({keepScroll:true});return}
- state.nearbyBusy=true;render({keepScroll:true});
+ const page=state.page;
+ const attempt=++locationAttempt;
+ nearbySeq++;
+ state.nearbyBusy=true;
+ render({keepScroll:true});
  navigator.geolocation.getCurrentPosition(pos=>{
+   if(locationAttempt!==attempt||state.page!==page||!locationAllowed())return;
    state.geoStatus='allowed';
-   state.nearbyPoint={lat:pos.coords.latitude,lon:pos.coords.longitude};
-   state.mapCenter={...state.nearbyPoint,z:state.nearbyRadius<=1?14:state.nearbyRadius<=5?12:10};
-   fetchNearby();
+   state.devicePoint={lat:pos.coords.latitude,lon:pos.coords.longitude};
+   state.accuracyM=pos.coords.accuracy;
+   clearMapProvince();
+   state.region='all';
+   state.mapCenter={...state.devicePoint,z:search?(state.nearbyRadius<=1?14:12):14};
+   if(search)searchFrom(state.devicePoint,'device');
+   else{
+     state.nearbyBusy=false;
+     render({keepScroll:true});
+   }
  },()=>{
-   state.nearbyBusy=false;state.geoStatus='denied';toast(t('locationDenied'));render({keepScroll:true});
+   if(locationAttempt!==attempt||state.page!==page||!locationAllowed())return;
+   state.devicePoint=null;state.nearbyBusy=false;state.geoStatus='denied';
+   if(state.nearbyPoint?.source==='device')clearNearbySearch();
+   toast(t('locationDenied'));
+   render({keepScroll:true});
  },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 }
+
+
+let catalog={key:'',places:[],pending:false,error:false};
+let catalogTimer;
+let catalogController;
+
+function catalogParams(){
+  if(!['discover','map'].includes(state.page)||state.nearbyActive||state.localOnly||state.category==='sme'||
+    state.nearbyMaxPrice!==''||state.minRating||state.openNowFilter||state.hasPromoFilter)return '';
+  let query=state.query.trim();
+  if(query.length===1)return '';
+  let province=state.page==='map'?state.mapProvince:state.discoverProvince;
+  if(query&&!province){
+    const lower=query.toLowerCase();
+    const match=state.provinces.find(p=>[p.id,p.en,p.th].some(label=>String(label).toLowerCase()===lower));
+    if(match){province=match.id;query='';}
+  }
+  const params=new URLSearchParams();
+  if(query)params.set('q',query);
+  if(province)params.set('province',province);
+  if(state.region!=='all'&&!province)params.set('region',state.region);
+  if(state.category!=='all')params.set('category',state.category);
+  if(!params.size)return '';
+  params.set('limit',state.page==='map'?'16':'24');
+  return params.toString();
+}
+
+function catalogResults(key){
+  if(!key)return '';
+  const th=state.lang==='th';
+  const places=catalog.key===key?catalog.places.filter(p=>!MANAGED_OSM_IDS.has(p.id)):[];
+  const title=th?'สถานที่จากแผนที่':'Places from the map';
+  const message=catalog.key!==key||catalog.pending?(th?'กำลังค้นหาสถานที่…':'Finding places…'):
+    catalog.error?(th?'โหลดข้อมูลแผนที่ไม่ได้ ลองเปลี่ยนคำค้นหรือเปิดหน้าใหม่':'Map data is unavailable. Try another search or reload.'):
+    (th?'ไม่พบในหมวดนี้ ลองเปลี่ยนคำค้นหรือจังหวัด':'No matches. Try another search or province.');
+  return `<h2>${title}</h2>
+    ${places.length?`<div class="catalog-list">${places.map(p=>mapResult(p,'catalog-place')).join('')}</div>`:`<p role="status">${message}</p>`}
+    ${catalog.more?`<button class="action-outline" type="button" data-action="catalog-more" ${catalog.pending?'disabled':''}>${th?'ดูสถานที่เพิ่ม':'Show more places'}</button>`:''}
+    <small><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></small>`;
+}
+
+function catalogSection(){
+  const key=catalogParams();
+  return `<section id="place-catalog" class="place-catalog" ${key?'':'hidden'}>${catalogResults(key)}</section>`;
+}
+
+async function fetchCatalog(key,offset=0){
+  const request=new AbortController();
+  catalogController=request;
+  try{
+    const response=await fetch('/api/map/search?'+key+'&offset='+offset,{signal:request.signal});
+    if(!response.ok)throw new Error('Map search failed');
+    const result=await response.json();
+    if(request.signal.aborted||catalog.key!==key)return;
+    const places=Array.isArray(result.places)?result.places:[];
+    catalog.places.push(...places);
+    catalog.more=!!result.more;
+  }catch{
+    if(request.signal.aborted||catalog.key!==key)return;
+    catalog.error=true;
+  }
+  catalog.pending=false;
+  renderCatalogPanel(key);
+}
+
+function renderCatalogPanel(key){
+  const panel=$('#place-catalog');
+  if(panel&&catalogParams()===key)panel.innerHTML=catalogResults(key);
+}
+
+function refreshCatalog(){
+  const key=catalogParams();
+  if(key===catalog.key)return;
+  clearTimeout(catalogTimer);
+  catalogController?.abort();
+  catalog={key,places:[],pending:!!key,error:false,more:false};
+  if(key)catalogTimer=setTimeout(()=>fetchCatalog(key),180);
+}
+
+function discoverProvinceControl(){
+  if(!state.provinces.length)return '';
+  const thai=state.lang==='th';
+  return `<label class="map-region-label catalog-province" for="discover-province">
+    ${thai?'เลือกจังหวัด':'Choose province'}
+    <select id="discover-province">
+      <option value="">${thai?'ทั่วไทย':'All Thailand'}</option>
+      ${GoAroundProvinces.sorted(state.provinces,state.lang).map(p=>`<option value="${html(p.id)}" ${p.id===state.discoverProvince?'selected':''}>${html(thai?p.th:p.en)}</option>`).join('')}
+    </select>
+  </label>`;
+}
+
 
 function discover(){
  const found=filteredPlaces();
@@ -1561,6 +1883,9 @@ function discover(){
         <span>${state.lang==='th'?'YOUR JOURNEY. LOCAL THAI HERITAGE.':'YOUR PLACES. THEIR NEXT DISCOVERY.'}</span>
         <h2>${state.lang==='th'?'สถานที่และร้านค้าชุมชนที่คู่ควรแก่การค้นพบ.':'Great places deserve<br/>to be found.'}</h2>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a class="v26-sage-btn" href="/trips/chiang-mai-old-city" style="text-decoration:none;">
+            ${state.lang==='th'?'ลองจัดทริปเชียงใหม่ ↗':'Try a Chiang Mai trip ↗'}
+          </a>
           <button type="button" class="v26-sage-btn" data-action="open-ai">
             ${state.lang==='th'?'ให้ AI แนะนำทริป ↗':'Ask AI Advisor ↗'}
           </button>
@@ -1576,6 +1901,14 @@ function discover(){
         <div>
           <h3>${html(t('onboardTitle'))}</h3>
           <p>${html(t('onboardBody'))}</p>
+          <!-- Tommy (UX pass): a 4-step "how to use" so first-time visitors need no training -->
+          <ol class="ob-steps">
+            ${(state.lang==='th'
+              ?[['search','ค้นหา','พิมพ์ชื่อสถานที่ ร้าน หรือจังหวัด'],['heart','บันทึก','แตะ ♡ เก็บที่ชอบไว้ดูทีหลัง'],['route','จัดทริป','แตะ "เพิ่มเข้าทริป" แล้วดูเส้นทาง'],['star','ร้านชุมชน','ป้าย ★ คือร้านท้องถิ่นที่เราแนะนำ']]
+              :[['search','Search','Type a place, shop or province'],['heart','Save','Tap ♡ to keep places for later'],['route','Plan','Tap "Add to trip" to get a route'],['star','Local SMEs','★ marks local shops we recommend']]
+            ).map(([g,a,b])=>`<li>${ico(g,18)}<span><strong>${a}</strong>${b}</span></li>`).join('')}
+          </ol>
+          <button type="button" class="action-lime ob-ok" data-action="dismiss-onboard">${html(t('dismiss'))}</button>
         </div>
         <button class="ob-close" data-action="dismiss-onboard" aria-label="${html(t('dismiss'))}">${ico('x',18)}</button>
       </aside>
@@ -1589,8 +1922,12 @@ function discover(){
     </form>
 
     ${categoryButtons()}
+    ${discoverProvinceControl()}
     ${nearbyControls()}
+    ${mapSearchLink()}
 
+    ${featuredCampaigns()}
+    ${featuredPaidPromotions()}
 
     ${state.placesError?`<div class="state-panel" role="alert"><h2>${html(t('accountError'))}</h2><p>${html(state.placesError)}</p></div>`:''}
 
@@ -1616,7 +1953,7 @@ function discover(){
             return `
               <div class="story-card" data-action="place" data-id="${p.id}">
                 <div class="story-card-media">
-                  <img src="${photo(p.photo)}" alt="${html(name(p))}" loading="lazy" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+                  ${placeMedia(p,'place-cover')}
                 </div>
                 <div class="story-card-body">
                   <h3>${html(name(p))}</h3>
@@ -1657,7 +1994,8 @@ function discover(){
     `:''}
 
     <!-- Destinations Grid (Flip Plugin Interactive Grid) -->
-    <section class="spotlight-section" id="gallery-section">
+    ${catalogSection()}
+    <section class="spotlight-section" id="gallery-section" ${catalogParams()&&!found.length?'hidden':''}>
       <div class="section-line">
         <h2>${state.nearbyActive?html(t('nearActive')):state.query?html(t('searchResults')):html(t('popular'))}</h2>
         ${!state.nearbyActive&&!state.query?`
@@ -1684,7 +2022,7 @@ function discover(){
         <div class="section-line"><h2>${html(t('hiddenGem'))}</h2></div>
         <div class="mini-grid">${hidden.map(p=>`
           <button class="mini-discovery" data-action="place" data-id="${p.id}">
-            <img src="${photo(p.photo)}" alt="" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+            ${placeMedia(p,'suggest-media')}
             <span><b>${html(name(p))}</b><small>${html(loc(p))}</small></span>
           </button>`).join('')}
         </div>
@@ -1714,6 +2052,27 @@ function discover(){
         ${html(t('map'))} ${ico('arrow',19)}
       </button>
     </div>
+
+    <!-- Tommy (UX pass): the trip planner and the business portal had no way in from the app -->
+    <div class="more-ways">
+      <a href="/trips" class="more-way">
+        <span class="more-way-icon">${ico('route',22)}</span>
+        <span><strong>${state.lang==='th'?'คลังทริป':'Trip library'}</strong></span>
+        ${ico('arrow',18)}
+      </a>
+      <a href="/planner.html" class="more-way">
+        <span class="more-way-icon">${ico('route',22)}</span>
+        <span><strong>${state.lang==='th'?'ให้ระบบวางแผนทริปให้':'Plan a trip for me'}</strong>
+        <small>${state.lang==='th'?'เลือกจังหวัด จำนวนวัน และงบ แล้วได้เส้นทางพร้อมร้านชุมชนระหว่างทาง':'Pick a province, days and budget — get a route with local shops on the way'}</small></span>
+        ${ico('arrow',18)}
+      </a>
+      <a href="/business.html?join=1" class="more-way">
+        <span class="more-way-icon">🏪</span>
+        <span><strong>${state.lang==='th'?'เป็นเจ้าของร้าน? ลงร้านบน GoAround':'Own a local business? List it on GoAround'}</strong>
+        <small>${state.lang==='th'?'ให้นักท่องเที่ยวเห็นร้านบนแผนที่ และทำหน้าร้านของคุณเอง ฟรี':'Show up on the map and design your own shop page — free'}</small></span>
+        ${ico('arrow',18)}
+      </a>
+    </div>
   </main>
   </div>
   </div>
@@ -1739,7 +2098,7 @@ function bottomSheet(p){
 
   <div class="sheet-body">
     <div class="sheet-top-row">
-      <img src="${photo(p.photo)}" alt="${title}" class="sheet-thumb" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+      ${placeMedia(p,'sheet-thumb')}
       <div style="flex:1;min-width:0;">
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px;">
           ${p.isSme?`<span class="badge badge-sme">★ ${html(t('smeShort'))}</span>`:''}
@@ -1750,7 +2109,8 @@ function bottomSheet(p){
       </div>
     </div>
 
-    <!-- Quick Actions -->
+
+    ${placePhotoCredit(p)}
     <div class="sheet-actions" style="flex-wrap:wrap;">
       <button data-action="place" data-id="${p.id}" class="btn-lime-pill">
         ${ico('compass',16)} <span>${html(t('view'))}</span>
@@ -1767,15 +2127,12 @@ function bottomSheet(p){
       <button data-action="share-place" data-id="${p.id}" class="btn-icon-circle" aria-label="${html(t('share'))}">
         ${ico('share',17)}
       </button>
-      ${p.phone?`
-        <a href="tel:${p.phone}" class="btn-icon-circle btn-icon-link" aria-label="${html(t('call'))}">
-          ${ico('phone',17)}
-        </a>
-      `:''}
+      ${contactActions(p,true)}
       <button data-action="close-sheet" class="btn-icon-circle" aria-label="${html(t('close'))}">
         ${ico('x',17)}
       </button>
     </div>
+    ${shopPageUrl(p)?`<a href="${html(shopPageUrl(p))}" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 14px;padding:11px;border-radius:14px;background:#FEF8EC;border:1px solid #F5D38C;color:#925C08;font-weight:700;font-size:14px;text-decoration:none;">🏪 ${state.lang==='th'?'ดูหน้าร้าน — เมนู รูป โปรโมชัน':'Open shop page — menu, photos, offers'} ›</a>`:''}<!-- Tommy: SME shop page -->
 
     ${narrative?`
       <div class="local-story-block">
@@ -1796,8 +2153,8 @@ function bottomSheet(p){
     `:''}
 
     <div class="detail-info-grid sheet-info-grid">
-      <span>🕒 ${isThai?'เวลาเปิด-ปิด':'Hours'}: <strong>${html(p.openHours||(isThai?'ทุกวัน':'Daily'))}</strong></span>
-      <span>💰 ${isThai?'ราคา':'Price'}: <strong>${p.priceFrom?`฿${p.priceFrom.toLocaleString()}`:(isThai?'ฟรี':'Free')}</strong></span>
+      <span>🕒 ${isThai?'เวลาเปิด-ปิด':'Hours'}: <strong>${html(p.openHours||t('hoursUnknown'))}</strong></span>
+      <span>💰 ${isThai?'ราคา':'Price'}: <strong>${p.priceFrom!=null?`฿${p.priceFrom.toLocaleString()}`:(isThai?'ไม่ทราบราคา':'Price not listed')}</strong></span>
     </div>
   </div>
  </div>`;
@@ -1815,7 +2172,7 @@ function detail(p){
   <div id="smooth-wrapper"><div id="smooth-content">
   <main class="detail-grid">
     <div class="detail-photo">
-      <img src="${photo(p.photo)}" alt="${html(name(p))}"/>
+      ${placeMedia(p,'detail-media',{alt:name(p),lazy:false})}
       <div class="detail-gradient"></div>
       <div class="detail-top-actions">
         ${actionBtn('back',ico('left',23),'glass-icon','aria-label="Back"')}
@@ -1827,7 +2184,9 @@ function detail(p){
       </div>
     </div>
     <div class="detail-info">
+      ${placePhotoCredit(p)}
       <div class="detail-overline" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;">
+        ${p.source==='osm'||p.sourceUrl?.startsWith('https://www.openstreetmap.org/')?'<a class="badge" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>':''}
         ${sponsored(p)?`<span class="badge badge-sponsored">AD / SPONSORED</span>`:''}
         ${p.isSme?`<span class="badge badge-sme">★ ${html(p.smeBadge||'Local SME Spotlight')}</span>`:''}
         ${p.isSme?`<span class="sme-verified-badge" title="${html(t('notQuality'))}">✓ ${html(t('verifiedData'))}</span>`:''}
@@ -1852,18 +2211,20 @@ function detail(p){
         </div>
         <div>
           <span class="detail-grid-label">💰 ${isThai?'ช่วงราคา':'Price range'}</span>
-          <strong class="detail-grid-value">${p.priceFrom?`฿${Number(p.priceFrom).toLocaleString()}`:(isThai?'ฟรี / ไม่เสียค่าเข้า':'Free')}</strong>
+          <strong class="detail-grid-value">${html(placePrice(p))}</strong>
         </div>
       </div>
 
+      ${p.checkedOn?`<p class="place-check-date">${isThai?'ตรวจข้อมูลล่าสุด':'Details last checked'} <time datetime="${html(p.checkedOn)}">${html(p.checkedOn)}</time></p>`:''}
       <!-- Action bar -->
       <div class="detail-main-actions" style="margin:20px 0;display:flex;gap:10px;flex-wrap:wrap;">
         <button class="action-outline" data-action="directions" data-id="${p.id}" title="${html(t('route'))}">${ico('route',17)} ${html(t('route'))}</button>
-        <a class="action-outline btn-google-reviews" href="${html(window.TravalLinks?TravalLinks.placeUrl(p):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.lat+','+p.lon))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${ico('star',17)} <span>${state.lang==='th'?'รีวิวบน Google':'Google reviews'} ↗</span></a><!-- Tommy: link only; Google reviews are never copied -->
         <button class="action-lime" data-action="trip-toggle" data-id="${p.id}">${html(t(planned?'removeTrip':'addTrip'))} ${ico(planned?'check':'arrow',19)}</button>
         <button class="action-outline" data-action="explore-nearby-place" data-id="${p.id}" class="action-outline btn-outline-blue" title="${html(t('exploreNearby'))}">${ico('compass',17)} ${html(t('exploreNearby'))}</button>
         <button class="action-outline" data-action="share-place" data-id="${p.id}">${ico('share',17)} ${html(t('share'))}</button>
-        ${p.phone?`<a href="tel:${p.phone}" class="action-outline" style="text-decoration:none;">${ico('phone',17)} ${html(t('call'))}</a>`:''}
+        ${shopPageUrl(p)?`<a class="action-outline" href="${html(shopPageUrl(p))}" style="text-decoration:none;border-color:#E5A836;color:#925C08;">🏪 ${state.lang==='th'?'ดูหน้าร้าน':'Shop page'}</a>`:''}<!-- Tommy: SME shop page (/shop/<id>) -->
+
+        ${contactActions(p)}
       </div>
 
       ${story(p)?`
@@ -1882,12 +2243,12 @@ function detail(p){
         </div>
       `:''}
 
-      <section class="detail-gallery">
+      ${p.gallery?.some(placeImage)?`<section class="detail-gallery">
         <div class="detail-gallery-head"><h3>${html(t('gallery'))}</h3></div>
         <div class="gallery-track">
-          ${(p.gallery||[p.photo]).map(img=>`<img src="${photo(img)}" alt="Gallery photo" loading="lazy"/>`).join('')}
+          ${p.gallery.map(placeImage).filter(Boolean).map(img=>`<img src="${html(img)}" alt="${html(name(p))}" loading="lazy" onerror="this.remove()"/>`).join('')}
         </div>
-      </section>
+      </section>`:''}
       ${placeReviewsUi(p)}
     </div>
   </main>
@@ -1995,7 +2356,7 @@ function placeReviewsUi(p){
           <button type="button" class="star-btn ${state.reviewRatingInput >= star ? 'active' : ''}" data-action="set-review-stars" data-stars="${star}">★</button>
         `).join('')}
       </div>
-      <textarea id="place-review-textarea" class="review-textarea-field" placeholder="${html(t('ratingPlaceholder'))}"></textarea>
+      <textarea aria-label="${html(t('ratingPlaceholder'))}" id="place-review-textarea" class="review-textarea-field" placeholder="${html(t('ratingPlaceholder'))}"></textarea>
       <div style="display:flex;justify-content:flex-end;">
         <button type="button" class="action-lime" data-action="submit-place-review" data-id="${p.id}">
           ${html(t('submitReviewBtn'))}
@@ -2006,104 +2367,123 @@ function placeReviewsUi(p){
   `;
 }
 
-function mapPage(){
+function mapPlaces(){
+ const province=state.provinces.find(p=>p.id===state.mapProvince);
  const places=filteredPlaces();
- const pick=places.find(p=>p.id===state.mapSelected)||places[0];
+ if(!province)return places;
+ return places.filter(p=>p.province===province.id||String(p.locTh||'').includes(province.th)||
+   String(p.locEn||'').toLowerCase().split(',').some(v=>v.trim().replace(/ province$/,'')===province.en.toLowerCase()));
+}
 
+function clearMapProvince(){
+ if(!state.mapProvince)return;
+ state.mapProvince='';osmSeq++;
+ state.osm={key:'',places:[],total:0,truncated:false};
+ const url=new URL(location.href);
+ url.searchParams.delete('province');
+ history.replaceState(null,'',url);
+}
+
+function applyMapProvince(id,updateUrl=true){
+ const province=state.provinces.find(p=>p.id===id);
+ state.mapProvince=province?.id||'';
+ state.region='all';state.localOnly=false;
+ clearNearbySearch();
+ state.followMe=false;state.mapSelected=null;state.bottomSheetPlaceId=null;state.bottomSheetState='closed';
+ state.osm={key:'',places:[],total:0,truncated:false};osmSeq++;
+ if(province){
+   const span=Math.max(province.east-province.west,province.north-province.south,0.15);
+   const width=Math.max(240,Math.min(window.innerWidth-50,650));
+   const zoom=Math.max(8,Math.min(12,Math.floor(Math.log2(width*360/(256*span)))));
+   state.mapCenter={lat:(province.north+province.south)/2,lon:(province.east+province.west)/2,z:zoom};
+ }else{
+   state.mapCenter={lat:13.736,lon:100.523,z:6};
+ }
+ if(updateUrl){
+   const url=new URL(location.href);
+   if(province)url.searchParams.set('province',province.id);
+   else url.searchParams.delete('province');
+   url.hash='map';
+   history.replaceState(null,'',url);
+ }
+ render({keepScroll:true});
+}
+
+function mapPage(){
+ const places=mapPlaces();
+ const thai=state.lang==='th';
+ const province=state.provinces.find(p=>p.id===state.mapProvince);
+ const area=province?(thai?province.th:province.en):(state.region==='all'?(thai?'ทั่วไทย':'Thailand'):t(MAP_REGIONS[state.region]));
+ const selected=getPlace(state.bottomSheetPlaceId);
+ const category=state.category;
  return `<div class="app-shell map-page">
   ${header()}
-  <main class="map-wrap">
-    <div class="map-toolbar">
-      <div>
-        <span class="mini-overline map-overline">GOAROUND / EXPLORE MAP</span>
-        <h1>${html(t('map'))}</h1>
-      </div>
-      <label class="map-region-label">
-        ${html(t('mapArea'))}
+  <main class="map-wrap map-directory">
+    <div class="map-directory-title">
+      <h1>${thai?'แผนที่เที่ยวไทย':'Explore Thailand on the map'}</h1>
+      ${province?`<a class="map-plan-link" href="/planner.html?province=${encodeURIComponent(province.id)}">${ico('route',17)} ${thai?'จัดทริปจังหวัดนี้':'Plan a trip here'}</a>`:''}
+    </div>
+    <div class="map-query-row">
+      <label class="map-query">
+        ${ico('search',19)}
+        <input id="map-search-input" type="search" maxlength="80" placeholder="${html(t('search'))}" aria-label="${html(t('search'))}" value="${html(state.query)}">
+      </label>
+      ${state.provinces.length?`<label class="map-field" for="map-province">
+        <span>${thai?'จังหวัด':'Province'}</span>
+        <select id="map-province">
+          <option value="">${thai?'ทั่วไทย':'All Thailand'}</option>
+          ${GoAroundProvinces.sorted(state.provinces,state.lang).map(p=>`<option value="${html(p.id)}" ${p.id===state.mapProvince?'selected':''}>${html(thai?p.th:p.en)}</option>`).join('')}
+        </select>
+      </label>`:''}
+      <label class="map-field" for="map-region">
+        <span>${html(t('mapArea'))}</span>
         <select id="map-region">
           <option value="all" ${state.region==='all'?'selected':''}>${html(t('allRegions'))}</option>
-          ${[
-            ['north', 'regionNorth'],
-            ['central', 'regionCentral'],
-            ['south', 'regionSouth'],
-            ['northeast', 'regionNortheast'],
-            ['east', 'regionEast'],
-            ['west', 'regionWest']
-          ].map(([key, i18nKey])=>`<option value="${key}" ${state.region===key?'selected':''}>${html(t(i18nKey))}</option>`).join('')}
+          ${Object.entries(MAP_REGIONS).map(([key,label])=>`<option value="${key}" ${state.region===key?'selected':''}>${html(t(label))}</option>`).join('')}
         </select>
       </label>
     </div>
-
+    ${categoryButtons(true)}
     ${nearbyControls()}
-
     ${tripMapChip()}
     <div class="map-layout">
-      <div class="map-frame" id="map-frame-box" style="position:relative;cursor:grab;">
+      <div class="map-frame" id="map-frame-box">
         <div class="map-paper">
-          <div class="tile-layer" id="tile-layer"></div>
+          <div class="tile-layer" id="tile-layer" aria-hidden="true"></div>
           <div class="pin-layer" id="pin-layer"></div>
         </div>
-
-        <!-- Floating Search This Area button -->
         <button id="btn-search-area" data-action="search-area" class="btn-search-area" style="display:${state.mapPannedAway?'inline-flex':'none'};">
           ${ico('search',15)} ${html(t('searchThisArea'))}
         </button>
-
-        <div class="map-place-counter" style="display:flex;align-items:center;gap:6px;">
-          ${ico('pin',16)}
-          <span>${places.length} ${html(state.lang==='th'?'สถานที่':'places')}</span>
-          ${state.localOnly?`<span class="badge badge-sme badge-sme-mini">Local SME</span>`:''}
+        <div class="map-place-counter">
+          <span class="map-area-icon">${ico('map',19)}</span>
+          <span><b>${html(area)}</b>${osmCounterHtml()}</span>
         </div>
-
-        <!-- Controls: My Location & Follow Me & Zoom -->
-        <div class="map-controls">
-          <button data-action="my-location" title="${html(t('myLocation'))}" class="btn-map-location">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
-            </svg>
-          </button>
-          <button data-action="toggle-follow" class="${state.followMe?'active':''}" title="${html(t('followMe'))}" >
-            ${ico('locate',18)}
-          </button>
-          <button data-action="map-zoom" data-step="1" aria-label="${html(t('mapZoomIn'))}">${ico('plus',18)}</button>
-          <button data-action="map-zoom" data-step="-1" aria-label="${html(t('mapZoomOut'))}">${ico('minus',18)}</button>
+        <div class="map-controls" role="group" aria-label="${thai?'เครื่องมือแผนที่':'Map controls'}">
+          <button type="button" data-action="my-location" aria-label="${html(t('myLocation'))}" title="${html(t('myLocation'))}">${ico('locate',18)}</button>
+          <button type="button" data-action="toggle-follow" aria-pressed="${state.followMe}" aria-label="${html(t('followMe'))}" title="${html(t('followMe'))}" class="${state.followMe?'active':''}">${ico('compass',18)}</button>
+          <button data-action="map-zoom" data-step="1" aria-label="${html(t('mapZoomIn'))}" title="${html(t('mapZoomIn'))}">${ico('plus',18)}</button>
+          <button data-action="map-zoom" data-step="-1" aria-label="${html(t('mapZoomOut'))}" title="${html(t('mapZoomOut'))}">${ico('minus',18)}</button>
         </div>
-
-        <span class="map-copyright">© OpenStreetMap contributors · GoAround</span>
+        <a class="map-copyright" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
       </div>
-
-      <!-- Drawer Side Panel -->
-      <aside class="map-drawer">
+      <aside class="map-drawer" aria-labelledby="map-drawer-title">
         <div class="map-drawer-heading">
-          <span>${html(t('list'))}</span>
-          <span>${places.length} places</span>
-        </div>
-        <div class="map-items">
-          ${places.map(p=>`
-            <button class="map-result ${p.id===pick?.id?'active':''}" data-action="map-select" data-id="${p.id}">
-              <img src="${photo(p.photo)}" alt=""/>
-              <span>
-                <b>${html(name(p))} ${p.isSme?'★':''}</b>
-                <small>${html(loc(p))}</small>
-              </span>
-              ${ico('arrow',17)}
-            </button>
-          `).join('')}
-        </div>
-        ${pick?`
-          <div class="map-picked">
-            <img src="${photo(pick.photo)}" alt=""/>
-            <div>
-              <strong>${html(name(pick))}</strong>
-              <small>${html(loc(pick))}</small>
-            </div>
-            <button data-action="place" data-id="${pick.id}">${ico('arrow',19)}</button>
+          <span class="map-drawer-icon">${placeSymbol(category==='all'?'all':category,19)}</span>
+          <div>
+            <h2 id="map-drawer-title">${category==='all'?(thai?'สถานที่บนแผนที่':'Places on the map'):html(t(category))}</h2>
+            <p>${html(area)}</p>
           </div>
-        `:''}
+        </div>
+        <div id="map-drawer-content" class="map-drawer-content">
+          ${catalogSection()}
+          ${places.length?`<div class="map-items">${places.map(p=>mapResult(p,'map-select')).join('')}</div>`:''}
+          <div id="province-osm-results" class="province-map-results">${provinceResultsHtml()}</div>
+        </div>
       </aside>
     </div>
   </main>
-  ${bottomSheet(getPlace(state.bottomSheetPlaceId)||pick)}
+  ${bottomSheet(selected)}
   ${bottomNav()}
  </div>`;
 }
@@ -2156,7 +2536,7 @@ function collection(){
 
     <!-- Collection Search Bar -->
     <div class="collection-search-wrap">
-      <input type="search" id="collection-search-input" class="collection-search-input" placeholder="${state.lang==='th'?'🔍 ค้นหาในรายการที่บันทึกไว้...':'🔍 Search in your collection...'}" value="${html(state.collectionQuery)}" autocomplete="off"/>
+      <input type="search" id="collection-search-input" class="collection-search-input" aria-label="${state.lang==='th'?'ค้นหาในรายการที่บันทึก':'Search saved places'}" placeholder="${state.lang==='th'?'🔍 ค้นหาในรายการที่บันทึกไว้...':'🔍 Search in your collection...'}" value="${html(state.collectionQuery)}" autocomplete="off"/>
     </div>
 
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 0;flex-wrap:wrap;">
@@ -2214,7 +2594,7 @@ function collection(){
               <span class="item-select-check ${isSelected?'checked':''}" data-action="toggle-select-item" data-id="${p.id}">${isSelected?'✓':''}</span>
             `:''}
             <button class="collection-photo" data-action="${state.selectMode?'toggle-select-item':'place'}" data-id="${p.id}">
-              <img src="${photo(p.photo)}" alt=""/>
+              ${placeMedia(p,'place-cover')}
               <span>
                 <b>${html(name(p))} ${p.isSme?'★':''}</b>
                 <small>${html(loc(p))}</small>
@@ -2238,7 +2618,13 @@ function collection(){
       <div class="collection-empty">
         ${ico(isTrip?'map':'heart',34)}
         <h2>${html(t(isTrip?'emptyTrip':'emptySaved'))}</h2>
-        <button data-action="navigate" data-page="discover" class="action-lime">${html(t('homeExplore'))} ${ico('arrow',18)}</button>
+        <p class="empty-howto">${isTrip
+          ?(state.lang==='th'?'แตะ "เพิ่มเข้าทริป" ในหน้าสถานที่ หรือให้ระบบจัดทริปให้ทั้งวันจากจังหวัด จำนวนวัน และงบของคุณ':'Tap "Add to trip" on any place, or let the planner build a whole day for you from a province, days and budget.')
+          :(state.lang==='th'?'แตะรูปหัวใจ ♡ บนสถานที่ที่ชอบ แล้วจะมาอยู่ที่นี่ — ยังไม่ต้องเข้าสู่ระบบก็ได้':'Tap the heart ♡ on any place to keep it here — no account needed.')}</p>
+        <div class="empty-actions">
+          <button data-action="navigate" data-page="discover" class="action-lime">${html(t('homeExplore'))} ${ico('arrow',18)}</button>
+          ${isTrip?`<a href="/planner.html" class="action-outline" style="text-decoration:none;">${ico('route',17)} ${state.lang==='th'?'ให้ระบบวางแผนทริป':'Open trip planner'}</a>`:''}
+        </div><!-- Tommy (UX pass): tell first-time users what to do here -->
       </div>
     `}
   </main>
@@ -2267,7 +2653,7 @@ function profile(){
           </div>
           <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--color-subtle-border);display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
             <a href="/profile.html" class="quiet-link" style="font-weight:700;color:var(--color-forest);font-size:12px;text-decoration:underline;text-underline-offset:3px;">
-              ${state.lang==='th'?'เปิดหน้าโปรไฟล์เต็ม (Nine) ↗':'Full Profile Portal ↗'}
+              ${state.lang==='th'?'เปิดหน้าโปรไฟล์ ↗':'Open my profile ↗'}
             </a>
             <button class="account-signout" type="button" data-action="auth-logout">${html(t('signOut'))} ${ico('arrow',17)}</button>
             <button class="account-signout" type="button" data-action="auth-logout-all" class="btn-sign-out-danger" title="${state.lang==='th'?'ออกจากระบบจากทุกอุปกรณ์ที่เคยล็อกอินไว้':'Sign out from all logged in devices'}">${state.lang==='th'?'ออกจากระบบทุกเครื่อง':'Sign out all devices'} ${ico('arrow',17)}</button>
@@ -2286,7 +2672,7 @@ function profile(){
           </form>
           <div style="margin-top:14px;padding-top:10px;border-top:1px dashed var(--color-subtle-border);text-align:center;">
             <a href="/login.html" style="font-size:12px;font-weight:700;color:var(--color-forest);text-decoration:underline;text-underline-offset:3px;">
-              ${state.lang==='th'?'ไปที่หน้าเข้าสู่ระบบ / สมัครสมาชิกเต็มรูปแบบ (Nine) ↗':'Go to Full Auth Portal (Nine) ↗'}
+              ${state.lang==='th'?'ตัวเลือกอื่น: Google, ลืมรหัสผ่าน ↗':'More options: Google, forgot password ↗'}
             </a>
           </div>
         `}
@@ -2323,18 +2709,18 @@ function profile(){
               <small>${state.lang==='th'?'แชทถามที่เที่ยวและร้าน Local SME ตามงบและสไตล์':'Personalized local & SME recommendations by budget'}</small>
             </div>
           </button>
-          <a href="/planner.html" class="app-hub-card" style="text-decoration:none;color:inherit;">
+          <a href="/trips" class="app-hub-card" style="text-decoration:none;color:inherit;">
             <span class="app-hub-icon">🗺️</span>
             <div>
-              <strong>${state.lang==='th'?'Smart Trip Planner ↗':'Smart Trip Planner ↗'}</strong>
-              <small>${state.lang==='th'?'จัดตารางทริปรายวัน คำนวณงบและเรียงลำดับเส้นทางอัตโนมัติ':'Auto route optimization & multi-day budget planner'}</small>
+              <strong>${state.lang==='th'?'คลังทริปและทริปของฉัน':'Trip library and My Trips'}</strong>
+              <small>${state.lang==='th'?'เลือกแผนพร้อมใช้ หรือเปิดทริปที่นัดกับเพื่อน':'Browse ready-to-use plans or open trips with friends'}</small>
             </div>
           </a>
           <a href="/business.html" class="app-hub-card sme-business-card" style="text-decoration:none;color:inherit;">
             <span class="app-hub-icon">🏪</span>
             <div>
               <strong>${state.lang==='th'?'ลงทะเบียนร้านค้า / SME Portal ↗':'Register as a Business / SME ↗'}</strong>
-              <small>${state.lang==='th'?'สำหรับเจ้าของร้านปักหมุดร้านค้า เชื่อม Google Maps และโปรโมต':'Self-service shop onboarding, pin location & promotions'}</small>
+              <small>${state.lang==='th'?'สำหรับเจ้าของร้านปักหมุดร้านค้าและโปรโมต':'Self-service shop onboarding, pin location & promotions'}</small>
             </div>
           </a>
         </div>
@@ -2364,6 +2750,7 @@ function safetyModal(){
 
         ${state.safetyTab==='alerts' ? `
           <div style="display:flex;flex-direction:column;gap:12px;">
+            ${state.safetyReports.length?'':`<p>${state.lang==='th'?'ยังไม่มีรายงานที่เผยแพร่':'No published safety reports yet'}</p>`}
             ${state.safetyReports.map(item => `
               <div class="safety-alert-item">
                 <div class="safety-alert-title-row">
@@ -2404,6 +2791,15 @@ function safetyModal(){
               <label style="font-size:13px;font-weight:700;display:block;margin-bottom:4px;">${state.lang==='th'?'สถานที่ / จุดเกิดเหตุ':'Location Name'}</label>
               <input id="safety-loc-input" type="text" required placeholder="${state.lang==='th'?'เช่น หน้าทางออก BTS อโศก':'e.g. Near BTS Asok exit'}" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--color-subtle-border,#E8ECE6);background:var(--color-surface,#FFF);color:inherit;font-family:inherit;box-sizing:border-box;"/>
             </div>
+            <div class="safety-coordinates">
+              <label for="safety-lat">${state.lang==='th'?'ละติจูดจุดเกิดเหตุ':'Incident latitude'}</label>
+              <input id="safety-lat" name="lat" type="number" step="any" min="-85" max="85" required>
+              <label for="safety-lon">${state.lang==='th'?'ลองจิจูดจุดเกิดเหตุ':'Incident longitude'}</label>
+              <input id="safety-lon" name="lon" type="number" step="any" min="-180" max="180" required>
+              <button type="button" class="action-outline" data-action="report-location">${state.lang==='th'?'ใช้ตำแหน่งปัจจุบัน':'Use my location'}</button>
+            </div>
+            <label for="safety-evidence">${state.lang==='th'?'รูปหลักฐาน (ถ้ามี)':'Evidence photo (optional)'}</label>
+            <input id="safety-evidence" name="evidence" type="file" accept="image/jpeg,image/png,image/webp">
             <button type="submit" class="action-lime" style="margin-top:6px;width:100%;justify-content:center;">
               ${state.lang==='th'?'ส่งข้อมูลแจ้งเตือน':'Submit Safety Report'}
             </button>
@@ -2471,7 +2867,7 @@ function overlayMenu(){
       <button type="button" class="explore-pill-btn explore-pill-highlight" data-action="open-ai">🤖 ${state.lang==='th'?'ผู้ช่วยจัดทริป AI (AI Advisor)':'AI Travel Advisor'}</button>
       <button type="button" class="explore-pill-btn" data-action="install-pwa">📲 ${state.lang==='th'?'ติดตั้งแอป GoAround':'Install GoAround App'}</button>
       <a href="/planner.html" class="explore-pill-btn" style="text-decoration:none;">🗺️ ${state.lang==='th'?'ระบบจัดทริปอัตโนมัติ':'Smart Trip Planner'} ↗</a>
-      <a href="/business.html" class="explore-pill-btn" style="text-decoration:none;">🏪 ${state.lang==='th'?'ลงทะเบียนร้านค้า SME':'Register Business'} ↗</a>
+      <a href="/business.html?join=1" class="explore-pill-btn" style="text-decoration:none;">🏪 ${state.lang==='th'?'สมัครร้านค้า SME':'Register as an SME'} ↗</a>
     </div>
   </div>
  </div>`;
@@ -2489,7 +2885,7 @@ function searchOverlay(){
     <div class="search-results">
       ${filteredPlaces().slice(0,6).map(p=>`
         <button data-action="search-place" data-id="${p.id}">
-          <img src="${photo(p.photo)}" alt=""/>
+          ${placeMedia(p,'suggest-media')}
           <span><strong>${html(name(p))} ${p.isSme?'★':''}</strong><small>${html(loc(p))}</small></span>
           ${ico('arrow',18)}
         </button>
@@ -2574,7 +2970,7 @@ function aiModal(){
           `).join('')}
         </div>
         <div class="ai-search-box">
-          <input id="ai-query-input" type="search" value="${html(state.aiQuery)}" placeholder="${th ? 'พิมพ์จังหวัด ภาค หรือสิ่งที่อยากไป เช่น เชียงใหม่, ภูเก็ต, กาแฟ, อีสาน...' : 'Type province, region, or vibe (e.g., Chiang Mai, Phuket, coffee, north)...'}" />
+          <input id="ai-query-input" type="search" aria-label="${th ? 'ค้นหาด้วย AI' : 'Ask the AI advisor'}" value="${html(state.aiQuery)}" placeholder="${th ? 'พิมพ์จังหวัด ภาค หรือสิ่งที่อยากไป เช่น เชียงใหม่, ภูเก็ต, กาแฟ, อีสาน...' : 'Type province, region, or vibe (e.g., Chiang Mai, Phuket, coffee, north)...'}" />
           ${state.aiQuery ? `<button type="button" class="action-outline" data-action="clear-ai-query" style="padding:6px 12px;font-size:12px;">${th ? 'ล้าง' : 'Clear'}</button>` : ''}
         </div>
         <div class="ai-results-header">
@@ -2586,7 +2982,7 @@ function aiModal(){
         <div class="ai-recs-list">
           ${recs.map(p => `
             <div class="ai-rec-item">
-              <img src="${photo(p.photo)}" alt="${html(name(p))}" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+              ${placeMedia(p,'suggest-media')}
               <div class="ai-rec-info">
                 <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                   <strong>${html(name(p))}</strong>
@@ -2596,7 +2992,7 @@ function aiModal(){
                 <p>${html((story(p) || '').slice(0, 88))}…</p>
               </div>
               <div class="ai-rec-actions">
-                <button type="button" class="action-outline" data-action="ai-view-place" data-id="${p.id}" style="padding:6px 10px;font-size:12px;">${th ? 'ดู' : 'View'}</button>
+                <button type="button" class="action-outline" data-action="ai-view-place" data-id="${p.id}" style="padding:6px 10px;font-size:12px;">${th ? 'ดูสถานที่' : 'View'}</button>
                 <button type="button" class="action-lime" data-action="trip-toggle" data-id="${p.id}" style="padding:6px 10px;font-size:12px;">
                   ${state.trip.includes(p.id) ? (th ? '✓ ในทริป' : '✓ In Trip') : (th ? '+ ทริป' : '+ Trip')}
                 </button>
@@ -2950,7 +3346,9 @@ window.addEventListener('resize', () => {
 /* ---- end Moo: GSAP 3.15.0 Suite ---- */
 
 function render({keepScroll=false}={}){
+ syncGpsWatch();
  const sy=keepScroll?(gsapSmoother?gsapSmoother.scrollTop():window.scrollY):0;
+ const drawerTop=keepScroll?$('#map-drawer-content')?.scrollTop:0;
  const activeEl=document.activeElement;
  const activeId=activeEl&&activeEl.id?activeEl.id:null;
  const selStart=activeEl&&typeof activeEl.selectionStart==='number'?activeEl.selectionStart:null;
@@ -2960,7 +3358,12 @@ function render({keepScroll=false}={}){
  document.documentElement.lang=state.lang;
  document.title=`GoAround — ${state.page==='welcome'?'Travel & Local Discovery':t(state.page==='detail'?'titlePlace':state.page)}`;
  if(state.page==='trip'||state.page==='map')ensureTripRoute(); // Tommy: fetch the trip route when needed
- $('#app').innerHTML=appHtml();
+ const app=$('#app');
+ app.innerHTML=appHtml();
+ const drawer=$('#map-drawer-content');
+ if(drawer&&drawerTop)drawer.scrollTop=drawerTop;
+ refreshCatalog();
+ GoAroundPlace.observeImpressions(app);
  if(draftReview&&$('#place-review-textarea')&&!$('#place-review-textarea').value){
    $('#place-review-textarea').value=draftReview;
  }
@@ -2981,19 +3384,28 @@ function navigate(page,updateHash=true){
    window.location.href=state.account?'/profile.html':'/login.html';
    return;
  }
- state.page=page;state.menuOpen=false;state.searchOpen=false;state.showAll=false;state.query='';
+ state.page=page;state.nearbyBusy=false;locationAttempt++;state.menuOpen=false;state.searchOpen=false;state.showAll=false;state.query='';
  if(page!=='detail')state.detail=null;
  if(page==='map'){
    if(state.nearbyActive && state.nearbyPoint) {
      state.mapCenter = {...state.nearbyPoint, z: state.nearbyRadius<=1?14:state.nearbyRadius<=5?12:10};
    }
  }
- if(updateHash) history.replaceState(null,'',page==='welcome'?location.pathname:('#'+page));
+ if(updateHash){
+   const url=new URL(location.href);
+   url.searchParams.delete('q');
+   if(page==='map'&&state.mapProvince)url.searchParams.set('province',state.mapProvince);
+   else url.searchParams.delete('province');
+   url.hash=page==='welcome'?'':page;
+   history.replaceState(null,'',url);
+ }
  render();
 }
 
 function place(id){
- if(!getPlace(id))return;
+ const selected=getPlace(id);
+ if(!selected)return;
+ rememberOsmPlace(selected);
  state.previous=state.page==='detail'?state.previous:state.page;
  state.detail=id;
  state.page='detail';
@@ -3001,10 +3413,11 @@ function place(id){
  history.replaceState(null,'','#place='+id);
  render();
  loadReviewPage(id);
- userApi('/api/analytics/event','POST',{eventType:'view',placeId:id}).catch(()=>{});
+ GoAroundPlace.track(id,'view');
 }
 
 function savePlace(id){
+ rememberOsmPlace(getPlace(id));
  const added = !state.saved.includes(id);
  state.saved = added ? [...state.saved, id] : state.saved.filter(x=>x!==id);
  persistCollections();
@@ -3014,6 +3427,7 @@ function savePlace(id){
 }
 
 function toggleTrip(id){
+ rememberOsmPlace(getPlace(id));
  const added = !state.trip.includes(id);
  state.trip = added ? [...state.trip, id] : state.trip.filter(x=>x!==id);
  persistCollections();
@@ -3022,12 +3436,15 @@ function toggleTrip(id){
  if(added) userApi('/api/analytics/event','POST',{eventType:'trip_add',placeId:id}).catch(()=>{});
 }
 
-function externalDirections(id){
+function openPlaceRoute(id){
  const p=getPlace(id);if(!p)return;
- // Tommy: one link builder for the whole app (Place ID first, our lat/lon as backup).
- const url=window.TravalLinks?TravalLinks.directionsUrl([p],state.travelMode):'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(p.lat+','+p.lon);
- if(url) window.open(url,'_blank','noopener,noreferrer');
- userApi('/api/analytics/event','POST',{eventType:'direction',placeSlug:id}).catch(()=>{});
+ const url=TravalLinks.directionsUrl(p,state.travelMode);
+ if(url){
+   GoAroundPlace.track(id,'direction');
+   TravalLinks.open(url);
+ }else{
+   toast(state.lang==='th'?'ยังไม่มีพิกัดของสถานที่นี้':'Map coordinates are unavailable for this place');
+ }
 }
 
 /* ---- Tommy: trip route (road distance, time, cost) shared by the Trip page and the Map ---- */
@@ -3072,8 +3489,7 @@ function tripRouteCard(){
      ?(th?'ระยะทางตามถนนจริงจาก OpenStreetMap · ราคาแท็กซี่เป็นค่าประมาณตามมิเตอร์ ไม่รวมทางด่วน':'Real road distance from OpenStreetMap · taxi price is a meter estimate, tolls not included')
      :(th?'ประมาณจากระยะเส้นตรง (ระบบเส้นทางไม่ตอบสนอง)':'Straight-line estimate (road routing unavailable right now)')}${!walk&&cost&&cost.fuel?` · ${th?'ค่าน้ำมันรถส่วนตัว':'own car fuel'} ≈ ${cost.fuel.toLocaleString()} ฿`:''}</p>`}
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
-     <a class="action-lime" href="${html(TravalLinks.directionsUrl(places,state.travelMode))}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">${th?'นำทางด้วย Google Maps':'Navigate in Google Maps'} ↗</a>
-     <button class="action-outline" data-action="trip-on-map">${ico('map',17)} ${th?'ดูบนแผนที่':'Show on map'}</button>
+     <a class="action-lime" href="${html(TravalLinks.directionsUrl(places,state.travelMode))}" style="text-decoration:none;">${th?'ดูเส้นทางทริป':'View trip route'}</a>
    </div>
  </section>`;
 }
@@ -3106,7 +3522,7 @@ function fitMapToTrip(){
 
 /* ---- Tommy: OpenStreetMap places for the visible map area (backend/osm-places.js) ---- */
 const OSM_MIN_ZOOM=10; // below this a view covers too much of the country to be useful
-const OSM_COLORS={culture:'#B45309',nature:'#15803D',food:'#DB2777',stay:'#4F46E5'};
+
 state.osm={key:'',places:[],total:0,truncated:false};
 let osmTimer=null,osmSeq=0;
 function unmerc(x,y,z){const scale=256*(2**z);return {lon:x/scale*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/scale)))*180/Math.PI};}
@@ -3116,49 +3532,63 @@ function mapViewBbox(){
  const sw=unmerc(o.x-w/2,o.y+h/2,z),ne=unmerc(o.x+w/2,o.y-h/2,z);
  return [sw.lon,sw.lat,ne.lon,ne.lat];
 }
-const osmCategory=()=>['nature','food','stay','culture'].includes(state.category)?state.category:'all';
-const osmHidden=()=>state.mapCenter.z<OSM_MIN_ZOOM||state.localOnly||state.category==='sme'||state.nearbyActive;
+const osmCategory=()=>state.category==='sme'?'all':state.category;
+const osmScope=()=> '|'+osmCategory()+'|'+state.mapProvince;
+const osmReady=()=>state.osm.key.endsWith(osmScope());
+const osmHidden=()=>state.mapCenter.z<(state.mapProvince?8:OSM_MIN_ZOOM)||state.localOnly||state.category==='sme'||state.nearbyActive;
 function scheduleOsmLoad(){clearTimeout(osmTimer);osmTimer=setTimeout(loadOsmArea,300);}
 async function loadOsmArea(){
  if(state.page!=='map')return;
  if(osmHidden()){if(state.osm.places.length){state.osm={key:'',places:[],total:0,truncated:false};drawMap();}const c=$('#osm-counter');if(c)c.outerHTML=osmCounterHtml();return;}
  const bbox=mapViewBbox();if(!bbox)return;
- const key=bbox.map(n=>n.toFixed(3)).join(',')+'|'+osmCategory();
+ const key=bbox.map(n=>n.toFixed(3)).join(',')+osmScope();
  if(key===state.osm.key)return;
  const seq=++osmSeq;
  try{
    // About one dot per 70×70 px of map: readable on a phone and on a big screen.
    const box=$('.map-paper'),limit=Math.max(30,Math.min(250,Math.round(box.offsetWidth*box.offsetHeight/5000)));
-   const res=await userApi('/api/map/places?bbox='+bbox.map(n=>n.toFixed(5)).join(',')+'&category='+osmCategory()+'&limit='+limit);
-   if(seq!==osmSeq||state.page!=='map')return;
+   const res=await userApi('/api/map/places?bbox='+bbox.map(n=>n.toFixed(5)).join(',')+'&category='+osmCategory()+'&limit='+limit+(state.mapProvince?'&province='+encodeURIComponent(state.mapProvince):''));
+   if(seq!==osmSeq||state.page!=='map'||!key.endsWith(osmScope()))return;
    state.osm={key,places:res.places||[],total:res.total||0,truncated:!!res.truncated};
    drawMap();
    const counter=$('#osm-counter');if(counter)counter.outerHTML=osmCounterHtml();
+   const list=$('#province-osm-results');if(list)list.innerHTML=provinceResultsHtml();
  }catch{/* not imported or offline: the map still shows curated places */}
 }
+function provinceResultsHtml(){
+ if(osmHidden()||!osmReady()||state.query.trim()||(state.category!=='all'&&catalogParams()))return '';
+ const points=state.osm.places.filter(p=>!MANAGED_OSM_IDS.has(p.id)).slice(0,10);
+ return points.length?`<h3>${state.lang==='th'?'หมุดในมุมมองนี้':'Pins in this view'}</h3>${points.map(p=>mapResult(p,'osm-pick')).join('')}`:'';
+}
 function osmPinsHtml(origin,w,h,z){
- if(osmHidden()||!state.osm.places.length)return '';
- // The server sends the most interesting places first; draw them last so they sit on top.
- return [...state.osm.places].reverse().map(p=>{
-   const xy=merc(p.lat,p.lon,z),px=xy.x-origin.x+w/2,py=xy.y-origin.y+h/2;
-   if(px<-20||px>w+20||py<-20||py>h+20)return '';
-   const c=OSM_COLORS[p.category]||'#5F6B62',sel=state.mapSelected===p.id;
-   // 26px tap target, 12px visible dot with a white ring
-   return `<button class="osm-pin" data-action="osm-pick" data-id="${html(p.id)}" title="${html(name(p))}" aria-label="${html(name(p))}" style="position:absolute;left:${px}px;top:${py}px;transform:translate(-50%,-50%);width:26px;height:26px;padding:0;border:0;border-radius:50%;cursor:pointer;pointer-events:auto;background:radial-gradient(circle,${c} 0 ${sel?7:5}px,#FFF ${sel?7:5}px ${sel?9.5:7}px,transparent ${sel?10:7.5}px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.35));"></button>`;
+ if(osmHidden()||!osmReady())return '';
+ const used=[];
+ const points=state.osm.places
+   .filter(p=>!MANAGED_OSM_IDS.has(p.id)&&(state.category==='all'||p.category===state.category))
+   .sort((a,b)=>Number(b.id===state.mapSelected)-Number(a.id===state.mapSelected));
+ return points.map(p=>{
+   const xy=merc(p.lat,p.lon,z);
+   const x=xy.x-origin.x+w/2,y=xy.y-origin.y+h/2;
+   if(x<-22||x>w+22||y<-22||y>h+28)return '';
+   if(used.some(point=>Math.abs(point.x-x)<35&&Math.abs(point.y-y)<38))return '';
+   used.push({x,y});
+   return directoryMarker(p,x,y,'osm-pick');
  }).join('');
 }
 function osmCounterHtml(){
- const th=state.lang==='th';
- if(state.mapCenter.z<OSM_MIN_ZOOM&&!state.localOnly&&state.category!=='sme'&&!state.nearbyActive)return `<span id="osm-counter" style="color:#5F6B62;font-size:11px;">· ${th?'ซูมเข้าเพื่อดูสถานที่ทั่วไทย':'zoom in for more places'}</span>`;
- if(osmHidden()||!state.osm.places.length)return '<span id="osm-counter"></span>';
- return `<span id="osm-counter" style="color:#5F6B62;font-size:11px;">+ ${state.osm.places.length.toLocaleString()}${state.osm.truncated?` / ${state.osm.total.toLocaleString()}`:''} OpenStreetMap</span>`;
+ if(osmHidden())return `<small id="osm-counter">${state.localOnly||state.nearbyActive||state.category==='sme'?'':state.lang==='th'?'ซูมเข้าเพื่อดูหมุด':'Zoom in to see pins'}</small>`;
+ const count=osmReady()?state.osm.total:0;
+ return `<small id="osm-counter">${count?new Intl.NumberFormat(state.lang).format(count)+(state.lang==='th'?' จุดในมุมมอง':' places in view'):''}</small>`;
 }
-function registerOsmPlace(p){
- if(getPlace(p.id))return getPlace(p.id);
- const place={id:p.id,source:'osm',kind:p.kind,en:p.en,th:p.th,locEn:p.locEn,locTh:p.locTh,category:p.category,region:p.region,lat:p.lat,lon:p.lon,
-   visit:'',priceFrom:null,currency:'THB',storyEn:'',storyTh:'',photo:'hero-forest.webp',gallery:[],isSme:false,smeType:'',smeBadge:'',featured:false,
+function osmPlaceModel(p){
+ return {id:p.id,source:'osm',kind:p.kind,en:p.en,th:p.th,locEn:p.locEn,locTh:p.locTh,category:p.category,region:p.region,province:p.province,lat:p.lat,lon:p.lon,
+   visit:'',priceFrom:null,currency:'THB',storyEn:'',storyTh:'',photo:p.photo||'',photoCredit:p.photoCredit,gallery:[],isSme:false,smeType:'',smeBadge:'',featured:false,
    // OSM is edited by the public: escape free text and keep only phone characters before Moo's templates print them.
-   openHours:html(p.openingHours||''),isOpen:null,phone:String(p.phone||'').replace(/[^0-9+()\-\s]/g,'').trim().slice(0,30),googlePlaceId:''};
+   openHours:html(p.openingHours||''),isOpen:null,phone:p.phone||'',website:p.website||'',googlePlaceId:''};
+}
+function rememberOsmPlace(place){
+ if(!place||place.source!=='osm')return place;
+ OSM_PICKED.delete(place.id);
  OSM_PICKED.set(place.id,place);
  // Remember picked places on this device; keep every place used in a list, plus the 100 most recent others.
  const used=new Set([...state.saved,...state.trip]);
@@ -3166,10 +3596,16 @@ function registerOsmPlace(p){
  try{localStorage.setItem(OSM_PICKED_KEY,JSON.stringify(keep))}catch{}
  return place;
 }
+function registerOsmPlace(p){return rememberOsmPlace(osmPlaceModel(p));}
 // This device's lists per account (or guest), so OSM places survive a reload and never leak between accounts.
 const osmListsKey=()=>'traval-osm-lists:'+(state.account?.id||'guest');
 function saveOsmLists(){try{localStorage.setItem(osmListsKey(),JSON.stringify({saved:state.saved,trip:state.trip}))}catch{}}
+const osmSyncedKey=()=>'traval-osm-synced:'+(state.account?.id||'guest');
+function osmSynced(){try{return localStorage.getItem(osmSyncedKey())==='1'}catch{return false}}
+function markOsmSynced(){try{localStorage.setItem(osmSyncedKey(),'1')}catch{}}
 function mergeOsmLists(serverList,kind){
+ serverList=(serverList||[]).filter(id=>!isDeviceOsmId(id)||getPlace(id));
+ if(osmSynced()||serverList.some(isDeviceOsmId))return serverList; // Tommy: the server keeps this account's OSM places — it wins
  let local=[];try{local=JSON.parse(localStorage.getItem(osmListsKey())||'{}')[kind]||[]}catch{}
  if(!local.some(isDeviceOsmId))return serverList;
  const onServer=new Set(serverList);
@@ -3244,25 +3680,32 @@ function drawMap(){
  const max=2**z;
 
  // Tiles
- tileLayer.innerHTML='';
+ const oldTiles=new Map([...tileLayer.children].map(tile=>[tile.dataset.tile,tile]));
  const fragment=document.createDocumentFragment();
  let count=0;
  for(let x=tx;x<=Math.ceil((origin.x+w/2)/256);x++){
    for(let y=ty;y<=Math.ceil((origin.y+h/2)/256);y++){
      if(y<0||y>=max||count++>48)continue;
-     const tile=document.createElement('img');
-     tile.alt='';tile.draggable=false;tile.loading='lazy';
+     const key=`${z}/${x}/${y}`;
+     let tile=oldTiles.get(key);
+     oldTiles.delete(key);
+     if(!tile){
+       tile=document.createElement('img');
+       tile.dataset.tile=key;
+       tile.alt='';tile.draggable=false;tile.decoding='async';
+       tile.onerror=()=>{tile.remove()};
+       tile.src=`https://tile.openstreetmap.org/${z}/${((x%max)+max)%max}/${y}.png`;
+       fragment.append(tile);
+     }
      tile.style.left=(x*256-origin.x+w/2)+'px';
      tile.style.top=(y*256-origin.y+h/2)+'px';
-     tile.onerror=()=>{tile.remove()};
-     tile.src=`https://tile.openstreetmap.org/${z}/${((x%max)+max)%max}/${y}.png`;
-     fragment.append(tile);
    }
  }
+ for(const tile of oldTiles.values())tile.remove();
  tileLayer.append(fragment);
 
  // Places and Marker Clustering
- const rawList=filteredPlaces();
+ const rawList=mapPlaces();
  const clustered = clusterMapPlaces(rawList, z);
 
  pinLayer.innerHTML = tripRouteSvg(origin,w,h,z) /* Tommy: trip route line under the pins */ + osmPinsHtml(origin,w,h,z) /* Tommy: OSM places */ + clustered.map(item=>{
@@ -3276,12 +3719,9 @@ function drawMap(){
      </button>`;
    }
 
-   const isSelected = state.mapSelected===item.id;
-   return `<button class="map-pin ${isSelected?'active':''} ${item.isSme?'pin-sme':''}" style="left:${px}px;top:${py}px;position:absolute;transform:translate(-50%,-100%);pointer-events:auto;background:${item.isSme?'var(--gold-pin,#E5A836)':'var(--brand-forest,#0D2C1C)'};border:2px solid var(--bg-surface,#FFF);border-radius:50% 50% 50% 0;rotate:-45deg;width:44px;height:44px;display:grid;place-items:center;color:${item.isSme?'var(--brand-forest,#0D2C1C)':'var(--bg-surface,#FFF)'};box-shadow:0 6px 16px rgba(0,0,0,0.25);" data-action="map-select" data-id="${item.id}" aria-label="${html(name(item))}">
-     <span style="rotate:45deg;font-size:13px;font-weight:${item.isSme?'800':'600'};">${item.isSme?'★':ico(item.category==='food'?'coffee':item.category==='stay'?'bed':'pin',16)}</span>
-   </button>`;
- }).join('') + (state.nearbyPoint?`
-   <div class="map-me-pin" style="left:${merc(state.nearbyPoint.lat,state.nearbyPoint.lon,z).x-origin.x+w/2}px;top:${merc(state.nearbyPoint.lat,state.nearbyPoint.lon,z).y-origin.y+h/2}px;" title="ตำแหน่งของคุณ (You Are Here)">
+   return directoryMarker(item,px,py,'map-select');
+ }).join('') + (state.devicePoint?`
+   <div class="map-me-pin" style="left:${merc(state.devicePoint.lat,state.devicePoint.lon,z).x-origin.x+w/2}px;top:${merc(state.devicePoint.lat,state.devicePoint.lon,z).y-origin.y+h/2}px;" title="ตำแหน่งของคุณ (You Are Here)">
      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;border-radius:50%;background:var(--blue-soft,rgba(37,99,235,0.25));border:1px solid var(--blue,#2563EB);animation:pulseAccuracy 2s infinite ease-out;pointer-events:none;"></div>
      <span style="position:relative;z-index:2;display:block;width:16px;height:16px;border-radius:50%;background:var(--blue,#2563EB);border:3px solid var(--bg-surface,#FFF);box-shadow:0 2px 8px rgba(0,0,0,0.4);"></span>
    </div>
@@ -3293,7 +3733,7 @@ let mapDragging=false, dragStartX=0, dragStartY=0, centerStart={lat:0,lon:0};
 function initMapDragEvents(){
   const startDrag = (clientX, clientY, target) => {
     const frame=target.closest('#map-frame-box');
-    if(!frame||target.closest('button'))return false;
+    if(!frame||target.closest('button,a,input,select'))return false;
     mapDragging=true;
     dragStartX=clientX;dragStartY=clientY;
     centerStart={...state.mapCenter};
@@ -3364,32 +3804,62 @@ if(window.TravalMapGestures){
  });
 }
 
-// Watch GPS live
-if('geolocation' in navigator){
- navigator.geolocation.watchPosition(pos=>{
-   state.nearbyPoint={lat:pos.coords.latitude,lon:pos.coords.longitude};
-   if(state.followMe){
-     state.mapCenter.lat=state.nearbyPoint.lat;
-     state.mapCenter.lon=state.nearbyPoint.lon;
-     if(state.page==='map') drawMap();
-   }
- },()=>{},{enableHighAccuracy:true,maximumAge:15000});
+let gpsWatch=null;
+let locationAttempt=0,nearbySeq=0;
+function locationAllowed(){return window.GoAroundPreferences.enabled('location')}
+function locationDisabledMessage(){
+ return state.lang==='th'?'ปิดการใช้ตำแหน่งในโปรไฟล์อยู่':'Location is turned off in your profile';
 }
+function stopGpsWatch(){
+ if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null}
+}
+function syncGpsWatch(){
+ if(state.page!=='map'||!locationAllowed())state.followMe=false;
+ if(!state.followMe||document.hidden||!navigator.geolocation){
+   stopGpsWatch();
+   return;
+ }
+ if(gpsWatch!==null)return;
+ const watch=navigator.geolocation.watchPosition(pos=>{
+   if(gpsWatch!==watch||state.page!=='map'||!state.followMe||!locationAllowed())return;
+   state.devicePoint={lat:pos.coords.latitude,lon:pos.coords.longitude};
+   state.accuracyM=pos.coords.accuracy;
+   state.geoStatus='allowed';
+   state.mapCenter.lat=state.devicePoint.lat;
+   state.mapCenter.lon=state.devicePoint.lon;
+   drawMap();
+ },()=>{
+   if(gpsWatch!==watch||!locationAllowed())return;
+   state.followMe=false;state.geoStatus='denied';state.devicePoint=null;
+   stopGpsWatch();
+   toast(t('locationDenied'));
+   render({keepScroll:true});
+ },{enableHighAccuracy:true,maximumAge:15000,timeout:12000});
+ gpsWatch=watch;
+}
+document.addEventListener('visibilitychange',syncGpsWatch);
+window.addEventListener('pagehide',stopGpsWatch);
+window.addEventListener('storage',event=>{
+ if(event.key===window.GoAroundPreferences.key('location')&&!locationAllowed()){
+   locationAttempt++;
+   state.devicePoint=null;state.followMe=false;state.geoStatus='idle';
+   if(state.nearbyPoint?.source==='device')clearNearbySearch();
+   else if(!state.nearbyPoint)state.nearbyBusy=false;
+ }
+ if(event.key===window.GoAroundPreferences.key('location')||event.key===window.GoAroundPreferences.key('safety')){
+   render({keepScroll:true});
+ }
+});
 
 async function dispatch(event){
  const target=event.target.closest('[data-action]');
- const localCheck=event.target.closest('#check-local-only');
- if(localCheck){
-   state.localOnly=localCheck.checked;
-   render({keepScroll:true});
-   return;
- }
  if(!target)return;
  const action=target.dataset.action,id=target.dataset.id;
  event.preventDefault();
 
  switch(action){
    case'navigate':navigate(target.dataset.page);break;
+   case'open-trip-library':window.location.assign('/trips');break;
    case'place':case'search-place':place(id);break;
    case'flip-item':{
      const cardEl = target.closest('.item');
@@ -3464,12 +3934,37 @@ async function dispatch(event){
    case'clear-search':state.query='';render({keepScroll:true});$('#home-query')?.focus();break;
    case'filter-toggle':state.filtersOpen=!state.filtersOpen;render({keepScroll:true});break;
    case'province-filter':state.region='all';state.query=state.query===target.dataset.province?'':target.dataset.province;render({keepScroll:true});break;
-   case'category':state.category=target.dataset.category;state.showAll=false;render({keepScroll:true});break;
-   case'set-radius':state.nearbyRadius=Number(target.dataset.radius);if(state.nearbyActive)fetchNearby();else render({keepScroll:true});break;
+   case'category':state.category=target.dataset.category;state.showAll=false;refreshNearbyFilters();break;
+   case'set-radius':state.nearbyRadius=Number(target.dataset.radius);refreshNearbyFilters();break;
    case'nearby-start':startNearby();break;
-   case'nearby-stop':stopGpsWatch();nearbySeq++;state.nearbyBusy=false;state.nearbyActive=false;state.nearbyList=[];state.nearbyPoint=null;render({keepScroll:true});break;
+   case'nearby-stop':
+     state.followMe=false;state.devicePoint=null;clearNearbySearch();render({keepScroll:true});break;
+   case'choose-map-province':
+     if(state.page!=='map')navigate('map');
+     $('#map-province')?.focus();
+     break;
    case'save':savePlace(id);break;
    case'trip-toggle':toggleTrip(id);break;
+   case'catalog-more':
+     if(!catalog.pending&&catalog.more){
+       catalog.pending=true;
+       renderCatalogPanel(catalog.key);
+       fetchCatalog(catalog.key,catalog.places.length);
+     }
+     break;
+   case'catalog-place':{
+     const point=catalog.places.find(p=>p.id===id);
+     if(!point)break;
+     registerOsmPlace(point);
+     if(state.page==='map'){
+       state.mapCenter={lat:point.lat,lon:point.lon,z:15};
+       state.mapSelected=id;
+       state.bottomSheetPlaceId=id;
+       state.bottomSheetState='half';
+       render({keepScroll:true});
+     }else place(id);
+     break;
+   }
    case'osm-pick':{ // Tommy: open an OpenStreetMap place in the normal bottom sheet
      const p=state.osm.places.find(x=>x.id===id);
      if(p){registerOsmPlace(p);state.mapSelected=id;state.bottomSheetPlaceId=id;state.bottomSheetState='half';render({keepScroll:true});}
@@ -3514,6 +4009,16 @@ async function dispatch(event){
      break;
    }
    case'open-safety':state.showSafetyModal=true;state.menuOpen=false;render({keepScroll:true});break;
+   case'report-location':{
+     if(!locationAllowed()){toast(locationDisabledMessage());break}
+     if(!navigator.geolocation){toast(t('locationDenied'));break}
+     navigator.geolocation.getCurrentPosition(pos=>{
+       if(!locationAllowed()||!target.isConnected)return;
+       $('#safety-lat').value=pos.coords.latitude;
+       $('#safety-lon').value=pos.coords.longitude;
+     },()=>toast(t('locationDenied')),{timeout:10000,maximumAge:15000});
+     break;
+   }
    case'close-safety':state.showSafetyModal=false;render({keepScroll:true});break;
    case'set-safety-tab':state.safetyTab=target.dataset.tab;render({keepScroll:true});break;
    case'open-onboarding':state.showOnboardingModal=true;state.menuOpen=false;render({keepScroll:true});break;
@@ -3573,7 +4078,7 @@ async function dispatch(event){
      navigate('map');
      break;
 
-   case'directions':externalDirections(id);break;
+   case'directions':openPlaceRoute(id);break;
    case'share-place':sharePlace(id);break;
    case'show-all':state.showAll=!state.showAll;render({keepScroll:true});break;
    case'map-select':
@@ -3589,28 +4094,28 @@ async function dispatch(event){
      break;
    }
    case'my-location':
-     if(state.nearbyPoint){
-       state.mapCenter={lat:state.nearbyPoint.lat,lon:state.nearbyPoint.lon,z:14};
-       drawMap();
+     if(!locationAllowed()){toast(locationDisabledMessage());break}
+     clearNearbySearch();
+     if(state.devicePoint){
+       clearMapProvince();state.region='all';
+       state.mapCenter={...state.devicePoint,z:14};
+       render({keepScroll:true});
      } else {
-       startNearby();
+       startNearby({search:false});
      }
      break;
    case'toggle-follow':
+     if(!locationAllowed()){toast(locationDisabledMessage());break}
      state.followMe=!state.followMe;
-     if(state.followMe && state.nearbyPoint){
-       state.mapCenter={lat:state.nearbyPoint.lat,lon:state.nearbyPoint.lon,z:14};
+     if(state.followMe){
+       clearNearbySearch();clearMapProvince();state.region='all';
+       if(state.devicePoint)state.mapCenter={...state.devicePoint,z:14};
      }
      render({keepScroll:true});
      break;
    case'search-area':
      state.mapPannedAway=false;
-     if(state.nearbyActive){
-       state.nearbyPoint={lat:state.mapCenter.lat,lon:state.mapCenter.lon};
-       fetchNearby();
-     } else {
-       render({keepScroll:true});
-     }
+     searchFrom(state.mapCenter,'selected');
      break;
    case'toggle-sheet':
      state.bottomSheetState=state.bottomSheetState==='peek'?'half':state.bottomSheetState==='half'?'full':'peek';
@@ -3637,29 +4142,19 @@ async function dispatch(event){
    case'auth-logout-all':signOutAll();break;
    case'explore-nearby-place':{
      const p=getPlace(id);
-     if(p&&p.lat&&p.lon){
-       state.nearbyPoint={lat:p.lat,lon:p.lon};
-       state.mapCenter={lat:p.lat,lon:p.lon,z:14};
-       state.nearbyActive=true;
-       fetchNearby();
+     if(p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)){
+       clearMapProvince();
+       state.region='all';state.mapCenter={lat:p.lat,lon:p.lon,z:14};
+       state.bottomSheetState='closed';state.bottomSheetPlaceId=null;
        navigate('map');
+       searchFrom(p,'selected');
        toast(state.lang==='th'?`สำรวจรอบ ๆ ${name(p)}`:`Exploring around ${name(p)}`);
      }
      break;
    }
-   case'set-manual-point':{
-     const mlat=Number(target.dataset.lat), mlon=Number(target.dataset.lon);
-     state.nearbyPoint={lat:mlat,lon:mlon};
-     state.mapCenter={lat:mlat,lon:mlon,z:13};
-     state.geoStatus='manual';
-     state.nearbyActive=true;
-     fetchNearby();
-     toast(state.lang==='th'?`กำหนดตำแหน่ง: ${target.dataset.name}`:`Location set: ${target.dataset.name}`);
-     break;
-   }
    case'quick-filter-local':
      state.localOnly=!state.localOnly;
-     render({keepScroll:true});
+     refreshNearbyFilters();
      break;
    case'quick-filter-rating':
      state.minRating=state.minRating===Number(target.dataset.rating)?0:Number(target.dataset.rating);
@@ -3700,7 +4195,10 @@ async function dispatch(event){
        const planStops=state.selectedIds.map(getPlace).filter(Boolean);
        localStorage.setItem('traval-selected-plan-stops',JSON.stringify(planStops));
      }catch{}
-     window.location.href=`/planner.html?places=${encodeURIComponent(state.selectedIds.join(','))}`;
+     const params=new URLSearchParams({places:state.selectedIds.join(',')});
+     const point=state.selectedIds.map(id=>getPlace(id)).find(p=>/^TH-\d{2}$/.test(p?.province||''));
+     if(point)params.set('province',point.province);
+     window.location.href='/planner.html?'+params;
      break;
    case'delete-selected-saved':
      if(state.selectedIds.length===0) return;
@@ -3730,7 +4228,7 @@ function onInput(event){
    const results=$('.search-results');
    if(results) results.innerHTML=filteredPlaces().slice(0,6).map(p=>`
      <button data-action="search-place" data-id="${p.id}">
-       <img src="${photo(p.photo)}" alt=""/>
+       ${placeMedia(p,'suggest-media')}
        <span><strong>${html(name(p))} ${p.isSme?'★':''}</strong><small>${html(loc(p))}</small></span>
        ${ico('arrow',18)}
      </button>
@@ -3753,7 +4251,17 @@ function onInput(event){
 }
 
 function onChange(event){
+ if(event.target.id==='discover-province'){
+   state.discoverProvince=event.target.value;
+   state.showAll=false;
+   render({keepScroll:true});
+   return;
+ }
+ if(event.target.id==='map-province'){applyMapProvince(event.target.value);return;}
  if(event.target.id==='map-region'){
+   clearMapProvince();
+   clearNearbySearch();
+   state.followMe=false;
    state.region=event.target.value;
    const mapRegions={all:{lat:13.736,lon:100.523,z:6},north:{lat:18.868,lon:99.35,z:10},central:{lat:13.75,lon:100.5,z:11},south:{lat:8.5,lon:98.6,z:9},northeast:{lat:16.4,lon:103.5,z:8},east:{lat:12.8,lon:101.5,z:9},west:{lat:14.2,lon:99.2,z:9}};
    state.mapCenter={...(mapRegions[state.region]||mapRegions.all)};
@@ -3761,11 +4269,11 @@ function onChange(event){
  }
  if(event.target.id==='check-local-only'){
    state.localOnly=event.target.checked;
-   render({keepScroll:true});
+   refreshNearbyFilters();
  }
  if(event.target.id==='near-price'){
    state.nearbyMaxPrice=event.target.value;
-   render({keepScroll:true});
+   refreshNearbyFilters();
  }
  if(event.target.id==='min-rating'){
    state.minRating=Number(event.target.value)||0;
@@ -3800,33 +4308,33 @@ document.addEventListener('submit', async event => {
   }
 
   if(form.id === 'safety-report-form'){
-    const category = $('#safety-cat-input')?.value || 'scam';
-    const title = $('#safety-title-input')?.value?.trim();
-    const description = $('#safety-desc-input')?.value?.trim();
-    const locationName = $('#safety-loc-input')?.value?.trim();
-    if(!title || !description || !locationName) return;
-    const newReport = {
-      id: 'safety-' + Date.now(),
-      category,
-      title,
-      description,
-      tip: description,
-      locationName,
-      status: 'pending'
-    };
-    state.safetyReports.unshift(newReport);
-    state.safetyTab = 'alerts';
-    userApi('/api/safety/reports', 'POST', {
-      category,
-      title,
-      description,
-      locationName,
-      lat: state.nearbyPoint?.lat ?? null,
-      lon: state.nearbyPoint?.lon ?? null
-    }).catch(() => {});
-    toast(t('reportSubmitted'));
-    render({keepScroll:true});
-    return;
+    const submit=form.querySelector('button[type=submit]');
+    if(submit.disabled)return;
+    if(!state.account){toast(state.lang==='th'?'เข้าสู่ระบบก่อนส่งรายงาน':'Sign in to send a report');return}
+    const payload={category:$('#safety-cat-input').value,title:$('#safety-title-input').value.trim(),
+      description:$('#safety-desc-input').value.trim(),locationName:$('#safety-loc-input').value.trim(),
+      lat:form.elements.lat.value,lon:form.elements.lon.value};
+    const evidence=form.elements.evidence.files[0];
+    submit.disabled=true;
+    try{
+      if(evidence){
+        if(evidence.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(evidence.type)){
+          throw new Error(state.lang==='th'?'ใช้รูป JPG, PNG หรือ WebP ขนาดไม่เกิน 5 MB':'Use a JPG, PNG or WebP under 5 MB');
+        }
+        const dataUrl=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result);
+          reader.onerror=()=>reject(new Error('Could not read photo'));
+          reader.readAsDataURL(evidence);
+        });
+        payload.photo=(await userApi('/api/safety/upload','POST',{dataUrl})).url;
+      }
+      await userApi('/api/safety/reports','POST',payload);
+      state.safetyTab='alerts';
+      toast(t('reportSubmitted'));
+      render({keepScroll:true});
+    }catch(error){toast(error.message)}
+    finally{if(submit.isConnected)submit.disabled=false}
   }
 
 });
@@ -3850,7 +4358,7 @@ function showHomeSuggest(){
     <div class="home-suggest-head">${q?(th?`ผลการค้นหา “${html(q)}”`:`Results for “${html(q)}”`):(th?'สถานที่แนะนำ':'Recommended places')}</div>
     ${items.length?items.map(p=>`
       <button type="button" class="home-suggest-item" role="option" data-action="search-place" data-id="${p.id}">
-        <img src="${photo(p.photo)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='assets/hero-forest.webp'"/>
+        ${placeMedia(p,'suggest-media')}
         <span class="home-suggest-text">
           <strong>${html(name(p))}</strong>
           <small>${html(loc(p))}${p.rating?` · ★ ${p.rating}`:''}${p.isSme?` · ${th?'ร้านชุมชน':'Local SME'}`:''}</small>
@@ -3866,7 +4374,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='home-search') return;
   hideHomeSuggest();
   $('#home-query')?.blur();
-  $('#gallery-section')?.scrollIntoView({behavior:'smooth',block:'start'});
+  const panel=$('#place-catalog');
+  (panel&&!panel.hidden?panel:$('#gallery-section'))?.scrollIntoView({behavior:'smooth',block:'start'});
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideHomeSuggest();});
 document.addEventListener('keydown',e=>{
@@ -3885,21 +4394,49 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('hashchange',()=>{
   const h=location.hash.slice(1);
   if(!h) navigate('welcome',false);
-  else if(h.startsWith('place=')) place(h.slice(6));
+  else if(h.startsWith('place=')) openSharedPlace(h.slice(6));
   else if(['welcome','discover','map','saved','trip','profile'].includes(h)) navigate(h,false);
 });
 
 // Initialize
-if(location.hash.startsWith('#place=')) state.detail=location.hash.slice(7);
+// Tommy (2026-11-06): a shared link /#place=<id> (share button, shop page "back"/"write a review") opened the welcome
+// screen, because only state.detail was set. Now it opens the place once the server places have loaded.
+async function openSharedPlace(id){
+ const originalHash=location.hash;
+ try{
+   if(!getPlace(id)&&isDeviceOsmId(id)){
+     const {place:point}=await userApi('/api/map/places/'+encodeURIComponent(id));
+     if(location.hash===originalHash)registerOsmPlace(point);
+   }
+   if(location.hash!==originalHash)return;
+   if(getPlace(id))place(id);
+   else toast(state.lang==='th'?'ไม่พบสถานที่นี้':'Place not available');
+ }catch{
+   if(location.hash===originalHash)toast(state.lang==='th'?'ไม่พบสถานที่นี้':'Place not available');
+ }
+}
+const startPlace=location.hash.startsWith('#place=')?location.hash.slice(7):'';
+if(startPlace) state.page='discover';
 else if(location.hash==='#profile') {
   window.location.replace(state.account?'/profile.html':'/login.html');
 }
 else if(['welcome','discover','map','saved','trip'].includes(location.hash.slice(1))) state.page=location.hash.slice(1);
+if(state.page==='map')state.query=(new URLSearchParams(location.search).get('q')||'').slice(0,80);
 
 applyTheme();
 render();
+GoAroundProvinces.load().then(provinces=>{
+ state.provinces=provinces;
+ if(state.page==='discover')render({keepScroll:true});
+ if(state.page==='map'){
+   const requested=new URLSearchParams(location.search).get('province');
+   if(provinces.some(p=>p.id===requested))applyMapProvince(requested,false);
+   else render({keepScroll:true});
+ }
+}).catch(()=>{});
+const placesReady=initRealData(); // Tommy: account lists wait for this (see loadAccountCollections)
+if(startPlace) placesReady.then(()=>{if(location.hash==='#place='+startPlace)openSharedPlace(startPlace)});
 refreshSession();
-initRealData();
 
 if (typeof window !== 'undefined' && window.matchMedia) {
   try {

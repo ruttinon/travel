@@ -24,9 +24,9 @@ if (!fs.existsSync(DB_FILE)) {
   process.exit(1);
 }
 
-const newPassword = process.argv[2] || 'Admin@12345678';
-if (newPassword.length < 8) {
-  console.error('[ERROR] Password must be at least 8 characters long.');
+const newPassword = process.argv[2] || crypto.randomBytes(18).toString('base64url');
+if (newPassword.length < 12 || newPassword.length > 128) {
+  console.error('[ERROR] Password must contain 12 to 128 characters.');
   process.exit(1);
 }
 
@@ -58,6 +58,9 @@ if (existing) {
 
 // Clear all active admin sessions so a fresh login is required
 db.prepare('DELETE FROM sessions').run();
+if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='admin_mfa'").get()){
+  db.prepare("DELETE FROM admin_mfa WHERE actor_id='1'").run();
+}
 db.close();
 
 console.log('');

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>จองกับร้าน · GoAround</title>
+  <link rel="stylesheet" href="/trip-guides.css">
+  <style>
+    .wrap section {margin-bottom:16px}
+    form, .booking-actions {display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+    form[hidden] {display:none}
+    form label {display:grid;gap:4px;max-width:100%}
+    input,select {max-width:100%;min-width:0;padding:8px;border:1px solid #c1cfc3;border-radius:8px;font:inherit}
+    .booking-item {border-top:1px solid #dce5db;padding:12px 0;overflow-wrap:anywhere}
+    section h2 {margin-top:0}
+    .booking-notices summary {font-weight:700;cursor:pointer}
+    .booking-notices [data-unread] {border-inline-start:3px solid #258364;padding-inline-start:10px}
+    .booking-notice-meta, .booking-hint {color:#485d52;font-size:.9rem}
+    .booking-badge {margin-inline-start:6px;padding:3px 8px;border-radius:999px;background:#dcf4e5;color:#135a3e;font-size:.85rem}
+    #booking-reason {width:min(440px,calc(100vw - 32px));border:1px solid #c1cfc3;border-radius:12px;padding:20px}
+    #booking-reason::backdrop {background:#10231980}
+    #booking-reason form {display:grid;gap:12px}
+    #booking-reason textarea {font:inherit;border:1px solid #aebdb2;border-radius:8px;padding:8px;resize:vertical}
+  </style>
+  <script defer src="/booking.js"></script>
+</head>
+<body>
+  <header class="mast"><a class="brand" href="/">GoAround</a><a href="/booking.html">การจองของฉัน</a></header>
+  <main class="wrap">
+    <h1 id="booking-title">การจองของฉัน</h1>
+    <p id="booking-status" role="status"></p>
+    <section class="card booking-notices" id="booking-notice-panel" hidden>
+      <details id="booking-notices">
+        <summary>แจ้งเตือนการจอง <span class="booking-badge" id="booking-unread" aria-live="polite" hidden></span></summary>
+        <div class="booking-actions">
+          <button class="btn" id="booking-mark-all" type="button" hidden>ทำเครื่องหมายว่าอ่านทั้งหมด</button>
+        </div>
+        <p id="booking-notices-status" role="status"></p>
+        <div id="booking-notice-list"></div>
+        <div id="booking-notice-pages" class="booking-actions"></div>
+      </details>
+    </section>
+    <section class="card" id="booking-branch" hidden>
+      <label>เลือกสาขา <select id="booking-branch-list"></select></label>
+      <p id="booking-role"></p>
+    </section>
+    <section class="card" id="booking-slots-card" hidden>
+      <h2 id="booking-slots-title">รอบที่เปิดรับจอง</h2>
+      <p id="booking-slot-hint"></p>
+      <form id="booking-add-slot" hidden>
+        <label>ชื่อรอบ <input name="title" required maxlength="100"></label>
+        <label>วันและเวลาไทย <input type="datetime-local" name="startsAt" required></label>
+        <label>จำนวนที่นั่ง <input type="number" name="capacity" required min="1" max="100"></label>
+        <button class="btn" type="submit">เปิดรอบ</button>
+      </form>
+      <div id="booking-slots"></div>
+    </section>
+    <section class="card" id="booking-staff-card" hidden>
+      <h2>ทีมประจำสาขา</h2>
+      <form id="booking-add-staff">
+        <label>อีเมลบัญชี GoAround <input name="email" type="email" required maxlength="254"></label>
+        <label>สิทธิ์
+          <select name="role">
+            <option value="staff">พนักงาน · พิจารณาคำขอ</option>
+            <option value="manager">ผู้จัดการ · พิจารณาคำขอและจัดรอบ</option>
+          </select>
+        </label>
+        <button class="btn" type="submit">เพิ่มหรือเปลี่ยนสิทธิ์</button>
+      </form>
+      <div id="booking-staff"></div>
+    </section>
+    <section class="card" id="booking-requests-card" hidden>
+      <h2>คำขอจอง</h2>
+      <div id="booking-requests"></div>
+      <div id="booking-pages" class="booking-actions"></div>
+    </section>
+  </main>
+  <dialog id="booking-reason" aria-labelledby="booking-reason-title" aria-describedby="booking-reason-hint">
+    <form method="dialog">
+      <h2 id="booking-reason-title">ระบุเหตุผลการยกเลิก</h2>
+      <p id="booking-reason-hint" class="booking-hint"></p>
+      <label>เหตุผลที่จะส่งให้นักท่องเที่ยว<textarea name="reason" maxlength="300" rows="3" required></textarea></label>
+      <div class="booking-actions">
+        <button class="btn" value="confirm">ยืนยันการยกเลิก</button>
+        <button class="btn" value="dismiss" formnovalidate>กลับ</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

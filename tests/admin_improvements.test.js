@@ -9,7 +9,7 @@ const { spawn } = require('node:child_process');
 function spawnServer(dir) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [path.join(__dirname, '..', 'server.js'), '0'], {
-      env: { ...process.env, UNFOLD_DATA_DIR: dir },
+      env: { ...process.env, UNFOLD_DATA_DIR: dir, TRAVAL_ENABLE_DEMO_AUTH: '1' },
       stdio: ['ignore', 'pipe', 'inherit']
     });
     let output = '';
@@ -64,6 +64,10 @@ test('Admin Improvements: Login Reset, Archive/Restore Workflow, and Duplicate D
       region: 'north',
       lat: 18.5888,
       lon: 98.4871,
+      province: 'TH-50',
+      checkedOn: '2026-12-05',
+      sourceUrl: 'https://example.com/place',
+      weeklyHours: {0: [], 3: [['08:30','12:00'],['13:00','16:30']]},
       status: 'draft'
     };
     res = await fetch(`${srv.url}/api/admin/places`, {
@@ -74,6 +78,26 @@ test('Admin Improvements: Login Reset, Archive/Restore Workflow, and Duplicate D
     assert.equal(res.status, 201);
     const placeJson = await res.json();
     const slug = placeJson.place.id;
+    assert.equal(placeJson.place.province,'TH-50');
+    assert.equal(placeJson.place.checkedOn,'2026-12-05');
+    assert.equal(placeJson.place.sourceUrl,'https://example.com/place');
+    assert.deepEqual(placeJson.place.storedHours,placePayload.weeklyHours);
+    const {province,checkedOn,sourceUrl,weeklyHours,...legacyPayload}=placePayload;
+    const update = body => fetch(`${srv.url}/api/admin/places/${slug}`,{
+      method:'PUT',headers:{'Content-Type':'application/json',Origin:srv.url,Cookie:cookie},
+      body:JSON.stringify(body)
+    });
+    res = await update({...legacyPayload,weeklyHours:{3:[['12:00','16:00'],['14:00','18:00']]}});
+    assert.equal(res.status,400,'overlapping hours rejected');
+    res = await update({...legacyPayload,baseUpdatedAt:placeJson.place.updatedAt,visit:'45 minutes'});
+    assert.equal(res.status,200);
+    const {place:edited}=await res.json();
+    assert.equal(edited.province,province);
+    assert.equal(edited.checkedOn,checkedOn);
+    assert.equal(edited.sourceUrl,sourceUrl);
+    assert.deepEqual(edited.storedHours,weeklyHours,'legacy editor preserves stored opening hours');
+    res = await update({...legacyPayload,baseUpdatedAt:placeJson.place.updatedAt,visit:'90 minutes'});
+    assert.equal(res.status,409,'stale edit does not overwrite a later edit');
 
     // 4. Test Duplicate Detection
     res = await fetch(`${srv.url}/api/admin/places/check-duplicates`, {
