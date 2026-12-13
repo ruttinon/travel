@@ -2,7 +2,7 @@
 
 ## ทดลองแต่ละบทบาทบน Windows
 
-ดับเบิ้ลคลิก `START-ROLE-PREVIEW-WINDOWS.cmd` ด้วย Node.js 22.14 ขึ้นไป ที่หน้า `/login.html` เลือก **แอดมิน**, **เจ้าของร้าน SME** หรือ **นักท่องเที่ยว** แล้วกด **เข้าใช้บัญชีทดลอง** หากต้องการดูชื่อบัญชีกับรหัสทดสอบ ให้เปิด `/preview.html` ระบบสร้างรหัสแยกกันเมื่อเปิดครั้งแรกและเก็บไว้ใน `preview-data` ของชุดนี้
+ดับเบิ้ลคลิก `START-GOAROUND-WINDOWS.bat` ด้วย Node.js 22.14 ขึ้นไป ไฟล์จะเตรียมแผนที่ในครั้งแรกและเปิด `http://localhost:58255/login.html` ที่หน้าเข้าสู่ระบบเลือก **แอดมิน**, **เจ้าของร้าน SME** หรือ **นักท่องเที่ยว** แล้วกด **เข้าใช้บัญชีทดลอง** หากต้องการดูชื่อบัญชีกับรหัสทดสอบ ให้เปิด `/preview.html` ระบบสร้างรหัสแยกกันเมื่อเปิดครั้งแรกและเก็บไว้ใน `preview-data` ของชุดนี้
 
 สำหรับการสมัครร้านใหม่ กด **สมัครร้านค้า SME** จากหน้าเข้าสู่ระบบ หรือเปิด `/business.html?join=1` โดยตรง สร้างบัญชี GoAround หรือเข้าสู่ระบบด้วยบัญชีเดิม แล้วส่งโปรไฟล์ธุรกิจและยืนยันอีเมลให้ทีมตรวจ หลังอนุมัติแล้วจึงลงทะเบียนพิกัดร้านหรืออ้างสิทธิ์ร้านที่มีอยู่
 
@@ -55,11 +55,13 @@
 - หากนำไปใช้กับสภาพแวดล้อมสาธารณะ ระบบปิดการขายโปรโมตเป็นค่าเริ่มต้น เปิดด้วย `UNFOLD_PAID_PROMOTIONS=1` เมื่อพร้อมรับชำระ
 - หน้าค้นหามีทางเปิดคำค้นเดิมใน Google Maps โดยตรง ฐานข้อมูลสถานที่ใช้ข้อมูลที่ทีมดูแลและ OpenStreetMap
 
-## ลอง Facebook Login บน localhost
+## ลอง Google และ Facebook บน localhost
 
-ตั้งแอป Meta เป็น Development แล้วลองด้วยบัญชีที่มีบทบาทในแอป หาก Meta ให้ระบุ URL กลับ ให้ใช้ URL ของชุดทดลอง เช่น `http://localhost:58255/api/auth/facebook/callback` ตรวจในหน้าตั้งค่า Meta ว่ายอมรับ URL นี้สำหรับแอปของคุณ
+ตั้งค่าในไฟล์ `.env.goaround.local` ข้างไฟล์ `.bat` แล้วเปิดชุดทดลองใหม่ Git จะข้ามไฟล์นี้
 
-ชุดทดลองเปิด Facebook Login เมื่อตั้ง `TRAVAL_FACEBOOK_APP_ID`, `TRAVAL_FACEBOOK_APP_SECRET` และ `TRAVAL_FACEBOOK_LOCAL_URL` ค่า URL เป็นต้นทาง `http://localhost:58255` ตั้ง `PORT=58255` ก่อนเปิดชุด Windows และเปิดหน้าเข้าสู่ระบบด้วยชื่อ `localhost` ค่านี้ใช้เฉพาะโหมดทดลองบนเครื่อง สำหรับเว็บจริงให้ใช้ URL HTTPS ตามคู่มือเบต้า
+- **Google** ตั้ง `TRAVAL_GOOGLE_CLIENT_ID` จาก OAuth Client แบบ Web application เพิ่ม `http://localhost` และ `http://localhost:58255` ใน Authorized JavaScript origins ของ Client นั้น
+- **Facebook** ตั้ง `TRAVAL_FACEBOOK_APP_ID` และ `TRAVAL_FACEBOOK_APP_SECRET` แล้วทดสอบด้วยบัญชีที่มีบทบาทในแอป Meta เมื่ออยู่ใน Development mode URL กลับของชุดทดลองคือ `http://localhost:58255/api/auth/facebook/callback`
+- ตั้ง `UNFOLD_DATA_DIR` เพื่อใช้ข้อมูลเดิม หรือ `GOAROUND_AUTH_ENV_FILE` เพื่อโหลดค่าล็อกอินจากไฟล์บนเครื่องที่มีอยู่แล้ว หากเปลี่ยน `PORT` ให้ตั้ง Google origin และ Facebook callback ให้ตรงพอร์ตใหม่ หากกำหนด `TRAVAL_FACEBOOK_LOCAL_URL` ไว้ด้วย ให้ตั้งเป็น `http://localhost:<port>`
 
 ## ตั้งทีมสำหรับเว็บจริง
 

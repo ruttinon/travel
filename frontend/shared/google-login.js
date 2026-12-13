@@ -36,16 +36,21 @@
   if (Object.hasOwn(facebookMessages,facebookResult)) notice(facebookMessages[facebookResult]);
 
   facebookButton?.addEventListener('click',() => {
-    if (!config?.facebookEnabled) {
+    const localOrigin = config?.localSignIn?.facebookEnabled ? config.localSignIn.origin : '';
+    if (!config?.facebookEnabled && !localOrigin) {
       notice('Facebook ยังไม่ได้เปิดใช้งานในชุดนี้ คุณเข้าสู่ระบบด้วยอีเมลได้');
       return;
     }
     const flow = new URLSearchParams({source,next:window.travalNext()});
     if (facebookResult==='email') flow.set('retry','email');
-    location.assign('/api/auth/facebook/start?'+flow);
+    location.assign(localOrigin+'/api/auth/facebook/start?'+flow);
   });
 
   googleButton?.addEventListener('click',() => {
+    if (config?.googleClientId && config.localSignIn) {
+      location.assign(config.localSignIn.origin+'/'+source+'.html'+location.search);
+      return;
+    }
     const message = config?.googleClientId ?
       'เชื่อมต่อ Google ไม่สำเร็จ กรุณารีเฟรชแล้วลองใหม่' :
       'Google ยังไม่ได้เปิดใช้งานในชุดนี้ คุณเข้าสู่ระบบด้วยอีเมลได้';
@@ -88,7 +93,7 @@
         element.hidden = !config.demoLogins;
         element.style.display = config.demoLogins ? 'flex' : 'none';
       });
-      if (!googleButton || !config.googleClientId) return;
+      if (!googleButton || !config.googleClientId || config.localSignIn) return;
       await loadGoogle();
       slot = document.createElement('div');
       slot.className = 'google-signin-slot';

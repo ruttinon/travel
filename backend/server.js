@@ -36,6 +36,14 @@ function allowsFacebookAuth(req){
     (canViewPreview(req)&&req.headers.host?.toLowerCase()===facebookAuth.localHost));
 }
 
+function localSignIn(req){
+  const port=server.address()?.port;
+  const host=`localhost:${port}`;
+  if (!canViewPreview(req)||!port||req.headers.host!==`127.0.0.1:${port}`) return undefined;
+  const facebookEnabled=facebookAuth.enabled&&facebookAuth.localHost===host;
+  if (googleAuth.clientId()||facebookEnabled) return {origin:`http://${host}`,facebookEnabled};
+}
+
 function allowsDemoAuth(req){
   return !deployment.publicMode && process.env.TRAVAL_ENABLE_DEMO_AUTH==='1' && googleAuth.isLocalRequest(req);
 }
@@ -1813,7 +1821,8 @@ async function api(req,res,u){
   if(publicReview&&method==='GET'){publishedPlace(publicReview[1]);const list=pickReviews.all(publicReview[1]).map(r=>reviewPublic(r));return reply(res,200,{reviews:list,count:list.length});}
   if(route==='/api/auth/config'&&method==='GET')return reply(res,200,{
     emailDelivery:accountMailConfig().mode,previewRoles:canViewPreview(req),
-    googleClientId:googleAuth.clientId(),facebookEnabled:allowsFacebookAuth(req),demoLogins:allowsDemoAuth(req)
+    googleClientId:googleAuth.clientId(),facebookEnabled:allowsFacebookAuth(req),demoLogins:allowsDemoAuth(req),
+    localSignIn:localSignIn(req)
   });
   if(route==='/api/auth/me'&&method==='GET')return reply(res,200,{user:userPublic(userSession(req))});
   if(route==='/api/auth/register'&&method==='POST'){
@@ -3029,7 +3038,7 @@ function listen(port,remaining=12){
      console.log('');console.log('[FIRST TIME SETUP] Enter this code in the Admin setup page:');console.log(`  ${SETUP_TOKEN}`);
    }
    const localFacebook=facebookAuth.enabled&&Boolean(facebookAuth.localHost);
-   const openHost=googleAuth.clientId()||localFacebook?'localhost':'127.0.0.1';
+   const openHost=previewEnabled||googleAuth.clientId()||localFacebook?'localhost':'127.0.0.1';
    if(googleAuth.clientId())console.log(`[GOOGLE] Sign in with Google is ON — use http://localhost:${server.address().port}/`);
    if(localFacebook){
      const activeHost='localhost:'+server.address().port;

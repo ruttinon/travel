@@ -106,12 +106,17 @@ test('server: Google login needs a real token; the typed email is ignored', asyn
   const certs = http.createServer((req, res) => { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=600' }); res.end(JSON.stringify({ keys: [jwk(googleKey, 'k1')] })); });
   await new Promise(r => certs.listen(0, '127.0.0.1', r));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'traval-google-'));
-  const srv = await startServer({ UNFOLD_DATA_DIR: dir, TRAVAL_GOOGLE_CLIENT_ID: CLIENT, TRAVAL_GOOGLE_CERTS_URL: `http://127.0.0.1:${certs.address().port}/certs` });
+  const srv = await startServer({ UNFOLD_DATA_DIR: dir, UNFOLD_PREVIEW_ROLES: '1', PORT: '0', UNFOLD_NO_BROWSER: '1', TRAVAL_GOOGLE_CLIENT_ID: CLIENT, TRAVAL_GOOGLE_CERTS_URL: `http://127.0.0.1:${certs.address().port}/certs` });
   t.after(async () => { srv.child.kill(); certs.close(); if (srv.child.exitCode === null) await new Promise(r => srv.child.once('exit', r)); try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch {} });
   const post = body => fetch(`${srv.url}/api/auth/social`, { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: srv.url }, body: JSON.stringify(body) });
 
   assert.deepEqual(await (await fetch(`${srv.url}/api/auth/google/config`)).json(), { clientId: CLIENT, demo: false, demoLogins: false });
   assert.equal((await (await fetch(`${srv.url}/api/auth/google/config`, { headers: { 'x-forwarded-for': '203.0.113.9' } })).json()).demoLogins, false, 'behind a proxy (real site): no demo buttons');
+  const config = srv.url+'/api/auth/config';
+  assert.deepEqual((await (await fetch(config)).json()).localSignIn, {
+    origin: `http://localhost:${new URL(srv.url).port}`, facebookEnabled: false
+  });
+  assert.equal((await (await fetch(config, { headers: { 'x-forwarded-for': '203.0.113.9' } })).json()).localSignIn, undefined);
 
   let res = await post({ provider: 'google', email: 'victim@gmail.com', name: 'Attacker' });
   assert.equal(res.status, 401, 'old fake login is refused');
