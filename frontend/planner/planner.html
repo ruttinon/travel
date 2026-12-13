@@ -1,29 +1,43 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="th" data-goaround-theme data-auth-session-managed>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GoAround · Trip Planner & Smart Route Optimizer</title>
+  <script src="/travel-preferences.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
   <style>
     :root {
-      --forest: #172B23;
-      --forest-light: #244437;
-      --lime: #8DE026;
-      --lime-light: #DCF1D7;
+      --forest: #143B2A;
+      --forest-light: #1E4E38;
+      --lime: #DCEBC0;
+      --lime-light: #E5F4DE;
       --sme-gold: #E5A836;
       --sme-gold-light: #FEF8EC;
-      --cream: #F8F7F3;
+      --cream: #F7F6F0;
       --paper: #FFFFFF;
-      --ink: #131B17;
-      --muted: #627267;
-      --line: #E5E9E2;
+      --ink: #143B2A;
+      --muted: #738074;
+      --line: #E4E8DF;
       --blue: #2563EB;
       --blue-light: #EFF6FF;
-      --font: 'Inter', 'Prompt', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      --font: 'Prompt', 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html[data-theme="dark"] {
+      --forest: #238636;
+      --forest-light: #2EA043;
+      --lime: #8DE026;
+      --lime-light: rgba(141,224,38,0.14);
+      --sme-gold-light: #30271A;
+      --cream: #0D1117;
+      --paper: #161B22;
+      --ink: #F0F6FC;
+      --muted: #8B949E;
+      --line: #30363D;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -76,12 +90,6 @@
     .nav-link:hover, .nav-link.active {
       color: var(--forest);
       font-weight: 700;
-    }
-    .user-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
     }
     .user-avatar {
       width: 38px;
@@ -653,42 +661,61 @@
 </head>
 <body>
 
-  <!-- Top Navigation Header -->
-  <header class="site-header">
-    <a href="/" class="brand" aria-label="GoAround — กลับหน้าแรก / home">
-      <span class="brand-mark">GoAround<span>.</span></span>
-      <span style="font-size:11px; font-weight:800; letter-spacing:0.1em; color:#7A8F82; text-transform:uppercase;">Trip Planner</span>
+  <!-- Top Navigation Header (Unified GoAround v2.6 Editorial Theme) -->
+  <header class="site-header v26-planner-header">
+    <a href="/" class="v26-brand" aria-label="GoAround">
+      <span class="v26-brand-stack">
+        <span class="v26-brand-serif">GoAround<i class="v26-olive-dot">.</i></span>
+        <small class="v26-brand-sub">TRAVEL &amp; LOCAL DISCOVERY</small>
+      </span>
     </a>
 
-    <nav class="nav-links">
-      <a href="/" class="nav-link">← Explore</a>
-      <a href="/#map" class="nav-link">Map</a>
-      <a href="/trips" class="nav-link">คลังทริป</a>
-      <a href="/planner.html" class="nav-link active" aria-current="page">Trip planner</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="/#discover" class="nav-link">สำรวจ</a>
+      <a href="/#map" class="nav-link">แผนที่</a>
+      <a href="/#saved" class="nav-link">บันทึก</a>
+      <a href="/trips" class="nav-link">ทริปของฉัน</a>
+      <a href="/planner.html" class="nav-link active" aria-current="page">วางแผนทริป</a>
+      <a href="/profile.html" class="nav-link">โปรไฟล์</a>
     </nav>
 
-    <!-- Tommy (UX pass): guests saw "Nine (UX/UI)" here. Now "Sign in" until checkAuthSession() finds the account. -->
-    <a href="/login.html" class="user-pill">
-      <span style="font-size: 13px; font-weight: 700; color: var(--forest);">เข้าสู่ระบบ / Sign in</span>
-    </a>
+    <div class="v26-head-actions">
+      <button type="button" class="v26-lang-btn" data-lang-toggle aria-label="Switch language">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <span class="lang-text">EN</span>
+      </button>
+      <div class="v26-theme-pill" role="group" aria-label="สลับธีม">
+        <button type="button" class="v26-theme-btn" data-set-theme="light">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span data-i18n-th="สว่าง" data-i18n-en="Light">สว่าง</span>
+        </button>
+        <button type="button" class="v26-theme-btn" data-set-theme="dark">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span data-i18n-th="มืด" data-i18n-en="Dark">มืด</span>
+        </button>
+      </div>
+      <a href="/?open=ai#discover" class="v26-header-icon" title="ที่ปรึกษา AI" aria-label="ที่ปรึกษา AI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg></a>
+      <a href="/?open=safety#discover" class="v26-header-icon safety-icon-btn" title="เตือนภัยนักท่องเที่ยว" aria-label="เตือนภัยนักท่องเที่ยว"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4m0 4h.01"/></svg></a>
+      <a href="/?open=search#discover" class="v26-header-icon" title="ค้นหา" aria-label="ค้นหา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
+      <a href="/?open=menu#discover" class="v26-header-icon menu-trigger" title="เมนู" aria-label="เมนู"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
+    </div>
   </header>
 
   <!-- Main Planner Area -->
   <main class="planner-shell">
     
-    <!-- Top Header -->
+    <!-- Top Header (Hallmark Editorial) -->
     <div class="planner-tophead">
       <div>
-        <span class="overline">ITINERARY / SMART ENGINE</span>
-        <h1>My journeys<span>.</span></h1>
-        <p>จัดทริปท่องเที่ยว ค้นพบร้านค้าชุมชนระหว่างทาง และคำนวณงบประมาณอัตโนมัติ</p>
+        <h1 data-i18n-th="วางแผนทริป" data-i18n-en="Trip planner">วางแผนทริป</h1>
+        <p data-i18n-th="จัดทริปท่องเที่ยว ค้นพบร้านค้าชุมชนระหว่างทาง และคำนวณงบประมาณอัตโนมัติ" data-i18n-en="Plan your route, discover local community shops along the way, and estimate travel costs.">จัดทริปท่องเที่ยว ค้นพบร้านค้าชุมชนระหว่างทาง และคำนวณงบประมาณอัตโนมัติ</p>
       </div>
 
       <!-- Mode Switcher -->
       <div>
         <div class="mode-switch">
-          <button class="mode-btn active" id="btnManualMode" onclick="setMode('manual')">Manual Mode (จัดเอง)</button>
-          <button class="mode-btn" id="btnAutoMode" onclick="setMode('auto')">Auto Mode (AI Generator) ✨</button>
+          <button class="mode-btn active" id="btnManualMode" onclick="setMode('manual')" data-i18n-th="จัดเอง (Manual)" data-i18n-en="Manual Mode">จัดเอง (Manual)</button>
+          <button class="mode-btn" id="btnAutoMode" onclick="setMode('auto')" data-i18n-th="จัดทริปอัตโนมัติ (AI)" data-i18n-en="Auto Mode (AI)">จัดทริปอัตโนมัติ (AI)</button>
         </div>
         <!-- Tommy (UX pass): say what the two modes mean -->
         <p class="mode-hint">จัดเอง = เลือกสถานที่เองจากรายการ · อัตโนมัติ = ระบบเลือกให้จากจังหวัด จำนวนวัน และงบ</p>
@@ -701,7 +728,7 @@
       <!-- Left Column: Controls & Places Picker -->
       <aside class="sidebar-panel">
         
-        <div class="panel-heading" id="panelHeading">⚙️ กำหนดค่าการเดินทาง</div>
+        <div class="panel-heading" id="panelHeading">กำหนดค่าการเดินทาง</div>
 
         <!-- Trip Settings Form -->
         <div class="form-group">
@@ -744,9 +771,9 @@
             <div class="field-wrap">
               <label for="transportSelect">การเดินทาง (Mode)</label>
               <select id="transportSelect">
-                <option value="driving" selected>🚗 รถยนต์ส่วนตัว</option>
-                <option value="transit">🚌 รถสาธารณะ</option>
-                <option value="walking">🚶 เดินเท้า</option>
+                <option value="driving" selected>รถยนต์ส่วนตัว</option>
+                <option value="transit">รถสาธารณะ</option>
+                <option value="walking">เดินเท้า</option>
               </select>
             </div>
           </div>
@@ -790,8 +817,9 @@
             <small id="budgetHelp" class="mode-hint">ใส่งบรวมของทุกคนในทริป หรือเว้นว่างเพื่อดูเฉพาะค่าใช้จ่ายประมาณการ</small>
           </div>
 
-          <button type="button" class="btn-submit" id="btnGenerateAi" onclick="generateAiPlan()" style="background:linear-gradient(135deg, #172B23, #234436);color:#fff;border-radius:12px;padding:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;margin-top:6px;">
-            <span>✨ คำนวณเส้นทางด้วย AI (Generate AI Trip)</span>
+          <button type="button" class="btn-submit" id="btnGenerateAi" onclick="generateAiPlan()" style="background:#143B2A;color:#fff;border-radius:12px;padding:12px;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;margin-top:6px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3Z"/></svg>
+            <span>คำนวณเส้นทางด้วย AI (Generate AI Trip)</span>
           </button>
         </div>
 
@@ -877,14 +905,13 @@
         
         <!-- Tommy (UX pass): the plan below is an example until the user makes their own — say so -->
         <div class="sample-note" id="samplePlanNote" role="note">
-          <strong>นี่คือแผนตัวอย่าง</strong> — ตั้งค่าทางซ้าย (มือถือ: ด้านบน) แล้วกด <b>"✨ คำนวณเส้นทางด้วย AI"</b> เพื่อทำแผนของคุณเอง
+          <strong>นี่คือแผนตัวอย่าง</strong> — ตั้งค่าทางซ้าย (มือถือ: ด้านบน) แล้วกด <b>"คำนวณเส้นทางด้วย AI"</b> เพื่อทำแผนของคุณเอง
           <small>This is an example plan. Set your trip and press "Generate AI Trip".</small>
         </div>
 
         <!-- Hero Trip Summary Card -->
         <div class="trip-summary-card">
           <div class="summary-left">
-            <small>THE JOURNEY STARTS HERE</small>
             <h2 id="summaryTripTitle">ทริปแอ่วเหนือ สัมผัสวิถีแม่กำปอง</h2>
             <p id="summaryTripSub">2 วัน 1 คืน · 4 สถานที่ · เส้นทางต่อเนื่องไม่มีวนรถกลับ</p>
           </div>
@@ -1134,20 +1161,8 @@
       try {
         const res = await fetch('/api/auth/me');
         const json = await res.json();
-        if (json.user) {
-          currentUser = json.user;
-          const userPill = document.querySelector('.user-pill');
-          if (userPill) {
-            userPill.innerHTML = `
-              <div class="user-avatar">${(currentUser.name || 'U').charAt(0).toUpperCase()}</div>
-              <div style="display:flex;flex-direction:column;">
-                <span style="font-size:12px;font-weight:700;color:var(--forest);">${esc(currentUser.name)}</span>
-                <small style="font-size:10px;color:var(--muted);">${currentUser.provider ? currentUser.provider.toUpperCase() : 'MEMBER'}</small>
-              </div>
-            `;
-            userPill.href = '/profile.html';
-          }
-        }
+        currentUser = json.user || null;
+        GoAroundLang.setSession(currentUser);
       } catch (e) {
         console.warn('Session check:', e.message);
       }
@@ -2150,5 +2165,75 @@
 
   </script>
 
+  <style>
+    /* Unified GoAround v2.6 Editorial Header & Dark Mode for Planner */
+    .site-header.v26-planner-header{position:sticky!important;top:0!important;z-index:50!important;width:100%!important;max-width:100%!important;height:82px!important;padding:0 clamp(20px,4.4vw,68px)!important;background:rgba(251,251,246,.94)!important;backdrop-filter:blur(12px);border-bottom:1px solid #E6E8E2!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:20px!important;box-sizing:border-box!important}
+    .v26-header-icon{width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:#F4F5F1;color:#143B2A;border-radius:50%;display:inline-grid;place-items:center;text-decoration:none;transition:background-color .15s ease}
+    .v26-header-icon:hover{background:#E5EEE4}
+    .v26-header-icon.safety-icon-btn{background:#E9F2EA}
+    html[data-theme="dark"] .v26-header-icon{background:#212830;color:#F0F6FC}
+    html[data-theme="dark"] .v26-header-icon:hover{background:#2D3640}
+    @media(max-width:768px){.v26-header-icon{width:34px;height:34px;min-width:34px;min-height:34px;background:transparent}.v26-header-icon.menu-trigger{display:none}}
+    .v26-brand{display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0;margin-right:auto}
+    .v26-brand-stack{display:flex;flex-direction:column;line-height:1}
+    .v26-brand-serif{font-family:'Playfair Display',Georgia,serif;font-size:33px;font-weight:700;letter-spacing:-.065em;color:#143B2A;line-height:1}
+    .v26-olive-dot{color:#98BB70;font-style:normal}
+    .v26-brand-sub{font-family:'DM Sans','Inter',sans-serif;font-size:8.5px;letter-spacing:.2em;color:#78887C;font-weight:700;margin-top:3px;text-transform:uppercase}
+    .v26-planner-header .nav-links{display:flex;align-items:center;gap:clamp(12px,1.8vw,24px)}
+    .v26-planner-header .nav-link{color:#596458;font-size:14px;font-weight:600;padding:11px 0;position:relative;white-space:nowrap;text-decoration:none}
+    .v26-planner-header .nav-link:hover,.v26-planner-header .nav-link.active{color:#143B2A}
+    .v26-planner-header .nav-link.active::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:#143B2A}
+    .v26-head-actions{display:flex;align-items:center;gap:11px;margin-left:clamp(8px,1.4vw,20px);flex-shrink:0}
+    .v26-lang-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:0;color:#233527;font-weight:700;font-size:12px;padding:8px 11px;border-radius:99px;cursor:pointer;font-family:inherit}
+    .v26-lang-btn:hover{background:#EDF1EA}
+    .v26-theme-pill{display:inline-flex;align-items:center;padding:3px;border-radius:9999px;background:#F1F5F9;border:1.5px solid #E2E8F0;gap:2px}
+    .v26-theme-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#64748B;font-size:12px;font-weight:700;min-height:34px;padding:0 12px;border-radius:9999px;cursor:pointer;font-family:inherit;transition:all .2s cubic-bezier(.16,1,.3,1)}
+    .v26-theme-btn.active{background:#FFFFFF;color:#0D2C1C;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+    html[data-theme="dark"] body{background:#0D1117!important;color:#F0F6FC!important}
+    html[data-theme="dark"] .site-header.v26-planner-header{background:rgba(22,27,34,.95)!important;border-bottom-color:#30363D!important}
+    html[data-theme="dark"] .v26-brand-serif{color:#F0F6FC}
+    html[data-theme="dark"] .v26-brand-sub{color:#8B949E}
+    html[data-theme="dark"] .v26-planner-header .nav-link{color:#B4C2D0}
+    html[data-theme="dark"] .v26-planner-header .nav-link:hover,html[data-theme="dark"] .v26-planner-header .nav-link.active{color:#8DE026}
+    html[data-theme="dark"] .v26-planner-header .nav-link.active::after{background:#8DE026}
+    html[data-theme="dark"] .v26-lang-btn{color:#F0F6FC}
+    html[data-theme="dark"] .v26-lang-btn:hover{background:#21262D}
+    html[data-theme="dark"] .v26-theme-pill{background:#161B22;border-color:#30363D}
+    html[data-theme="dark"] .v26-theme-btn{color:#8B949E}
+    html[data-theme="dark"] .v26-theme-btn.active{background:#21262D;color:#8DE026;box-shadow:0 2px 10px rgba(0,0,0,.4)}
+    html[data-theme="dark"] :is(.sidebar-panel,.day-section,.stop-card,.budget-module,.budget-card){
+      background:var(--paper);
+      border-color:var(--line);
+      color:var(--ink);
+    }
+    html[data-theme="dark"] :is(.planner-tophead h1,.panel-heading,.field-wrap label,.day-title,.stop-body h4,.budget-card strong){
+      color:var(--ink);
+    }
+    html[data-theme="dark"] :is(.day-header,.budget-footer) { border-color:var(--line); }
+    html[data-theme="dark"] :is(.mode-switch,.stop-marker) { background:#21262D; }
+    html[data-theme="dark"] :is(.mode-btn,.stop-marker) { color:#B4C2D0; }
+    html[data-theme="dark"] .mode-btn.active { background:#303B47;color:#E9F5EC; }
+    html[data-theme="dark"] .sme-stopover-box :is(strong,small) { color:#F6D794; }
+    html[data-theme="dark"] :is(.mode-hint,#savedPlansList,.day-meta) a { color:#BFE691!important; }
+    html[data-theme="dark"] select,html[data-theme="dark"] input,html[data-theme="dark"] textarea{background:#21262D!important;border-color:#30363D!important;color:#F0F6FC!important}
+    .mobile-bottom-nav{display:none}
+    @media(max-width:768px){
+      .site-header.v26-planner-header{height:72px!important;padding:0 16px!important}
+      .v26-planner-header .nav-links{display:none!important}
+      .v26-brand-serif{font-size:26px}
+      body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+      .mobile-bottom-nav{position:fixed;display:flex;align-items:center;justify-content:space-around;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 16px));height:68px;border-radius:9999px;background:#062414;box-shadow:0 12px 36px rgba(6,36,20,.38);z-index:99;padding:5px 6px;gap:1px}
+      .mobile-bottom-nav a{flex:1 1 0;min-width:0;height:52px;border-radius:26px;text-decoration:none;color:#A3B8AA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+      .mobile-bottom-nav a.selected{background:#8DE026;color:#062414;font-weight:750}
+    }
+  </style>
+    <nav class="mobile-bottom-nav" aria-label="เมนูหลักมือถือ">
+    <a href="/#discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>สำรวจ</span></a>
+    <a href="/#map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2V5ZM9 3v15m6-12v15"/></svg><span>แผนที่</span></a>
+    <a href="/#saved"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.3 5.3 0 0 0-7.5 0L12 5.9l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.9a5.3 5.3 0 0 0 0-7.5Z"/></svg><span>บันทึก</span></a>
+    <a href="/trips"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6 4L21 3 3 9l7 4Z"/></svg><span>ทริปของฉัน</span></a>
+    <a href="/planner.html" class="selected" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-12h5m-5 4h5"/></svg><span>วางแผน</span></a>
+    <a href="/profile.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>โปรไฟล์</span></a>
+  </nav>
 </body>
 </html>

@@ -87,7 +87,7 @@
 .route-map-number {flex:none;min-width:25px;text-align:center;border-radius:999px;background:#e2eee7;font-size:.85rem;font-weight:700}
 .route-map-button:focus-visible,.route-map-stop:focus-visible,.route-map-actions select:focus-visible {outline:2px solid #2363d0;outline-offset:1px}
 @media (max-width:650px) {
-  .goaround-route-overlay {width:100%;height:100%;max-height:100dvh;border-radius:0}
+  .goaround-route-overlay {width:100dvw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
   .route-map-header {padding-top:max(8px,env(safe-area-inset-top))}
   .route-map-layout {display:block}
   .route-map-canvas {height:clamp(215px,52dvh,520px)}

@@ -1,369 +1,1079 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="th" data-goaround-theme data-auth-session-managed>
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GoAround · My Profile</title>
+    <title>GoAround · โปรไฟล์ของฉัน</title>
+  <script src="/travel-preferences.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="register-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/site-ux.css">
     <style>
-        /* Profile Specific UI */
-        .profile-layout {
-            display: grid;
-            grid-template-columns: 460px 1fr;
-            gap: 40px;
-            width: 100%;
-            height: 730px;
+        :root {
+            --paper: #F7F6F0;
+            --surface: #FFFFFF;
+            --surface-soft: #F3F4EE;
+            --ink: #143B2A;
+            --ink-body: #25362C;
+            --ink-muted: #59685E;
+            --line: #E2E6DE;
+            --line-soft: #EDF0E9;
+            --accent: #143B2A;
+            --accent-ink: #FFFFFF;
+            --olive: #98BB70;
+            --lime: #8DE026;
+            --danger: #B42318;
+            --danger-bg: #FEF3F2;
+            --danger-line: #FECDCA;
+            --sme-bg: #143B2A;
+            --sme-ink: #F7F6F0;
+            --sme-muted: #C2D4C8;
+            --shadow-card: 0 2px 12px rgba(20, 59, 42, 0.04);
+            --shadow-modal: 0 24px 60px rgba(15, 36, 26, 0.24);
         }
 
-        .profile-card {
-            background: #FFFFFF;
-            border: 1px solid #DCE2DC;
-            border-radius: 20px;
-            padding: 32px;
+        html[data-theme="dark"] {
+            --paper: #0D1117;
+            --surface: #161B22;
+            --surface-soft: #1E252E;
+            --ink: #F0F6FC;
+            --ink-body: #DCE4EC;
+            --ink-muted: #8B949E;
+            --line: #30363D;
+            --line-soft: #242B33;
+            --accent: #8DE026;
+            --accent-ink: #0B2216;
+            --danger: #F87171;
+            --danger-bg: rgba(248, 113, 113, 0.1);
+            --danger-line: rgba(248, 113, 113, 0.28);
+            --sme-bg: #172B23;
+            --sme-ink: #F0F6FC;
+            --sme-muted: #A9C2B3;
+            --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.28);
+            --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.55);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background-color: var(--paper);
+            color: var(--ink-body);
+            font-family: 'Prompt', 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a { color: inherit; }
+        button { font-family: inherit; }
+        :focus-visible {
+            outline: 2px solid var(--olive);
+            outline-offset: 2px;
+        }
+
+        /* Unified GoAround v2.6 Header (Clean Profile Variant) */
+        .header.v26-profile-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            height: 82px;
+            padding: 0 clamp(20px, 4.4vw, 68px);
+            background: rgba(251, 251, 246, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid #E6E8E2;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        html[data-theme="dark"] .header.v26-profile-header {
+            background: rgba(22, 27, 34, 0.95);
+            border-bottom-color: #30363D;
+        }
+        .v26-brand { display: inline-flex; align-items: center; text-decoration: none; flex-shrink: 0; margin-right: auto; }
+        .v26-brand-stack { display: flex; flex-direction: column; line-height: 1; }
+        .v26-brand-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 33px;
+            font-weight: 700;
+            letter-spacing: -0.065em;
+            color: #143B2A;
+            line-height: 1;
+        }
+        html[data-theme="dark"] .v26-brand-serif { color: #F0F6FC; }
+        .v26-olive-dot { color: #98BB70; font-style: normal; }
+        .v26-brand-sub {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 8.5px;
+            letter-spacing: 0.2em;
+            color: #78887C;
+            font-weight: 700;
+            margin-top: 3px;
+            text-transform: uppercase;
+        }
+        html[data-theme="dark"] .v26-brand-sub { color: #8B949E; }
+
+        .v26-profile-header .navigation { display: flex; align-items: center; gap: clamp(12px, 1.8vw, 24px); }
+        .v26-profile-header .nav-link {
+            text-decoration: none;
+            color: #596458;
+            font-size: 14px;
+            font-weight: 600;
+            padding: 11px 0;
+            position: relative;
+            white-space: nowrap;
+            transition: color 0.18s ease;
+        }
+        .v26-profile-header .nav-link:hover,
+        .v26-profile-header .nav-link.active { color: #143B2A; }
+        .v26-profile-header .nav-link.active::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 2px;
+            border-radius: 2px;
+            background: #143B2A;
+        }
+        html[data-theme="dark"] .v26-profile-header .nav-link { color: #B4C2D0; }
+        html[data-theme="dark"] .v26-profile-header .nav-link:hover,
+        html[data-theme="dark"] .v26-profile-header .nav-link.active { color: #8DE026; }
+        html[data-theme="dark"] .v26-profile-header .nav-link.active::after { background: #8DE026; }
+
+        .v26-head-actions { display: flex; align-items: center; gap: 11px; margin-left: clamp(8px, 1.4vw, 20px); flex-shrink: 0; }
+        .v26-lang-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: transparent;
+            border: 0;
+            color: #233527;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 8px 11px;
+            border-radius: 99px;
+            cursor: pointer;
+        }
+        .v26-lang-btn:hover { background: #EDF1EA; }
+        html[data-theme="dark"] .v26-lang-btn { color: #F0F6FC; }
+        html[data-theme="dark"] .v26-lang-btn:hover { background: #21262D; }
+
+        .v26-theme-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px;
+            border-radius: 9999px;
+            background: #F1F5F9;
+            border: 1.5px solid #E2E8F0;
+            gap: 2px;
+        }
+        html[data-theme="dark"] .v26-theme-pill { background: #21262D; border-color: #30363D; }
+        .v26-theme-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 0;
+            background: transparent;
+            color: #64748B;
+            font-size: 12px;
+            font-weight: 700;
+            min-height: 34px;
+            padding: 0 12px;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .v26-theme-btn.active { background: #FFFFFF; color: #0D2C1C; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+        html[data-theme="dark"] .v26-theme-btn { color: #8B949E; }
+        html[data-theme="dark"] .v26-theme-btn.active { background: #143B2A; color: #8DE026; }
+
+        /* Main Editorial Container */
+        .profile-shell {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: clamp(28px, 4vw, 48px) clamp(18px, 3.5vw, 40px) 72px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        /* Masthead Hero Card */
+        .profile-masthead {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+        }
+
+        .masthead-band {
+            padding: clamp(24px, 3.5vw, 38px) clamp(24px, 4vw, 42px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .identity-block {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            min-width: 0;
+        }
+
+        .avatar-large {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: #143B2A;
+            color: #C7F279;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 34px;
+            font-weight: 600;
+            flex-shrink: 0;
+            border: 3px solid var(--surface-soft);
+            box-shadow: 0 0 0 1px var(--line);
+            overflow: hidden;
+        }
+        html[data-theme="dark"] .avatar-large {
+            background: #1C382A;
+            color: #8DE026;
+        }
+
+        .user-meta { min-width: 0; }
+        .user-meta h1 {
+            margin: 0;
+            font-family: 'Playfair Display', 'Prompt', Georgia, serif;
+            font-size: clamp(26px, 3vw, 34px);
+            font-weight: 600;
+            color: var(--ink);
+            letter-spacing: -0.025em;
+            line-height: 1.18;
+        }
+
+        .user-contact {
+            margin: 6px 0 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 14px;
+            color: var(--ink-muted);
+        }
+
+        .meta-pills {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .role-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            background: var(--surface-soft);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .verify-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12.5px;
+            font-weight: 500;
+            background: var(--surface-soft);
+            color: var(--ink-muted);
+            border: 1px solid var(--line);
+        }
+        .verify-pill.verified {
+            background: #EDF7ED;
+            color: #1E5631;
+            border-color: #CBE5CE;
+        }
+        html[data-theme="dark"] .verify-pill.verified {
+            background: rgba(141, 224, 38, 0.12);
+            color: #A8EA56;
+            border-color: rgba(141, 224, 38, 0.28);
+        }
+
+        .verify-inline-btn {
+            background: transparent;
+            border: 0;
+            padding: 0 0 0 4px;
+            color: var(--ink);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+        }
+        .verify-inline-btn:disabled { opacity: 0.55; cursor: wait; }
+
+        .masthead-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-editorial {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 44px;
+            padding: 0 20px;
+            border-radius: 999px;
+            font-size: 13.5px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+        }
+        .btn-editorial:active { transform: translateY(1px); }
+
+        .btn-primary-ink {
+            background: var(--accent);
+            color: var(--accent-ink);
+            border: 1px solid var(--accent);
+        }
+        .btn-primary-ink:hover { opacity: 0.92; }
+
+        .btn-outline-ink {
+            background: transparent;
+            color: var(--ink);
+            border: 1px solid var(--line);
+        }
+        .btn-outline-ink:hover {
+            background: var(--surface-soft);
+            border-color: var(--ink-muted);
+        }
+
+        /* Tabular Activity Strip */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid var(--line);
+            background: var(--surface-soft);
+        }
+
+        .stat-cell {
+            padding: 20px clamp(18px, 3vw, 32px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+            border-right: 1px solid var(--line);
+            transition: background 0.18s ease;
+        }
+        .stat-cell:last-child { border-right: 0; }
+        a.stat-cell:hover { background: var(--surface); }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--ink-muted);
+            font-weight: 500;
+        }
+        .stat-number {
+            font-family: 'Playfair Display', 'DM Sans', serif;
+            font-size: 30px;
+            font-weight: 600;
+            color: var(--ink);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            margin-top: 4px;
+        }
+        .stat-arrow {
+            color: var(--ink-muted);
+            transition: transform 0.18s ease, color 0.18s ease;
+        }
+        a.stat-cell:hover .stat-arrow {
+            transform: translate(2px, -2px);
+            color: var(--ink);
+        }
+
+        /* Editorial 2-Column Content Grid */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .col-stack {
             display: flex;
             flex-direction: column;
             gap: 24px;
         }
 
-        .user-hero {
+        .editorial-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: clamp(22px, 3vw, 30px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .card-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--ink);
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: 10px;
+            letter-spacing: -0.01em;
         }
 
-        .avatar-large {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: #172B23;
-            color: #ACF432;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            font-weight: 800;
-            flex-shrink: 0;
-            border: 3px solid #EAEFEA;
+        .card-desc {
+            margin: 6px 0 0;
+            font-size: 13.5px;
+            color: var(--ink-muted);
+            line-height: 1.55;
         }
 
-        .user-meta h2 {
-            font-size: 24px;
-            font-weight: 700;
-            color: #172B23;
-            letter-spacing: -0.02em;
-        }
-
-        .user-meta p {
-            font-size: 14px;
-            color: #5D6B63;
-            margin-top: 4px;
-        }
-
-        .role-badge {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 4px 12px;
-            background: #F4FAF0;
-            color: #2E7D32;
-            border: 1px solid #CDE8C2;
-            border-radius: 99px;
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        /* Activity Stats Grid */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .stat-pill {
-            background: #F8FAF8;
-            border: 1px solid #EAEFEA;
-            border-radius: 14px;
-            padding: 16px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .stat-pill:hover {
-            background: #FFFFFF;
-            border-color: #172B23;
-            transform: translateY(-2px);
-        }
-
-        .stat-number {
-            font-size: 26px;
-            font-weight: 800;
-            color: #172B23;
-            line-height: 1;
-        }
-
-        .stat-name {
+        .saved-note {
             font-size: 12px;
-            color: #5D6B63;
-            font-weight: 500;
-            margin-top: 6px;
+            font-weight: 600;
+            color: #2E7D32;
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            white-space: nowrap;
         }
+        html[data-theme="dark"] .saved-note { color: #8DE026; }
+        .saved-note.show { opacity: 1; }
 
-        /* Right Column Sections */
-        .settings-stack {
+        /* Interactive Editorial Style Chips */
+        .style-chip-grid {
             display: flex;
-            flex-direction: column;
-            gap: 20px;
-            overflow-y: auto;
-            padding-right: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
-        .section-panel {
-            background: #FFFFFF;
-            border: 1px solid #DCE2DC;
-            border-radius: 18px;
-            padding: 24px;
-        }
-
-        .section-title {
-            font-size: 16px;
-            font-weight: 700;
-            color: #172B23;
-            margin-bottom: 14px;
-            display: flex;
+        .style-chip {
+            display: inline-flex;
             align-items: center;
             gap: 8px;
+            padding: 10px 16px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            color: var(--ink-body);
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+        .style-chip:hover {
+            border-color: var(--ink-muted);
+            background: var(--surface);
+        }
+        .style-chip[aria-pressed="true"] {
+            background: var(--ink);
+            border-color: var(--ink);
+            color: var(--paper);
+            font-weight: 600;
+        }
+        html[data-theme="dark"] .style-chip[aria-pressed="true"] {
+            background: #8DE026;
+            border-color: #8DE026;
+            color: #0B2216;
+        }
+        .style-chip .chip-check {
+            width: 14px;
+            height: 14px;
+            display: none;
+        }
+        .style-chip[aria-pressed="true"] .chip-check {
+            display: inline-block;
         }
 
-        /* Switch Rows */
+        /* Privacy Switch Rows */
+        .pref-list {
+            display: flex;
+            flex-direction: column;
+        }
+
         .switch-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #F0F4F0;
+            gap: 16px;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--line-soft);
         }
-
-        .switch-row:last-child {
-            border-bottom: none;
-        }
+        .switch-row:first-child { padding-top: 4px; }
+        .switch-row:last-child { border-bottom: 0; padding-bottom: 0; }
 
         .switch-info strong {
-            font-size: 14px;
-            color: #172B23;
             display: block;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 3px;
         }
-
         .switch-info small {
-            font-size: 12px;
-            color: #788079;
+            display: block;
+            font-size: 13px;
+            color: var(--ink-muted);
+            line-height: 1.5;
         }
 
-        /* Custom Toggle Switch */
         .toggle-switch {
             position: relative;
-            width: 44px;
-            height: 24px;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
             cursor: pointer;
         }
-
         .toggle-switch input {
+            position: absolute;
             opacity: 0;
-            width: 0;
-            height: 0;
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            cursor: pointer;
         }
-
         .slider {
             position: absolute;
             inset: 0;
-            background-color: #DCE2DC;
-            border-radius: 24px;
-            transition: .3s;
+            background-color: var(--line);
+            border-radius: 999px;
+            transition: background-color 0.22s ease;
         }
-
-        .slider:before {
+        .slider::before {
             position: absolute;
             content: "";
-            height: 18px;
-            width: 18px;
+            height: 20px;
+            width: 20px;
             left: 3px;
-            bottom: 3px;
-            background-color: white;
+            top: 3px;
+            background-color: #FFFFFF;
             border-radius: 50%;
-            transition: .3s;
+            transition: transform 0.22s ease, background-color 0.22s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
         }
-
-        input:checked+.slider {
-            background-color: #172B23;
+        .toggle-switch input:checked + .slider {
+            background-color: #143B2A;
         }
-
-        input:checked+.slider:before {
+        .toggle-switch input:checked + .slider::before {
             transform: translateX(20px);
-            background-color: #ACF432;
+            background-color: #C7F279;
+        }
+        html[data-theme="dark"] .toggle-switch input:checked + .slider {
+            background-color: #8DE026;
+        }
+        html[data-theme="dark"] .toggle-switch input:checked + .slider::before {
+            background-color: #0B2216;
+        }
+        .toggle-switch input:focus-visible + .slider {
+            outline: 2px solid var(--olive);
+            outline-offset: 2px;
         }
 
-        /* PDPA Danger Zone */
-        .danger-panel {
-            border-color: #FED7D7;
-            background: #FFFBFB;
+        /* SME Portal Editorial Feature Card */
+        .sme-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 24px 26px;
+            border-radius: 22px;
+            background: var(--sme-bg);
+            color: var(--sme-ink);
+            text-decoration: none;
+            border: 1px solid rgba(152, 187, 112, 0.25);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .sme-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(20, 59, 42, 0.16);
+        }
+        .sme-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(152, 187, 112, 0.18);
+            color: #C7F279;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .sme-copy { flex: 1; min-width: 0; }
+        .sme-copy strong {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--sme-ink);
+            margin-bottom: 4px;
+        }
+        .sme-copy small {
+            display: block;
+            font-size: 13px;
+            color: var(--sme-muted);
+            line-height: 1.5;
+        }
+        .sme-arrow {
+            color: #C7F279;
+            flex-shrink: 0;
+            margin-top: 2px;
+            transition: transform 0.18s ease;
+        }
+        .sme-card:hover .sme-arrow { transform: translateX(3px); }
+
+        /* Shortcuts List */
+        .shortcut-list {
+            display: flex;
+            flex-direction: column;
+            margin-top: 6px;
+        }
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 13px 4px;
+            text-decoration: none;
+            color: var(--ink-body);
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 1px solid var(--line-soft);
+            transition: color 0.15s ease, padding-left 0.15s ease;
+        }
+        .shortcut-item:last-child { border-bottom: 0; padding-bottom: 2px; }
+        .shortcut-item:hover { color: var(--ink); padding-left: 4px; }
+        .unread-pill {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 9px;
+            margin-left: 6px;
+            border-radius: 999px;
+            background: #143B2A;
+            color: #C7F279;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        html[data-theme="dark"] .unread-pill {
+            background: #8DE026;
+            color: #0B2216;
         }
 
-        .danger-panel .section-title {
-            color: #C53030;
+        /* Calm Security & Data Panel */
+        .security-card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: clamp(22px, 3vw, 28px);
+            box-shadow: var(--shadow-card);
         }
-
-        .btn-danger {
-            padding: 10px 18px;
-            background: transparent;
-            color: #E53E3E;
-            border: 1px solid #E53E3E;
-            border-radius: 10px;
+        .security-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 16px;
+        }
+        .btn-danger-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 999px;
+            background: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid var(--danger-line);
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+        }
+        .btn-danger-outline:hover {
+            background: var(--danger);
+            color: #FFFFFF;
+            border-color: var(--danger);
+        }
+        .btn-soft-sm {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 999px;
+            background: var(--surface-soft);
+            color: var(--ink);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease;
+        }
+        .btn-soft-sm:hover {
+            background: var(--surface);
+            border-color: var(--ink-muted);
         }
 
-        .btn-danger:hover {
-            background: #E53E3E;
-            color: #FFFFFF;
+        /* Footer */
+        .profile-footer {
+            width: 100%;
+            max-width: 1180px;
+            margin: 0 auto;
+            padding: 20px clamp(18px, 3.5vw, 40px) 36px;
+            border-top: 1px solid var(--line);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            font-size: 12.5px;
+            color: var(--ink-muted);
+        }
+
+        /* Edit Profile Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(13, 25, 19, 0.56);
+            backdrop-filter: blur(6px);
+            z-index: 120;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .modal-card {
+            background: var(--surface);
+            color: var(--ink-body);
+            border: 1px solid var(--line);
+            width: min(460px, 100%);
+            border-radius: 24px;
+            padding: 28px 30px;
+            box-shadow: var(--shadow-modal);
+        }
+
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .modal-head h2 {
+            margin: 0;
+            font-family: 'Playfair Display', 'Prompt', serif;
+            font-size: 22px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            color: var(--ink-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+        .modal-close:hover { background: var(--line); color: var(--ink); }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .field-group { display: flex; flex-direction: column; gap: 6px; }
+        .field-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+        .field-input {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface-soft);
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.18s ease, background 0.18s ease;
+        }
+        .field-input:focus {
+            outline: none;
+            border-color: var(--olive);
+            background: var(--surface);
+        }
+        .field-input[readonly] {
+            opacity: 0.72;
+            cursor: not-allowed;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        .modal-actions > button { flex: 1; }
+
+        /* Responsive */
+        @media (max-width: 920px) {
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 768px) {
+            .header.v26-profile-header { height: 72px; padding: 0 16px; }
+            .v26-profile-header .navigation { display: none !important; }
+            .v26-brand-serif { font-size: 26px; }
+            .masthead-band { padding: 22px 20px; }
+            .avatar-large { width: 70px; height: 70px; font-size: 28px; }
+            .stats-strip { grid-template-columns: 1fr; }
+            .stat-cell { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 20px; }
+            .stat-cell:last-child { border-bottom: 0; }
+            .masthead-actions { width: 100%; }
+            .masthead-actions .btn-editorial { flex: 1; }
+        }
+
+        /* Mobile Bottom Nav */
+        .mobile-bottom-nav { display: none; }
+        @media (max-width: 768px) {
+            body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+            .mobile-bottom-nav {
+                position: fixed;
+                display: flex;
+                align-items: center;
+                justify-content: space-around;
+                bottom: calc(16px + env(safe-area-inset-bottom));
+                left: 50%;
+                transform: translateX(-50%);
+                width: min(420px, calc(100% - 24px));
+                height: 68px;
+                border-radius: 9999px;
+                background: #062414;
+                box-shadow: 0 12px 36px rgba(6, 36, 20, 0.38);
+                z-index: 99;
+                padding: 6px 8px;
+                gap: 2px;
+            }
+            .mobile-bottom-nav a {
+                flex: 1;
+                min-width: 0;
+                height: 52px;
+                border-radius: 26px;
+                text-decoration: none;
+                color: #A3B8AA;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 3px;
+                font-size: 11px;
+                font-weight: 600;
+                white-space: nowrap;
+                transition: background 0.2s, color 0.2s;
+            }
+            .mobile-bottom-nav a.selected {
+                background: #8DE026;
+                color: #062414;
+                font-weight: 700;
+            }
         }
     </style>
-  <link rel="stylesheet" href="/site-ux.css"><!-- Tommy (UX pass 2026-11-06): phone layout, focus outline -->
 </head>
 
 <body>
+    <!-- Top Header (Clean Profile Variant: 6 nav links + language + theme) -->
+    <header class="header v26-profile-header">
+        <a href="/" class="v26-brand" aria-label="GoAround">
+            <span class="v26-brand-stack">
+                <span class="v26-brand-serif">GoAround<i class="v26-olive-dot">.</i></span>
+                <small class="v26-brand-sub">TRAVEL &amp; LOCAL DISCOVERY</small>
+            </span>
+        </a>
 
-    <div class="unfold-canvas">
+        <nav class="navigation" aria-label="Primary">
+            <a href="/#discover" class="nav-link keep">สำรวจ</a>
+            <a href="/#map" class="nav-link">แผนที่</a>
+            <a href="/#saved" class="nav-link">บันทึก</a>
+            <a href="/trips" class="nav-link">ทริปของฉัน</a>
+            <a href="/planner.html" class="nav-link">วางแผนทริป</a>
+            <a href="/profile.html" class="nav-link active" aria-current="page">โปรไฟล์</a>
+        </nav>
 
-        <!-- Top Header -->
-        <header class="header">
-            <a href="/" class="brand" aria-label="GoAround — กลับหน้าแรก / home">
-                <span class="brand-mark">G</span>
-                <span class="wordmark">GoAround</span>
-            </a>
+        <div class="v26-head-actions">
+            <button type="button" class="v26-lang-btn" data-lang-toggle aria-label="Switch language">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+                <span class="lang-text">EN</span>
+            </button>
+            <div class="v26-theme-pill" role="group" aria-label="สลับธีม">
+                <button type="button" class="v26-theme-btn" data-set-theme="light">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+                    <span data-i18n-th="สว่าง" data-i18n-en="Light">สว่าง</span>
+                </button>
+                <button type="button" class="v26-theme-btn" data-set-theme="dark">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    <span data-i18n-th="มืด" data-i18n-en="Dark">มืด</span>
+                </button>
+            </div>
+        </div>
+    </header>
 
-            <nav class="navigation">
-                <a href="/" class="nav-link keep">← Explore</a>
-                <a href="/#map" class="nav-link">Map</a>
-                <a href="/#saved" class="nav-link">Saved</a>
-                <a href="/planner.html" class="nav-link">Trip planner</a>
-                <div class="divider"></div>
-                <div class="lang-selector">
-                    <span class="lang-text">EN</span>
+    <!-- Main Editorial Profile Workspace -->
+    <main class="profile-shell">
+
+        <!-- Editorial Masthead Card -->
+        <section class="profile-masthead" aria-label="ข้อมูลบัญชี">
+            <div class="masthead-band">
+                <div class="identity-block">
+                    <div class="avatar-large" aria-hidden="true">…</div>
+                    <div class="user-meta">
+                        <h1 id="profileDisplayName" data-i18n-th="กำลังตรวจสอบบัญชี…" data-i18n-en="Checking account…">กำลังตรวจสอบบัญชี…</h1>
+                        <p class="user-contact" id="profileContact">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                            <span id="profileContactText" data-i18n-th="กำลังโหลดข้อมูลจากเซิร์ฟเวอร์" data-i18n-en="Loading account details">กำลังโหลดข้อมูลจากเซิร์ฟเวอร์</span>
+                        </p>
+                        <div class="meta-pills">
+                            <span class="role-badge" id="profileRoleBadge" data-i18n-th="นักเดินทาง GoAround" data-i18n-en="GoAround Traveler">นักเดินทาง GoAround</span>
+                            <div id="verify-email-panel" class="verify-pill" hidden>
+                                <span id="email-verification-status" role="status"></span>
+                                <button type="button" id="sendVerifyEmail" class="verify-inline-btn" data-i18n-th="ขอลิงก์ยืนยัน" data-i18n-en="Verify email">ขอลิงก์ยืนยัน</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-            </nav>
-        </header>
 
-        <!-- Main Profile Workspace -->
-        <main class="workspace">
-
-            <div class="profile-layout">
-
-                <!-- Left Side: Profile Summary Card -->
-                <section class="profile-card">
-                    <div class="user-hero">
-                        <div class="avatar-large">N</div>
-                        <div class="user-meta">
-                            <h2>Nine Natthaphon</h2>
-                            <p>nine.uxui@unfold.local</p>
-                            <span class="role-badge">★ Explorer Member</span>
-                        </div>
-                    </div>
-
-                    <!-- Activity Stats -->
-                    <div class="stats-row">
-                        <!-- Tommy (2026-11-06): real numbers from the server (were fixed 4 / 18 / 6 for every account) -->
-                        <!-- Tommy (UX pass): real links (were clickable boxes a keyboard / screen reader could not use) -->
-                        <a class="stat-pill" href="/planner.html" title="Open My Trips Planner" style="text-decoration:none;color:inherit;">
-                            <div class="stat-number" id="statTrips">–</div>
-                            <div class="stat-name">My Trips ↗</div>
-                        </a>
-                        <a class="stat-pill" href="/#saved" title="View Saved Collections" style="text-decoration:none;color:inherit;">
-                            <div class="stat-number" id="statSaved">–</div>
-                            <div class="stat-name">Saved Places ↗</div>
-                        </a>
-                        <div class="stat-pill" title="Reviews you have written">
-                            <div class="stat-number" id="statReviews">–</div>
-                            <div class="stat-name">Reviews</div>
-                        </div>
-                    </div>
-
-                    <!-- Tommy (UX pass): way in to the business portal for shop owners -->
-                    <a href="/business.html" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid #DCE2DC;border-radius:14px;text-decoration:none;color:#172B23;">
-                        <span style="font-size:22px;">🏪</span>
-                        <span style="flex:1;"><strong style="display:block;font-size:14px;">Own a shop? / เป็นเจ้าของร้าน?</strong><small style="color:#5D6B63;font-size:12px;">List it on the GoAround map and build your shop page</small></span>
-                        <span aria-hidden="true">→</span>
-                    </a>
-
-                    <div id="verify-email-panel" hidden>
-                        <p id="email-verification-status" role="status" style="font-size:13px;line-height:1.5;"></p>
-                        <button type="button" id="sendVerifyEmail" class="btn-guest" style="margin-top:8px;">
-                            ขอลิงก์ยืนยันอีเมล
-                        </button>
-                    </div>
-                    <button class="btn-guest" style="border-radius: 12px; margin-top: auto;" onclick="openEditModal()">
-                        <span>Edit Profile Information</span>
+                <div class="masthead-actions">
+                    <button type="button" class="btn-editorial btn-outline-ink" onclick="openEditModal()">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                        <span data-i18n-th="แก้ไขโปรไฟล์" data-i18n-en="Edit Profile">แก้ไขโปรไฟล์</span>
                     </button>
+                    <button type="button" class="btn-editorial btn-primary-ink" onclick="signOut()">
+                        <span data-i18n-th="ออกจากระบบ" data-i18n-en="Sign Out">ออกจากระบบ</span>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    </button>
+                </div>
+            </div>
 
-                    <div style="display:flex;gap:10px;">
-                        <button class="btn-submit" style="background:#172B23;color:#FFFFFF;flex:1;" onclick="signOut()">
-                            <span style="color:#FFF;">Sign Out</span>
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ACF432" stroke-width="2">
-                                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
-                            </svg>
+            <!-- Real-time Activity Stats Strip -->
+            <div class="stats-strip">
+                <a class="stat-cell" href="/trips?view=mine" title="เปิดทริปของฉัน">
+                    <div>
+                        <div class="stat-label" data-i18n-th="ทริปของฉัน" data-i18n-en="My Trips">ทริปของฉัน</div>
+                        <div class="stat-number" id="statTrips">–</div>
+                    </div>
+                    <svg class="stat-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+                <a class="stat-cell" href="/#saved" title="ดูสถานที่ที่บันทึกไว้">
+                    <div>
+                        <div class="stat-label" data-i18n-th="สถานที่ที่บันทึก" data-i18n-en="Saved Places">สถานที่ที่บันทึก</div>
+                        <div class="stat-number" id="statSaved">–</div>
+                    </div>
+                    <svg class="stat-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+                </a>
+                <div class="stat-cell">
+                    <div>
+                        <div class="stat-label" data-i18n-th="รีวิวที่เขียน" data-i18n-en="Reviews Written">รีวิวที่เขียน</div>
+                        <div class="stat-number" id="statReviews">–</div>
+                    </div>
+                    <svg class="stat-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Two-Column Editorial Workspace -->
+        <div class="profile-grid">
+
+            <!-- Left Column: Travel Style & Privacy -->
+            <div class="col-stack">
+                <section class="editorial-card">
+                    <div class="card-head">
+                        <div>
+                            <h2 class="card-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                                <span data-i18n-th="สไตล์การท่องเที่ยวและความสนใจ" data-i18n-en="Travel Style &amp; Interests">สไตล์การท่องเที่ยวและความสนใจ</span>
+                            </h2>
+                            <p class="card-desc" data-i18n-th="เลือกแนวทางที่ชอบเพื่อปรับคำแนะนำจากที่ปรึกษา AI และร้านค้าชุมชนให้ตรงใจคุณ" data-i18n-en="Select your interests to tailor AI Advisor suggestions and local SME recommendations.">เลือกแนวทางที่ชอบเพื่อปรับคำแนะนำจากที่ปรึกษา AI และร้านค้าชุมชนให้ตรงใจคุณ</p>
+                        </div>
+                        <span class="saved-note" id="styleSavedNote" data-i18n-th="บันทึกแล้ว" data-i18n-en="Saved">บันทึกแล้ว</span>
+                    </div>
+
+                    <div class="style-chip-grid" id="travelStyleGrid">
+                        <button type="button" class="style-chip" data-style="nature" aria-pressed="true">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="ธรรมชาติและอุทยาน" data-i18n-en="Nature &amp; Parks">ธรรมชาติและอุทยาน</span>
                         </button>
-                        <button class="btn-guest" style="border:1px solid #FEB2B2;color:#C53030;padding:12px 14px;font-size:12px;border-radius:12px;" onclick="signOutAll()" title="Sign out all devices">
-                            <span>Sign out all devices<br><small style="font-weight:500;">ออกจากระบบทุกเครื่อง</small></span>
+                        <button type="button" class="style-chip" data-style="cafe" aria-pressed="true">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="คาเฟ่ท้องถิ่น" data-i18n-en="Artisanal Cafes">คาเฟ่ท้องถิ่น</span>
+                        </button>
+                        <button type="button" class="style-chip" data-style="food" aria-pressed="true">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="อาหารพื้นบ้าน" data-i18n-en="Local Street Food">อาหารพื้นบ้าน</span>
+                        </button>
+                        <button type="button" class="style-chip" data-style="market" aria-pressed="false">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="ตลาดชุมชน" data-i18n-en="Community Markets">ตลาดชุมชน</span>
+                        </button>
+                        <button type="button" class="style-chip" data-style="culture" aria-pressed="false">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="วัฒนธรรมและงานคราฟต์" data-i18n-en="Culture &amp; Crafts">วัฒนธรรมและงานคราฟต์</span>
+                        </button>
+                        <button type="button" class="style-chip" data-style="hidden" aria-pressed="false">
+                            <svg class="chip-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span data-i18n-th="สถานที่ลับน่าไป" data-i18n-en="Hidden Gems">สถานที่ลับน่าไป</span>
                         </button>
                     </div>
                 </section>
 
-                <!-- Right Side: Preferences & Security Stack -->
-                <section class="settings-stack">
-
-                    <!-- Travel Interests Tags (Sync with Onboarding) -->
-                    <div class="section-panel">
-                        <h3 class="section-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#172B23"
-                                stroke-width="2">
-                                <path
-                                    d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                            </svg>
-                            My Travel Style & Preferences
-                        </h3>
-                        <p style="font-size: 13px; color: #5D6B63; margin-bottom: 14px;">Tailors your AI Trip Advisor
-                            recommendations and Spotlight SME rails.</p>
-                        <div class="chip-group" style="margin: 0;">
-                            <div class="chip selected">🌿 Nature & National Parks</div>
-                            <div class="chip selected">☕ Artisanal Cafes</div>
-                            <div class="chip selected">🍲 Local Street Food</div>
-                            <div class="chip">🛍️ Community Markets</div>
-                            <div class="chip">+ Add more</div>
+                <section class="editorial-card">
+                    <div class="card-head">
+                        <div>
+                            <h2 class="card-title">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                                <span data-i18n-th="สิทธิ์อุปกรณ์และความเป็นส่วนตัว" data-i18n-en="Device &amp; Privacy Permissions">สิทธิ์อุปกรณ์และความเป็นส่วนตัว</span>
+                            </h2>
+                            <p class="card-desc" data-i18n-th="ควบคุมการเข้าถึงตำแหน่งและการแจ้งเตือนบนอุปกรณ์นี้" data-i18n-en="Manage location access and safety alerts on this device.">ควบคุมการเข้าถึงตำแหน่งและการแจ้งเตือนบนอุปกรณ์นี้</p>
                         </div>
                     </div>
 
-                    <!-- App & Privacy Settings -->
-                    <div class="section-panel">
-                        <h3 class="section-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#172B23"
-                                stroke-width="2">
-                                <circle cx="12" cy="12" r="3" />
-                                <path
-                                    d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                            </svg>
-                            Device & Privacy Permissions
-                        </h3>
-
+                    <div class="pref-list">
                         <div class="switch-row">
                             <div class="switch-info">
-                                <strong>Real-time Location (Around Me)</strong>
-                                <small>Allows GoAround to show walking distance and local gems nearby.</small>
+                                <strong data-i18n-th="ตำแหน่งแบบเรียลไทม์ (รอบตัวฉัน)" data-i18n-en="Real-time Location (Around Me)">ตำแหน่งแบบเรียลไทม์ (รอบตัวฉัน)</strong>
+                                <small data-i18n-th="อนุญาตให้ GoAround แสดงระยะทางและสถานที่ใกล้เคียง" data-i18n-en="Allows GoAround to show walking distance and local gems nearby.">อนุญาตให้ GoAround แสดงระยะทางและสถานที่ใกล้เคียง</small>
                             </div>
                             <label class="toggle-switch">
                                 <input id="pref-location" type="checkbox" aria-label="Use location in GoAround">
@@ -373,8 +1083,8 @@
 
                         <div class="switch-row">
                             <div class="switch-info">
-                                <strong>Travel Safety Alerts</strong>
-                                <small>Show the safety alerts button in GoAround on this device.</small>
+                                <strong data-i18n-th="การแจ้งเตือนความปลอดภัยนักท่องเที่ยว" data-i18n-en="Travel Safety Alerts">การแจ้งเตือนความปลอดภัยนักท่องเที่ยว</strong>
+                                <small data-i18n-th="แสดงปุ่มแจ้งเตือนจุดเสี่ยงและเบอร์ฉุกเฉินบนอุปกรณ์นี้" data-i18n-en="Show the safety alerts button and emergency contacts on this device.">แสดงปุ่มแจ้งเตือนจุดเสี่ยงและเบอร์ฉุกเฉินบนอุปกรณ์นี้</small>
                             </div>
                             <label class="toggle-switch">
                                 <input id="pref-safety" type="checkbox" aria-label="Show travel safety alerts">
@@ -382,94 +1092,152 @@
                             </label>
                         </div>
                     </div>
+                </section>
+            </div>
 
-                    <!-- PDPA & Account Deletion -->
-                    <div class="section-panel danger-panel">
-                        <h3 class="section-title">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C53030"
-                                stroke-width="2">
-                                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                            </svg>
-                            ข้อมูลและการลบบัญชี
-                        </h3>
-                        <p style="font-size: 13px; color: #742A2A; line-height: 1.5; margin-bottom: 16px;">
-                            ดาวน์โหลดข้อมูลบัญชีของคุณเป็นไฟล์ JSON หรือเลือกลบบัญชี รีวิว และทริปที่บันทึกไว้
-                        </p>
-                        <a class="btn-guest" href="/api/me/account/export" download="goaround-account.json" style="display:inline-block;margin:0 8px 8px 0;">ดาวน์โหลดข้อมูลบัญชี</a>
-                        <button class="btn-danger" onclick="confirmDelete()">
-                            ลบบัญชีและทริป
-                        </button>
+            <!-- Right Column: SME Portal, Shortcuts, Security -->
+            <div class="col-stack">
+                <a href="/business.html" class="sme-card">
+                    <div class="sme-icon-box" aria-hidden="true">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2 2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/></svg>
                     </div>
+                    <div class="sme-copy">
+                        <strong data-i18n-th="เป็นเจ้าของร้านค้า หรือ SME?" data-i18n-en="Own a local shop or SME?">เป็นเจ้าของร้านค้า หรือ SME?</strong>
+                        <small data-i18n-th="ปักหมุดร้านบนแผนที่ GoAround และเปิดหน้าร้านชุมชนของคุณฟรี" data-i18n-en="Pin your shop on the GoAround map and create your storefront for free.">ปักหมุดร้านบนแผนที่ GoAround และเปิดหน้าร้านชุมชนของคุณฟรี</small>
+                    </div>
+                    <svg class="sme-arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </a>
 
+                <section class="editorial-card">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect width="8" height="4" x="8" y="2" rx="1"/></svg>
+                        <span data-i18n-th="การจองและทางลัด" data-i18n-en="Bookings &amp; Shortcuts">การจองและทางลัด</span>
+                    </h2>
+                    <div class="shortcut-list">
+                        <a href="/booking.html" class="shortcut-item">
+                            <span>
+                                <span data-i18n-th="การจองของฉัน" data-i18n-en="My bookings">การจองของฉัน</span>
+                                <span id="profileBookingUnread" class="unread-pill" hidden></span>
+                            </span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                        <a href="/booking.html?manage=1" class="shortcut-item">
+                            <span data-i18n-th="จัดการจองของสาขา" data-i18n-en="Manage branch bookings">จัดการจองของสาขา</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                        <a href="/support.html" class="shortcut-item">
+                            <span data-i18n-th="ติดต่อทีม GoAround" data-i18n-en="Contact GoAround">ติดต่อทีม GoAround</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                        <a href="/privacy.html" class="shortcut-item">
+                            <span data-i18n-th="นโยบายความเป็นส่วนตัว" data-i18n-en="Privacy Policy">นโยบายความเป็นส่วนตัว</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                        <a href="/terms.html#terms" class="shortcut-item">
+                            <span data-i18n-th="เงื่อนไขการใช้งาน" data-i18n-en="Terms of Service">เงื่อนไขการใช้งาน</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                        </a>
+                    </div>
                 </section>
 
-            </div>
-
-        </main>
-
-        <!-- Footer -->
-        <footer class="footer">
-            <span class="copyright">© 2026 GoAround</span>
-            <div class="legal-links">
-                <a href="/booking.html" class="legal-link">การจองของฉัน <span id="profileBookingUnread" hidden></span></a>
-                <a href="/booking.html?manage=1" class="legal-link">จัดการจองของสาขา</a>
-                <a href="/support.html" class="legal-link">ติดต่อทีม GoAround</a>
-                <a href="/privacy.html" class="legal-link">Privacy</a>
-                <a href="/terms.html#terms" class="legal-link">Terms</a>
-            </div>
-        </footer>
-
-        <!-- Edit Profile Modal -->
-        <div class="modal-overlay" id="editModal" style="display:none; position:fixed; inset:0; background:rgba(23,43,35,0.6); backdrop-filter:blur(4px); z-index:100; align-items:center; justify-content:center;">
-            <div class="modal-card" style="background:#FFFFFF; width:440px; border-radius:20px; padding:32px; box-shadow:0 20px 40px rgba(0,0,0,0.2);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-                    <h3 style="font-size:20px; font-weight:800; color:#172B23;">Edit Profile</h3>
-                    <button type="button" onclick="closeEditModal()" style="border:none; background:none; font-size:22px; cursor:pointer; color:#788079;">✕</button>
-                </div>
-                <form onsubmit="event.preventDefault(); saveProfile();" style="display:flex; flex-direction:column; gap:16px;">
-                    <div class="form-field" style="width:100%;">
-                        <label class="field-label">Display Name</label>
-                        <div class="input-wrapper" style="width:100%;">
-                            <input type="text" id="editName" class="input-control" value="Nine Natthaphon" required>
-                        </div>
+                <section class="security-card">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span data-i18n-th="ข้อมูลและความปลอดภัยของบัญชี" data-i18n-en="Account Data &amp; Security">ข้อมูลและความปลอดภัยของบัญชี</span>
+                    </h2>
+                    <p class="card-desc" data-i18n-th="ดาวน์โหลดข้อมูลบัญชีเป็นไฟล์ JSON ออกจากระบบทุกอุปกรณ์ หรือลบบัญชีอย่างถาวร" data-i18n-en="Export your account data as JSON, sign out on all devices, or permanently delete your account.">ดาวน์โหลดข้อมูลบัญชีเป็นไฟล์ JSON ออกจากระบบทุกอุปกรณ์ หรือลบบัญชีอย่างถาวร</p>
+                    <div class="security-actions">
+                        <a class="btn-soft-sm" href="/api/me/account/export" download="goaround-account.json" data-i18n-th="ดาวน์โหลดข้อมูลบัญชี" data-i18n-en="Download my data">ดาวน์โหลดข้อมูลบัญชี</a>
+                        <button type="button" class="btn-soft-sm" onclick="signOutAll()" data-i18n-th="ออกจากระบบทุกเครื่อง" data-i18n-en="Sign out all devices">ออกจากระบบทุกเครื่อง</button>
+                        <button type="button" class="btn-danger-outline" onclick="confirmDelete()" data-i18n-th="ลบบัญชีและทริป" data-i18n-en="Delete account &amp; trips">ลบบัญชีและทริป</button>
                     </div>
-                    <div class="form-field" style="width:100%;">
-                        <label class="field-label">Email Address</label>
-                        <div class="input-wrapper" style="width:100%;">
-                            <input type="email" id="editEmail" class="input-control" value="nine.uxui@unfold.local" required>
-                        </div>
-                    </div>
-                    <div class="form-field" style="width:100%;">
-                        <label class="field-label">Traveler Role</label>
-                        <div class="input-wrapper" style="width:100%;">
-                            <input type="text" id="editRole" class="input-control" value="Explorer Member (FIT Traveler)">
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:12px; margin-top:8px;">
-                        <button type="button" class="btn-guest" onclick="closeEditModal()" style="flex:1;">Cancel</button>
-                        <button type="submit" class="btn-submit" style="flex:1; margin-top:0;">Save Changes</button>
-                    </div>
-                </form>
+                </section>
             </div>
         </div>
+    </main>
 
+    <footer class="profile-footer">
+        <span>© 2026 GoAround</span>
+        <span data-i18n-th="ข้อมูลบัญชีซิงค์กับเซิร์ฟเวอร์โดยตรง" data-i18n-en="Account synced directly with server">ข้อมูลบัญชีซิงค์กับเซิร์ฟเวอร์โดยตรง</span>
+    </footer>
+
+    <!-- Edit Profile Modal -->
+    <div class="modal-overlay" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h2 id="editModalTitle" data-i18n-th="แก้ไขโปรไฟล์" data-i18n-en="Edit Profile">แก้ไขโปรไฟล์</h2>
+                <button type="button" class="modal-close" onclick="closeEditModal()" aria-label="ปิดหน้าต่าง">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <form class="modal-form" onsubmit="event.preventDefault(); saveProfile();">
+                <div class="field-group">
+                    <label class="field-label" for="editName" data-i18n-th="ชื่อที่แสดง" data-i18n-en="Display Name">ชื่อที่แสดง</label>
+                    <input type="text" id="editName" class="field-input" value="" placeholder="ชื่อที่แสดง" required>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="editEmail" data-i18n-th="อีเมล" data-i18n-en="Email Address">อีเมล</label>
+                    <input type="email" id="editEmail" class="field-input" value="" placeholder="you@example.com" readonly>
+                </div>
+                <div class="field-group">
+                    <label class="field-label" for="editRole" data-i18n-th="บทบาทนักเดินทาง" data-i18n-en="Traveler Role">บทบาทนักเดินทาง</label>
+                    <input type="text" id="editRole" class="field-input" value="" placeholder="Traveler" readonly>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-editorial btn-outline-ink" onclick="closeEditModal()" data-i18n-th="ยกเลิก" data-i18n-en="Cancel">ยกเลิก</button>
+                    <button type="submit" class="btn-editorial btn-primary-ink" data-i18n-th="บันทึกการเปลี่ยนแปลง" data-i18n-en="Save Changes">บันทึกการเปลี่ยนแปลง</button>
+                </div>
+            </form>
+        </div>
     </div>
 
-    <script src="/travel-preferences.js"></script>
     <script>
         for (const name of ['location', 'safety']) {
             const input = document.getElementById('pref-' + name);
             input.checked = GoAroundPreferences.enabled(name);
             input.addEventListener('change', () => GoAroundPreferences.set(name, input.checked));
         }
+
+        // Persist Travel Style chips in localStorage
+        (function initTravelStyles() {
+            const grid = document.getElementById('travelStyleGrid');
+            const note = document.getElementById('styleSavedNote');
+            const saved = GoAroundPreferences.travelStyles();
+            grid.querySelectorAll('.style-chip').forEach(btn => {
+                btn.setAttribute('aria-pressed',String(saved.includes(btn.dataset.style)));
+            });
+            let noteTimer = null;
+            grid.addEventListener('click', (e) => {
+                const btn = e.target.closest('.style-chip');
+                if (!btn) return;
+                const next = btn.getAttribute('aria-pressed') !== 'true';
+                btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+                const selected = [...grid.querySelectorAll('.style-chip[aria-pressed="true"]')].map(b => b.dataset.style);
+                GoAroundPreferences.setTravelStyles(selected);
+                if (note) {
+                    note.classList.add('show');
+                    clearTimeout(noteTimer);
+                    noteTimer = setTimeout(() => note.classList.remove('show'), 1800);
+                }
+            });
+        })();
+
         let currentUser = null;
 
-        // Tommy: the account's photo (saved from Google at sign-in as avatarUrl). Only https images are shown;
-        // if the image cannot load, fall back to the first letter of the name.
-        // Tommy: trips saved in the Planner, places saved in the app, reviews written — counted on the server
         async function loadProfileCounts() {
-            const count = async (url, key) => { try { const r = await fetch(url, { credentials: 'same-origin' }); if (!r.ok) return '–'; const j = await r.json(); return (j[key] || []).length; } catch (e) { return '–'; } };
-            const [trips, saved, reviews] = await Promise.all([count('/api/me/itineraries', 'itineraries'), count('/api/me/collections', 'saved'), count('/api/me/reviews', 'reviews')]);
+            const count = async (url, key) => {
+                try {
+                    const r = await fetch(url, { credentials: 'same-origin' });
+                    if (!r.ok) return '–';
+                    const j = await r.json();
+                    return (j[key] || []).length;
+                } catch { return '–'; }
+            };
+            const [trips, saved, reviews] = await Promise.all([
+                count('/api/me/itineraries', 'itineraries'),
+                count('/api/me/collections', 'saved'),
+                count('/api/me/reviews', 'reviews')
+            ]);
             document.getElementById('statTrips').textContent = trips;
             document.getElementById('statSaved').textContent = saved;
             document.getElementById('statReviews').textContent = reviews;
@@ -478,59 +1246,91 @@
         function showAvatar(user) {
             const box = document.querySelector('.avatar-large');
             if (!box) return;
-            const letter = ((user && user.name) || 'U').charAt(0).toUpperCase();
+            const letter = ((user && user.name) || 'G').charAt(0).toUpperCase();
             const url = user && typeof user.avatarUrl === 'string' && /^https:\/\//.test(user.avatarUrl) ? user.avatarUrl : '';
             box.textContent = letter;
             if (!url) return;
             const img = document.createElement('img');
             img.src = url;
             img.alt = '';
-            img.referrerPolicy = 'no-referrer'; // Google photo links refuse requests that carry another site's address
+            img.referrerPolicy = 'no-referrer';
             img.style.cssText = 'width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;';
             img.onerror = () => { box.textContent = letter; };
             box.textContent = '';
             box.appendChild(img);
         }
 
+        function formatRoleBadge(user) {
+            const roleMap = {
+                admin: { th: 'ผู้ดูแลระบบ', en: 'Administrator' },
+                business: { th: 'เจ้าของร้านค้า SME', en: 'Local Business Owner' },
+                traveler: { th: 'นักเดินทาง GoAround', en: 'GoAround Traveler' }
+            };
+            const key = (user && user.role && roleMap[user.role]) ? user.role : 'traveler';
+            return roleMap[key];
+        }
+
         async function loadProfile() {
             try {
-                const res = await fetch('/api/auth/me');
+                const res = await fetch('/api/auth/me', { credentials: 'same-origin', cache: 'no-store' });
                 const json = await res.json();
                 if (json.user) {
                     currentUser = json.user;
-                    document.querySelector('.user-meta h2').textContent = currentUser.name;
-                    document.querySelector('.user-meta p').textContent = currentUser.phone ? `📱 ${currentUser.phone}` : currentUser.email;
-                    showAvatar(currentUser); // Tommy: Google profile photo when there is one, else the first letter
+                    GoAroundLang.setSession(currentUser);
+                    const nameEl = document.getElementById('profileDisplayName');
+                    nameEl.removeAttribute('data-i18n-th');
+                    nameEl.removeAttribute('data-i18n-en');
+                    nameEl.textContent = currentUser.name;
+
+                    const contactEl = document.getElementById('profileContactText');
+                    contactEl.removeAttribute('data-i18n-th');
+                    contactEl.removeAttribute('data-i18n-en');
+                    contactEl.textContent = currentUser.phone || currentUser.email || '';
+
+                    showAvatar(currentUser);
                     loadProfileCounts();
-                    document.getElementById('verify-email-panel').hidden = !currentUser.email;
+
+                    const verifyPanel = document.getElementById('verify-email-panel');
+                    verifyPanel.hidden = !currentUser.email;
                     renderEmailStatus(currentUser.emailVerified);
 
-                    const badge = document.querySelector('.role-badge');
+                    const badge = document.getElementById('profileRoleBadge');
                     if (badge) {
-                        const prov = (currentUser.provider || 'local').toUpperCase();
-                        badge.textContent = `★ ${prov} TRAVELER`;
+                        const r = formatRoleBadge(currentUser);
+                        badge.setAttribute('data-i18n-th', r.th);
+                        badge.setAttribute('data-i18n-en', r.en);
+                        const isEn = window.GoAroundLang && window.GoAroundLang.get() === 'en';
+                        badge.textContent = isEn ? r.en : r.th;
                     }
 
                     document.getElementById('editName').value = currentUser.name || '';
                     document.getElementById('editEmail').value = currentUser.email || '';
+                    document.getElementById('editRole').value = (currentUser.role || 'traveler');
                 } else {
-                    // Not signed in
-                    document.querySelector('.user-meta h2').textContent = 'Guest Traveler';
-                    document.querySelector('.user-meta p').textContent = 'Not signed in. Tap sign in to sync your trips.';
-                    const badge = document.querySelector('.role-badge');
-                    if (badge) badge.textContent = 'GUEST VISITOR';
+                    window.location.replace('/login.html');
+                    return;
                 }
             } catch (err) {
                 console.warn('Failed to load profile:', err.message);
+                window.location.replace('/login.html');
             }
         }
 
         function openEditModal() {
-            document.getElementById('editModal').style.display = 'flex';
+            const modal = document.getElementById('editModal');
+            modal.classList.add('open');
+            setTimeout(() => document.getElementById('editName').focus(), 30);
         }
         function closeEditModal() {
-            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editModal').classList.remove('open');
         }
+
+        document.getElementById('editModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeEditModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeEditModal();
+        });
 
         async function saveProfile() {
             const name = document.getElementById('editName').value.trim();
@@ -543,8 +1343,9 @@
                 });
                 const json = await res.json();
                 if (!res.ok) throw new Error(json.error || 'Failed to update name');
-                document.querySelector('.user-meta h2').textContent = json.user.name;
-                showAvatar({ ...currentUser, ...json.user }); // Tommy: keep the photo after a rename
+                document.getElementById('profileDisplayName').textContent = json.user.name;
+                currentUser = { ...currentUser, ...json.user };
+                showAvatar(currentUser);
                 closeEditModal();
             } catch (e) {
                 alert(e.message);
@@ -552,26 +1353,31 @@
         }
 
         function renderEmailStatus(verified) {
-            document.getElementById('email-verification-status').textContent =
-                verified ? 'ยืนยันอีเมลแล้ว' : 'ยังไม่ได้ยืนยันอีเมล';
+            const panel = document.getElementById('verify-email-panel');
+            const status = document.getElementById('email-verification-status');
             const button = document.getElementById('sendVerifyEmail');
-            button.hidden = verified;
+            const isEn = window.GoAroundLang && window.GoAroundLang.get() === 'en';
+            panel.classList.toggle('verified', !!verified);
+            status.setAttribute('data-i18n-th', verified ? 'ยืนยันอีเมลแล้ว' : 'ยังไม่ได้ยืนยันอีเมล');
+            status.setAttribute('data-i18n-en', verified ? 'Email verified' : 'Email not verified');
+            status.textContent = verified ? (isEn ? 'Email verified' : 'ยืนยันอีเมลแล้ว') : (isEn ? 'Email not verified' : 'ยังไม่ได้ยืนยันอีเมล');
+            button.hidden = !!verified;
             button.style.display = verified ? 'none' : '';
         }
 
-        document.getElementById('sendVerifyEmail').addEventListener('click',async event => {
+        document.getElementById('sendVerifyEmail').addEventListener('click', async event => {
             const button = event.currentTarget;
             const status = document.getElementById('email-verification-status');
             button.disabled = true;
             try {
-                const response = await fetch('/api/auth/verify/request',{method:'POST'});
+                const response = await fetch('/api/auth/verify/request', { method: 'POST' });
                 const result = await response.json();
                 if (!response.ok) throw new Error(result.error || 'ขอลิงก์ไม่สำเร็จ');
                 if (result.alreadyVerified) renderEmailStatus(true);
-                else status.textContent = result.delivery==='dev-console' ?
-                    'ลิงก์ยืนยันอยู่ในหน้าต่างเซิร์ฟเวอร์ของชุดทดลอง' :
-                    'ตรวจกล่องจดหมายเพื่อเปิดลิงก์ยืนยันอีเมล';
-            } catch(error) {
+                else status.textContent = result.delivery === 'dev-console'
+                    ? 'ลิงก์ยืนยันอยู่ในหน้าต่างเซิร์ฟเวอร์ของชุดทดลอง'
+                    : 'ตรวจกล่องจดหมายเพื่อเปิดลิงก์ยืนยันอีเมล';
+            } catch (error) {
                 status.textContent = error.message;
             } finally {
                 button.disabled = false;
@@ -589,7 +1395,7 @@
         }
 
         async function signOutAll() {
-            if (confirm("คุณต้องการออกจากระบบจากทุกอุปกรณ์ที่เคยล็อกอินไว้ใช่หรือไม่?")) {
+            if (confirm('คุณต้องการออกจากระบบจากทุกอุปกรณ์ที่เคยล็อกอินไว้ใช่หรือไม่?')) {
                 try {
                     const response = await fetch('/api/auth/logout-all', { method: 'POST' });
                     if (!response.ok) throw new Error();
@@ -601,14 +1407,14 @@
         }
 
         async function confirmDelete() {
-            if (confirm("ต้องการลบบัญชี รีวิว และทริปที่บันทึกไว้หรือไม่ การดำเนินการนี้ย้อนกลับไม่ได้")) {
+            if (confirm('ต้องการลบบัญชี รีวิว และทริปที่บันทึกไว้หรือไม่ การดำเนินการนี้ย้อนกลับไม่ได้')) {
                 try {
                     const res = await fetch('/api/me/account', { method: 'DELETE' });
                     if (!res.ok) {
                         const json = await res.json();
                         throw new Error(json.error || 'Delete failed');
                     }
-                    alert("ลบบัญชีออกจากระบบแล้ว");
+                    alert('ลบบัญชีออกจากระบบแล้ว');
                     window.location.href = 'login.html';
                 } catch (e) {
                     alert(e.message);
@@ -617,20 +1423,30 @@
         }
 
         async function loadBookingBadge() {
-            const badge=document.getElementById('profileBookingUnread');
+            const badge = document.getElementById('profileBookingUnread');
             try {
-                const response=await fetch('/api/bookings/notices?summary=1',{cache:'no-store'});
-                const result=response.ok?await response.json():null;
-                badge.textContent=result?.unread?'('+result.unread+' ยังไม่ได้อ่าน)':'';
-                badge.hidden=!result?.unread;
+                const response = await fetch('/api/bookings/notices?summary=1', { cache: 'no-store' });
+                const result = response.ok ? await response.json() : null;
+                badge.textContent = result?.unread ? result.unread + ' ใหม่' : '';
+                badge.hidden = !result?.unread;
             } catch {}
         }
-        document.addEventListener('DOMContentLoaded',()=>{
+
+        document.addEventListener('DOMContentLoaded', () => {
             loadProfile();
             loadBookingBadge();
         });
-        window.addEventListener('focus',loadBookingBadge);
+        window.addEventListener('focus', loadBookingBadge);
     </script>
+
+    <nav class="mobile-bottom-nav" aria-label="เมนูหลักมือถือ">
+        <a href="/#discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>สำรวจ</span></a>
+        <a href="/#map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2V5ZM9 3v15m6-12v15"/></svg><span>แผนที่</span></a>
+        <a href="/#saved"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.3 5.3 0 0 0-7.5 0L12 5.9l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.9a5.3 5.3 0 0 0 0-7.5Z"/></svg><span>บันทึก</span></a>
+        <a href="/trips"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6 4L21 3 3 9l7 4Z"/></svg><span>ทริปของฉัน</span></a>
+        <a href="/planner.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-12h5m-5 4h5"/></svg><span>วางแผน</span></a>
+        <a href="/profile.html" class="selected" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>โปรไฟล์</span></a>
+    </nav>
 </body>
 
 </html>

@@ -1,4 +1,4 @@
-const CACHE='goaround-v3.0-thailand-6';
+const CACHE='goaround-v3.0-thailand-7';
 const ASSETS=['./','./index.html','./app.js','./styles.css','./manifest.webmanifest','./assets/icon-192.png','./assets/hero-forest.webp','./assets/terraced-fields.webp','./assets/misty-cabin.webp',
   // Tommy: shared travel tools, so the app still opens offline
   './trip-engine.js','./map-gestures.js','./road-route.js','./travel-cost.js','./maps-links.js','./place-links.js','./google-login.js','./travel-preferences.js','./province-directory.js',
