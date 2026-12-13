@@ -2,8 +2,8 @@
 
 > **ผู้รับผิดชอบหลัก:** **Moo** (Senior UX/UI Engineer & Frontend Developer)  
 > **สาขา (Branch):** `moo-frontend`  
-> **วันที่อัปเดตล่าสุด:** **10 พฤศจิกายน 2026 (v3.2.0)**  
-> **ผลการทดสอบอัตโนมัติ (`npm test`):** ผ่านครบ **35 / 35 Tests (100% Pass, 0 Fail)**
+> **วันที่อัปเดตล่าสุด:** **13 ธันวาคม 2026 (v3.3.0)**  
+> **ผลการทดสอบอัตโนมัติ (`npm test`):** ผ่านครบ **59 / 59 Tests (100% Pass, 0 Fail)**
 
 ---
 
@@ -15,11 +15,31 @@
 | **7–8 พ.ย. 2026 (เช้า)** | **v2.9.2** | เชื่อมต่อระบบแผนที่และการซูม/ลาก (`TravalMapGestures`), เส้นทางถนนจริง (`TravalRoute`), คำนวณค่าแท็กซี่มิเตอร์และค่าน้ำมัน (`TravalCost`), ลิงก์นำทาง Google Maps (`TravalLinks`) ของ **Tommy** และระบบนำเข้าพิกัด OpenStreetMap (`osm_places`) เข้ากับหน้า Traveler App |
 | **8 พ.ย. 2026 (บ่าย)** | **v3.0.0** | เชื่อม API หลังบ้านของ **Prom** ครบทุกจุด (`GET/POST /api/safety/reports`, `PUT /api/places/:id/my-review`), เพิ่มชุดแอนิเมชัน **GSAP 3.15.0 Suite** (`ScrollSmoother`, `ScrollTrigger`, `ScrollToPlugin`, `SplitText`, `Flip` Grid-to-Detail) และขยายฐานข้อมูลสถานที่ท่องเที่ยวไทยครบ **6 ภูมิภาค (27 แห่ง / 24 จังหวัด)** |
 | **8 พ.ย. 2026 (ค่ำ)** | **v3.1.0** | **Rebrand ทั้งเว็บไซต์เป็น `GoAround`** (ครบทั้ง 18 หน้า HTML), อัปเกรดระบบรองรับ **App Mode (PWA Standalone)** ตาม `Traval_Requirements_Business_Updated.txt`, สร้างโมดอล **🤖 GoAround AI Travel Advisor**, เพิ่มโหมดเดินทางครบ 3 รูปแบบ (`Drive` / `Walk` / `Transit`) และสร้างศูนย์รวมบริการ **GoAround App & Ecosystem Hub** |
-| **10 พ.ย. 2026 (ล่าสุด)** | **v3.2.0** | **ปรับโฉมธีมตามภาพหน้าจอต้นแบบ `docs/screenshots` (v2.6 Editorial Theme)**, ลบกล่องสรุป 4 ตัวเลข (KPI cards) และ Hero badge, ลบไอคอนหน้าหัวข้อ `Local Stories & Promotions`, `Recommended for You`, `Local SME Spotlight`, แก้ข้อความปุ่มทางลัดเป็น **`สถานที่น่าสนใจ`** และ **`สถานที่ลับน่าไป`**, ลบไอคอนหน้าปุ่มหมวดหมู่ **`ทั้งหมด`**, ปรับแถบสีบาร์ `GOAROUND / LOCAL SME & GEMS` ให้ตรงกันทุกหน้า, เพิ่มระบบ Dropdown แนะนำสถานที่ในช่องค้นหาพร้อมปุ่ม `ดู →`, แก้ปัญหากากบาทซ้ำ 2 อัน, **ปรับสเกลขนาดธีมมืดให้เท่ากับธีมสว่าง 100% (Unified Header & Card Scale)** และ **แก้บั๊กปุ่มธีมเด้งสลับโหมดเวลารีเฟรช พร้อมกำหนดค่าเริ่มต้นเมื่อรีเฟรชเป็นหน้า Light** |
+| **10 พ.ย. 2026** | **v3.2.0** | **ปรับโฉมธีมตามภาพหน้าจอต้นแบบ `docs/screenshots` (v2.6 Editorial Theme)**, ลบกล่องสรุป 4 ตัวเลข (KPI cards) และ Hero badge, ลบไอคอนหน้าหัวข้อ `Local Stories & Promotions`, `Recommended for You`, `Local SME Spotlight`, แก้ข้อความปุ่มทางลัดเป็น **`สถานที่น่าสนใจ`** และ **`สถานที่ลับน่าไป`**, ลบไอคอนหน้าปุ่มหมวดหมู่ **`ทั้งหมด`**, ปรับแถบสีบาร์ `GOAROUND / LOCAL SME & GEMS` ให้ตรงกันทุกหน้า, เพิ่มระบบ Dropdown แนะนำสถานที่ในช่องค้นหาพร้อมปุ่ม `ดู →`, แก้ปัญหากากบาทซ้ำ 2 อัน, **ปรับสเกลขนาดธีมมืดให้เท่ากับธีมสว่าง 100% (Unified Header & Card Scale)** และ **แก้บั๊กปุ่มธีมเด้งสลับโหมดเวลารีเฟรช พร้อมกำหนดค่าเริ่มต้นเมื่อรีเฟรชเป็นหน้า Light** |
+| **13 ธ.ค. 2026 (ล่าสุด)** | **v3.3.0** | **อัปเดตโค้ดตาม `main` ล่าสุด (7 commits + `qrcode-generator`)**, เพิ่ม **Auto-scroll Carousel** สำหรับเรื่องราวชุมชนพร้อมปุ่มลูกศร `<` `>` ขอบมืด, เพิ่มระบบแจ้งเตือน **GoAround HotToast** (Vanilla JS สไตล์ `react-hot-toast` พร้อมปุ่มเลิกทำ/ดูทริป), **รวม Header 6 เมนูหลัก (`สำรวจ`, `แผนที่`, `บันทึก`, `ทริปของฉัน`, `วางแผนทริป`, `เข้าสู่ระบบ/โปรไฟล์`) + โลโก้ `GoAround.` + Mobile Bottom Nav + ระบบสลับภาษา TH/EN กลาง (`GoAroundLang`) ให้เป็นธีมเดียวกันทุกหน้า**, แก้บัค Login/Profile ที่เคยแสดงบัญชีจำลองค้างไว้, **ออกแบบหน้าโปรไฟล์ใหม่ทั้งหมดสไตล์ GoAround Editorial**, **ตรวจและปรับงานทุกหน้าด้วยเกณฑ์ Hallmark (Paper & Ink Editorial)** รวมถึงโมดอลที่ปรึกษา AI และเตือนภัยนักท่องเที่ยว, และ **แก้บัคข้อมูลจริงจากเซิร์ฟเวอร์ครบ 5 จุด** (Chiang Mai Seed + OSM 114,338 สถานที่ 77 จังหวัด) |
 
 ---
 
 ## 🛠️ 2. สรุปสิ่งที่ Moo ทำไปทั้งหมด (Complete Work Breakdown)
+
+### 2.0 อัปเดตใหญ่ v3.3.0 — Unified 6-Page Experience, Hallmark Audit, Profile Redesign & Real-Data Fixes (13 ธ.ค. 2026)
+- **รวม Navigation, โลโก้, ธีม และภาษาให้เป็นมาตรฐานเดียวกันครบทุกหน้า (`frontend/traveler/`, `frontend/planner/`, `frontend/auth/`, `frontend/shared/travel-preferences.js`):**
+  - รวมแถบเมนูบนสุดเป็น 6 หน้าหลักเหมือนกันทั้งเว็บ (`สำรวจ`, `แผนที่`, `บันทึก`, `ทริปของฉัน`, `วางแผนทริป`, `เข้าสู่ระบบ / โปรไฟล์` ที่เปลี่ยนชื่ออัตโนมัติตามสถานะล็อกอินจริงผ่าน `/api/auth/me`)
+  - ใช้โลโก้ `GoAround.` (`Playfair Display` 33px + `TRAVEL & LOCAL DISCOVERY`) และความสูง Header `82px` (มือถือ `72px`) ตรงกันทุกหน้า รวมถึงปุ่มวงกลม 4 ปุ่มบนหน้า `/trips` และ `/planner.html` (และ Header แบบสะอาดเฉพาะ 6 เมนู + ภาษา + ธีมบน `/profile.html`)
+  - เพิ่ม **Mobile Bottom Navigation** ครบทุกหน้า (`/`, `/trips`, `/planner.html`, `/profile.html`, `/login.html`, `/register.html`)
+  - สร้าง `window.GoAroundLang` ใน `frontend/shared/travel-preferences.js` เพื่อให้ปุ่มสลับภาษา TH/EN ทำงานซิงก์กันและแปลข้อความทั้งหน้าได้จริงทุกหน้า
+  - ปรับความเข้มเฉด `.landing-shade` โหมดสว่างและโหมดมืดให้เท่ากันที่สัดส่วน 20/100
+- **Interactive Stories Carousel & HotToast Notification System:**
+  - ทำแถบ **เรื่องราวชุมชน & โปรโมชั่นพิเศษ** ให้เลื่อนอัตโนมัติแบบไร้รอยต่อ (pause เมื่อชี้เมาส์หรือลาก) พร้อมปุ่มลูกศร `<` `>` บนแถบขอบมืดมองเห็นชัด
+  - สร้าง **GoAround HotToast** (Vanilla JS ได้แรงบันดาลใจจาก `react-hot-toast`) รองรับซ้อนทับหลายแจ้งเตือน, ไอคอน SVG แอนิเมชัน, และปุ่มลัด `เลิกทำ` / `ดูทริป` / `ดูที่บันทึก`
+- **โฉมใหม่หน้าโปรไฟล์ (`frontend/auth/profile.html`) และแก้บัค Login:**
+  - ลบข้อมูลบัญชีจำลองที่เคยฝังค้างไว้ในหน้าโปรไฟล์ เปลี่ยนเป็นการดึง `/api/auth/me` แบบ `cache: 'no-store'` และรีไดเรกต์ไป `/login.html` เมื่อยังไม่ได้เข้าสู่ระบบ
+  - ออกแบบหน้าโปรไฟล์ใหม่สไตล์ **GoAround Editorial** (Masthead Card, Tabular Activity Strip, สไตล์การท่องเที่ยวแบบกดเลือกและบันทึกลง `localStorage` จริง, การ์ด SME Portal, ทางลัดการจองพร้อม badge แจ้งเตือน, โซนความปลอดภัยบัญชี และ Dark Mode คอนทราสต์สมบูรณ์ 100%)
+- **ตรวจสอบและปรับทุกหน้าด้วยเกณฑ์ Hallmark (Paper & Ink Editorial):**
+  - ปรับโฉมโมดอล **ที่ปรึกษา AI** (คงชื่อและไอคอน AI ตามที่กำหนด) และโมดอล **เตือนภัยนักท่องเที่ยว** ให้เรียบคมอ่านง่าย
+  - ลบ eyebrow ตัวพิมพ์ใหญ่ล้วนเหนือหัวข้อหลัก (`Gate 54 / Gate 67`), ลบอีโมจิส่วนเกินในปุ่ม/หัวข้อ/ชิป และจุดตกแต่งส่วนเกิน (`Gate 63`) ครบทั้ง 6 หน้าหลัก
+- **แก้บัคข้อมูลจริงจากเซิร์ฟเวอร์ (Role Preview + Chiang Mai Seed + OSM 114,338 สถานที่ 77 จังหวัด):**
+  - รองรับกรณี `smePlaces` ว่างในแถบเรื่องราวชุมชน, รองรับสถานที่จริงที่ยังไม่มี `rating` ใน Recommended for You, ลบคะแนน `4.8 ★` ที่เคยสร้างขึ้นเองในที่ปรึกษา AI, แปลป้าย `Published` เป็น `เผยแพร่แล้ว` พร้อมลบเครื่องหมาย `+ ` ส่วนเกิน, และเพิ่มกรอบ Placeholder สวยงามเมื่อสถานที่จริงยังไม่มีรูปภาพ
 
 ### 2.1 ปรับโฉมธีมตามภาพหน้าจอจริง (`docs/screenshots`) — v2.6 Editorial Screenshots Theme
 - **วิเคราะห์โครงสร้างสีและฟอนต์จากภาพหน้าจอใน `docs/screenshots/`** (`owner-dashboard.png`, `owner-places.png`, `trip-planner.png`, `admin-dashboard.png`):
@@ -100,7 +120,7 @@
 # 1. รันเซิร์ฟเวอร์พัฒนา (เปิดที่ http://127.0.0.1:5173/)
 npm start
 
-# 2. รันชุดทดสอบอัตโนมัติทั้งหมด (35 Tests)
+# 2. รันชุดทดสอบอัตโนมัติทั้งหมด (59 Tests)
 npm test
 
 # 3. ตรวจสอบความสมบูรณ์ของฐานข้อมูล SQLite

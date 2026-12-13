@@ -7,9 +7,16 @@
     <title>GoAround · Create Account</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="register-style.css">
   <link rel="stylesheet" href="/site-ux.css"><!-- Tommy (UX pass 2026-11-06): phone layout, focus outline -->
+  <style>
+    .v26-brand{display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0}
+    .v26-brand-stack{display:flex;flex-direction:column;line-height:1}
+    .v26-brand-serif{font-family:'Playfair Display',Georgia,serif;font-size:33px;font-weight:700;letter-spacing:-.065em;color:#143B2A;line-height:1}
+    .v26-olive-dot{color:#98BB70;font-style:normal}
+    .v26-brand-sub{font-family:'DM Sans','Inter',sans-serif;font-size:8.5px;letter-spacing:.2em;color:#78887C;font-weight:700;margin-top:3px;text-transform:uppercase}
+  </style>
 </head>
 
 <body>
@@ -18,16 +25,20 @@
 
         <!-- Top Navigation Header -->
         <header class="header">
-            <a href="/" class="brand" aria-label="GoAround — กลับหน้าแรก / home">
-                <span class="brand-mark">G</span>
-                <span class="wordmark">GoAround</span>
+            <a href="/" class="v26-brand" aria-label="GoAround">
+                <span class="v26-brand-stack">
+                    <span class="v26-brand-serif">GoAround<i class="v26-olive-dot">.</i></span>
+                    <small class="v26-brand-sub">TRAVEL &amp; LOCAL DISCOVERY</small>
+                </span>
             </a>
 
             <nav class="navigation">
-                <a href="/" class="nav-link keep">← Explore</a>
-                <a href="/#map" class="nav-link">Map</a>
-                <a href="/#saved" class="nav-link">Saved</a>
-                <a href="/planner.html" class="nav-link">Trip planner</a>
+                <a href="/#discover" class="nav-link keep">สำรวจ</a>
+                <a href="/#map" class="nav-link">แผนที่</a>
+                <a href="/#saved" class="nav-link">บันทึก</a>
+                <a href="/trips" class="nav-link">ทริปของฉัน</a>
+                <a href="/planner.html" class="nav-link">วางแผนทริป</a>
+                <a href="/profile.html" class="nav-link active" aria-current="page">โปรไฟล์</a>
                 <div class="divider"></div>
                 <div class="lang-selector">
                     <svg class="icon-globe" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#172B23"
@@ -225,6 +236,24 @@
             });
         }
     </script>
+    <script src="/travel-preferences.js" defer></script>
+    <style>
+        .mobile-bottom-nav{display:none}
+        @media(max-width:768px){
+            body{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+            .mobile-bottom-nav{position:fixed;display:flex;align-items:center;justify-content:space-around;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 16px));height:68px;border-radius:9999px;background:#062414;box-shadow:0 12px 36px rgba(6,36,20,.38);z-index:99;padding:5px 6px;gap:1px}
+            .mobile-bottom-nav a{flex:1 1 0;min-width:0;height:52px;border-radius:26px;text-decoration:none;color:#A3B8AA;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9.5px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+            .mobile-bottom-nav a.selected{background:#8DE026;color:#062414;font-weight:750}
+        }
+    </style>
+    <nav class="mobile-bottom-nav" aria-label="เมนูหลักมือถือ">
+        <a href="/#discover"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>สำรวจ</span></a>
+        <a href="/#map"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 5 6-2 6 3 6-2v15l-6 2-6-3-6 2V5ZM9 3v15m6-12v15"/></svg><span>แผนที่</span></a>
+        <a href="/#saved"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.3 5.3 0 0 0-7.5 0L12 5.9l-1.3-1.3a5.3 5.3 0 0 0-7.5 7.5L12 21l8.8-8.9a5.3 5.3 0 0 0 0-7.5Z"/></svg><span>บันทึก</span></a>
+        <a href="/trips"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6 4L21 3 3 9l7 4Z"/></svg><span>ทริปของฉัน</span></a>
+        <a href="/planner.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18m3-12h5m-5 4h5"/></svg><span>วางแผน</span></a>
+        <a href="/profile.html" class="selected" aria-current="page"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>โปรไฟล์</span></a>
+    </nav>
 </body>
 
 </html>
