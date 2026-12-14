@@ -7,33 +7,28 @@
   <script src="/travel-preferences.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
     body {
-      background-color: #F8FAF8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      background-color: #F7F6F0;
+      font-family: 'Prompt', 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
-      color: #172B23;
+      color: #143B2A;
     }
 
-    /* Base Canvas matching exact Figma 1440x960 specification */
+    /* Base Canvas */
     .unfold-canvas {
       position: relative;
-      width: 1440px;
-      height: 960px;
-      background: #FFFFFF;
-      overflow: hidden;
-      box-shadow: 0 25px 50px -12px rgba(23, 43, 35, 0.08);
+      width: 100%;
+      min-height: 100vh;
+      background: transparent;
     }
 
     .header {
@@ -521,9 +516,15 @@
   <link rel="stylesheet" href="/site-ux.css"><!-- Tommy (UX pass 2026-11-06): phone layout, focus outline -->
   <style>
     /* Hallmark + GoAround v2.6 Editorial Theme for Sign In */
-    body{background:#F7F6F0!important;color:#143B2A;font-family:'Prompt','DM Sans','Inter',-apple-system,BlinkMacSystemFont,sans-serif!important}
-    .unfold-canvas{max-width:100%!important;padding:0!important;background:transparent!important}
+    body{display:block!important;background:#F7F6F0!important;color:#143B2A;font-family:'Prompt','DM Sans','Inter',-apple-system,BlinkMacSystemFont,sans-serif!important}
+    .unfold-canvas{width:100%!important;max-width:100%!important;height:auto!important;min-height:100vh!important;padding:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
     .header.v26-login-header{position:sticky;top:0;z-index:50;width:100%;height:82px;padding:0 clamp(20px,4.4vw,68px);background:rgba(251,251,246,.94);backdrop-filter:blur(12px);border-bottom:1px solid #E6E8E2;display:flex;align-items:center;gap:20px;box-sizing:border-box}
+    .v26-header-icon{width:44px;height:44px;min-width:44px;min-height:44px;border:0;background:#F4F5F1;color:#143B2A;border-radius:50%;display:inline-grid;place-items:center;text-decoration:none;transition:background-color .15s ease}
+    .v26-header-icon:hover{background:#E5EEE4}
+    .v26-header-icon.safety-icon-btn{background:#E9F2EA}
+    html[data-theme="dark"] .v26-header-icon{background:#212830;color:#F0F6FC}
+    html[data-theme="dark"] .v26-header-icon:hover{background:#2D3640}
+    @media(max-width:768px){.v26-header-icon{width:34px;height:34px;min-width:34px;min-height:34px;background:transparent}.v26-header-icon.menu-trigger{display:none}}
     .v26-brand{display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0;margin-right:auto}
     .v26-brand-stack{display:flex;flex-direction:column;line-height:1}
     .v26-brand-serif{font-family:'Playfair Display',Georgia,serif;font-size:33px;font-weight:700;letter-spacing:-.065em;color:#143B2A;line-height:1}
@@ -539,7 +540,7 @@
     .v26-theme-pill{display:inline-flex;align-items:center;padding:3px;border-radius:9999px;background:#F1F5F9;border:1.5px solid #E2E8F0;gap:2px}
     .v26-theme-btn{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;color:#64748B;font-size:12px;font-weight:700;min-height:34px;padding:0 12px;border-radius:9999px;cursor:pointer;font-family:inherit;transition:all .2s cubic-bezier(.16,1,.3,1)}
     .v26-theme-btn.active{background:#FFFFFF;color:#0D2C1C;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-    .workspace{max-width:1360px;margin:0 auto;padding:28px clamp(16px,3.5vw,48px) 64px!important}
+    .workspace{position:relative!important;top:auto!important;left:auto!important;width:100%!important;max-width:1360px;height:auto!important;margin:0 auto;padding:28px clamp(16px,3.5vw,48px) 64px!important}
     @media(max-width:768px){.header.v26-login-header{height:72px;padding:0 16px}.v26-login-header .navigation{display:none!important}.v26-brand-serif{font-size:26px}}
     html[data-theme="dark"] body{background:#0D1117!important;color:#F0F6FC!important}
     html[data-theme="dark"] .header.v26-login-header{background:rgba(22,27,34,.95);border-bottom-color:#30363D}
@@ -597,6 +598,10 @@
             <span data-i18n-th="มืด" data-i18n-en="Dark">มืด</span>
           </button>
         </div>
+        <a href="/?open=ai#discover" class="v26-header-icon" title="ที่ปรึกษา AI" aria-label="ที่ปรึกษา AI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5L12 2Z"/></svg></a>
+        <a href="/?open=safety#discover" class="v26-header-icon safety-icon-btn" title="เตือนภัยนักท่องเที่ยว" aria-label="เตือนภัยนักท่องเที่ยว"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="M12 8v4m0 4h.01"/></svg></a>
+        <a href="/?open=search#discover" class="v26-header-icon" title="ค้นหา" aria-label="ค้นหา"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></a>
+        <a href="/?open=menu#discover" class="v26-header-icon menu-trigger" title="เมนู" aria-label="เมนู"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></a>
       </div>
     </header>
 

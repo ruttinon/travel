@@ -22,7 +22,7 @@ window.GoAroundPreferences = {
 };
 
 window.GoAroundLang = {
-  loggedIn: false,
+  loggedIn: null,
   current: null,
   get() {
     try {
@@ -56,13 +56,14 @@ window.GoAroundLang = {
       '/#discover': { th: 'สำรวจ', en: 'Explore' },
       '/#map': { th: 'แผนที่', en: 'Map' },
       '/#saved': { th: 'บันทึก', en: 'Saved' },
-      '/trips': { th: 'คลังทริป', en: 'Trip library', shortTh: 'ทริป', shortEn: 'Trips' },
+      '/trips': { th: 'ทริปของฉัน', en: 'My trips', shortTh: 'ทริป', shortEn: 'Trips' },
       '/planner.html': { th: 'วางแผนทริป', en: 'Trip planner', shortTh: 'วางแผน', shortEn: 'Plan' }
     };
     document.querySelectorAll('.mast-links a[href], .nav-links a[href], .navigation a[href], .mobile-bottom-nav a[href]').forEach(a => {
       const href = a.getAttribute('href');
       if (href === '/profile.html' || href === '/login.html' || a.hasAttribute('data-auth-nav')) {
         a.setAttribute('data-auth-nav', '1');
+        if (this.loggedIn === null) return;
         a.setAttribute('href', isSignedIn ? '/profile.html' : '/login.html');
         const label = isSignedIn
           ? (lang === 'th' ? 'โปรไฟล์' : 'Profile')

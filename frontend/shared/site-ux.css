@@ -7,6 +7,62 @@
 /* Everyone: keyboard users can see where they are */
 :focus-visible { outline: 3px solid #2563EB !important; outline-offset: 2px; }
 
+/* Lock scrollbar gutter & unify header metrics across all pages so menu never jumps */
+html { scrollbar-gutter: stable; }
+
+html[data-goaround-theme] :is(.mast.library-mast, .site-header.v26-planner-header, .header.v26-login-header, .header.v26-profile-header) {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 50 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: 82px !important;
+  padding: 0 clamp(20px, 4.4vw, 68px) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  border-bottom: 1px solid #E8ECE6 !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 20px !important;
+  box-sizing: border-box !important;
+}
+
+html[data-theme="dark"][data-goaround-theme] :is(.mast.library-mast, .site-header.v26-planner-header, .header.v26-login-header, .header.v26-profile-header) {
+  background: rgba(22, 27, 34, 0.95) !important;
+  border-bottom-color: #30363D !important;
+}
+
+html[data-goaround-theme] :is(.mast-links, .v26-planner-header .nav-links, .v26-login-header .navigation, .v26-profile-header .navigation) {
+  display: flex !important;
+  align-items: center !important;
+  gap: clamp(12px, 1.8vw, 24px) !important;
+  height: auto !important;
+}
+
+html[data-goaround-theme] :is(.mast-links a, .v26-planner-header .nav-link, .v26-login-header .nav-link, .v26-profile-header .nav-link) {
+  font-family: 'Prompt', 'DM Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  padding: 11px 0 !important;
+  white-space: nowrap !important;
+  letter-spacing: 0 !important;
+}
+
+html[data-goaround-theme] :is(.mast-actions, .v26-head-actions) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+  margin-left: clamp(8px, 1.4vw, 20px) !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-goaround-theme] :is(.language-btn, .v26-lang-btn) {
+  min-width: 58px;
+  justify-content: center;
+  white-space: nowrap;
+}
+
 /* ---------- Sign-in pages (.unfold-canvas = the 1440px design frame) ---------- */
 /* login.html was a fixed 1440x960 frame with no phone layout: on a phone only the photo showed, not the form. */
 .coastal-escape-bg { background-image: url('/assets/terraced-fields.webp') !important; background-size: cover; background-position: center; }

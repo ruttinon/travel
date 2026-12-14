@@ -1992,7 +1992,7 @@ function discover(){
       </div>
       <div class="explore-quick-toolbar" role="toolbar" aria-label="Quick Navigation">
         <button type="button" id="btn-jump-pin" class="explore-pill-btn" data-action="gsap-jump" data-target="#pinned-shape">
-          <span>${state.lang==='th'?'สถานที่ลับน่าไป':'Hidden gems'}</span>
+          <span>${state.lang==='th'?'จุดเช็กอินลับ':'Hidden gems'}</span>
         </button>
         <button type="button" id="btn-jump-gallery" class="explore-pill-btn explore-pill-highlight" data-action="gsap-jump" data-target="#gallery-section">
           <span>${state.lang==='th'?'สถานที่น่าสนใจ':'Popular places'}</span>
